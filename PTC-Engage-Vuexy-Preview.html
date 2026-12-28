@@ -2757,7 +2757,52 @@
       body .MuiDialog-container .MuiDialog-paper .MuiDialogContent-root {padding:14px!important}
       body .MuiDialog-paper .MuiDialogTitle-root {padding:10px 14px;font-size:16px}
     }
-  </style>
+  body .eo-profile-dropdown{width:238px!important}
+body .eo-profile-item,body .eo-profile-name,body main .MuiButton-root,body .MuiDialog-paper .MuiButton-root{font-size:14px!important}
+body .eo-profile-email{font-size:13px}
+body .eo-profile-item{min-height:38px!important}
+body header .MuiAvatar-root,.eo-profile-header .MuiAvatar-root{width:38px;height:38px}
+.rail .navlink{font-size:15px;gap:12px;min-height:43px}
+.rail .navlink.active{background:linear-gradient(90deg,#a399ff,#7367f0);color:white}
+.rail .navlink.subitem{font-size:14px}
+.rail .navscroll{padding:0 12px 24px}
+.rail .acct{display:none}
+@media(min-width:1101px){
+.collapsed .rail{display:flex;width:78px;transition:width .2s;overflow:hidden}
+.collapsed main{margin-left:78px}
+.collapsed .hamb{display:none}
+.collapsed .rail:hover,.collapsed .rail:focus-within{width:260px}
+.collapsed .rail:not(:hover):not(:focus-within) .navlink{font-size:0;gap:0;justify-content:center}
+.collapsed .rail:not(:hover):not(:focus-within) :is(.arrow,.subitem,.navscroll small,.row>:first-child){display:none}
+}
+.inbox button,.spotlight button{background:none;cursor:pointer;border:0;color:inherit;font:inherit}
+.inbox>.row,.note{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.newCount{margin-left:auto;color:#7367f0;background:#7367f01c;border-radius:4px;padding:3px 8px;font-size:13px}
+.note:hover{background:var(--mui-palette-action-hover)}
+.note>button{display:flex;align-items:start;gap:12px;text-align:left;flex:1;padding:0;font-size:14px}
+.note strong{font-weight:500}
+.note small{display:block;margin-top:5px;opacity:.72}
+.note div button{padding:2px;display:flex}
+.bubble{background:#7367f01f;color:#7367f0;border-radius:50%;display:grid;place-items:center;flex:none;width:40px;height:40px}
+.note:nth-child(even) .bubble{background:#00bad122;color:#00bad1}
+.statusDot{display:block;background:#9999;margin:0 auto 6px;width:8px;height:8px;border-radius:100%}
+.fresh{background:#7367f0}
+.spotlight{background-size:cover;background-position:center;border-radius:8px;padding:22px;min-height:208px;overflow:hidden}
+.spotlight,.spotlight :is(h2,p,button){color:white}
+.spotlight h2{margin-top:22px;max-width:78%;font-size:21px}
+.spotlight>button{background:#392da866;border-radius:5px;padding:5px 10px;margin-top:14px}
+.summaryPanel{display:grid;grid-template-columns:42% 58%;align-items:center}
+.coverEO{height:168px;background:radial-gradient(ellipse at 80% 150%,#ffbcaa 10%,transparent 60%),linear-gradient(120deg,#5041cd,#9e91ff,#49d1ef)}
+.bio{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:0 24px 18px}
+.bio img{margin-top:-32px;border:4px solid var(--paper);border-radius:10px}
+.bio button{margin-left:auto}
+.timeline{border-left:2px solid #7367f055;padding:10px 16px;margin:5px}
+@media(max-width:760px){.analytics>*{grid-column:1/-1}.bio{padding:0 14px 14px}.inbox .note{padding:12px}}
+header + div > .stack{padding-top:22px}
+.spotlight .row button{padding:3px;font-size:12px}
+.rail .navscroll .navlink:not(.subitem){font-weight:500}
+@media(max-width:760px){.spotlight .row{flex-wrap:wrap}.spotlight h2{max-width:100%}.bio p{overflow-wrap:anywhere}.bio>div{min-width:0}}
+</style>
   <body>
     <div id="root"></div>
     <script>
@@ -75377,7 +75422,7 @@ Merchandise peserta`,
             ls = 0,
             cs = 0,
             Tm = -1,
-            fb = "Event",
+            fb = "",
             NS = 7,
             Cm = "Aditya Pratama",
             Qbe = "home",
@@ -75399,7 +75444,7 @@ Merchandise peserta`,
                 ? "Completed"
                 : e.status;
           function Mr(e) {
-            (Rt.logs.unshift(e), vb(), _i(e), OQ());
+            (Rt.logs.unshift(e),(Rt.noteTimes??={})[Rt.logs.length]=new Date().toLocaleString("id-ID"), vb(), _i(e), OQ());
           }
           function Je(e, t, o = "") {
             (aa(),
@@ -75414,7 +75459,7 @@ Merchandise peserta`,
               scrollTo(0, 0));
           }
           var DA = [
-              ["home", "layout-dashboard", null, "Dashboard"],
+              ["home","layout-dashboard",null,"Analytics"],
               ["EVENT MANAGEMENT"],
               [
                 "Event",
@@ -75479,7 +75524,7 @@ Merchandise peserta`,
                 "Settings",
                 "settings",
                 [
-                  ["about", "About"],
+                  ["settings","Account Settings"],["inbox","Notifications"],["about", "About"],
                   ["legal", "Legal & Privacy"],
                   ["profile", "Profil Akun"],
                 ],
@@ -75660,7 +75705,84 @@ Merchandise peserta`,
           function vQ() {
             tr("Cari di PTC Engage", (0, v.jsx)(Jbe, {}));
           }
-          function eve() {
+          function Inbox({ full = false }) {
+  const [anchor, set] = De.useState(null), [tick, refresh] = De.useState(0);
+  const list = Rt.logs.map((name, i) => ({ name, id: Rt.logs.length - i })).filter((x) => !Rt.hiddenNotes?.includes(x.id));
+  const unread = (x) => x.id > (Rt.seenNotes ?? 1) && !Rt.readNotes?.includes(x.id);
+  const count = list.filter(unread).length;
+  function save() {
+    OQ();
+    refresh(tick + 1);
+    vb();
+  }
+  const panel = /* @__PURE__ */ De.default.createElement("div", { className: "inbox" }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("b", null, "Notifications"), /* @__PURE__ */ De.default.createElement("span", { className: "newCount" }, count, " New"), /* @__PURE__ */ De.default.createElement("button", { title: "Tandai semua dibaca", onClick: () => {
+    Rt.seenNotes = Rt.logs.length;
+    save();
+  } }, "\u2709")), /* @__PURE__ */ De.default.createElement("div", { style: { overflow: "auto", maxHeight: full ? "none" : "min(420px,55dvh)" } }, !list.length && /* @__PURE__ */ De.default.createElement("p", { style: { padding: 24 } }, "Tidak ada notifikasi"), list.map(({ name, id }, i) => /* @__PURE__ */ De.default.createElement("div", { key: id, className: "note" }, /* @__PURE__ */ De.default.createElement("button", { onClick: () => {
+    (Rt.readNotes ??= []).push(id);
+    save();
+  } }, /* @__PURE__ */ De.default.createElement("span", { className: "bubble" }, jr(["calendar-event", "package", "users", "chart-bar"][i % 4])), /* @__PURE__ */ De.default.createElement("span", null, /* @__PURE__ */ De.default.createElement("strong", null, name), /* @__PURE__ */ De.default.createElement("small", null, "PTC Engage \xB7 ", Rt.noteTimes?.[id] || "Aktivitas event"))), /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("span", { className: "statusDot " + (unread({ id }) ? "fresh" : "") }), /* @__PURE__ */ De.default.createElement("button", { "aria-label": "Hapus notifikasi", onClick: () => {
+    (Rt.hiddenNotes ??= []).push(id);
+    save();
+  } }, jr("x")))))), !full && /* @__PURE__ */ De.default.createElement("div", { style: { padding: 14 } }, /* @__PURE__ */ De.default.createElement(Ke, { fullWidth: true, on: () => {
+    set(null);
+    Je("inbox");
+  } }, "View All Notifications")));
+  return full ? /* @__PURE__ */ De.default.createElement(Card, null, panel) : /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": "Notifikasi", onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement(Badge, { variant: "dot", color: "error", invisible: !count || !!Rt.mute }, jr("bell"))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: anchor, open: !!anchor, onClose: () => set(null), anchorOrigin: { vertical: "bottom", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { sx: { width: 380, mt: "20px", border: 0 } }, list: { component: "div", sx: { p: 0 } } } }, panel));
+}
+const Card = dt, Ke = ke, Icon = qt, Badge = Gh, Menu = Ff, Field = Dt, Table = ka, Form = Qc, Switch = xu;
+function Analytics() {
+  const all = Kc(), events = Tm < 0 ? all : [Rt.events[Tm]].filter(Boolean), [idx, set] = De.useState(0), ev = events[idx % events.length];
+  const total = (k) => events.reduce((a2, x) => a2 + (+x[k] || 0), 0), n = total("count"), a = total("att"), cap = total("capacity");
+  const pct = (x, y) => Math.round(100 * x / (y || 1)) + "%";
+  const Selector = xQ;
+  return /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("h2", null, "Analytics"), /* @__PURE__ */ De.default.createElement(Selector, { global: true })), /* @__PURE__ */ De.default.createElement("div", { className: "grid analytics" }, ev && /* @__PURE__ */ De.default.createElement("section", { className: "s6 spotlight", style: { backgroundImage: 'linear-gradient(95deg,#6958ed 10%,#6958edf5 42%,#6958ed20),url("' + Iu(ev) + '")' } }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("b", null, "Event Analytics"), /* @__PURE__ */ De.default.createElement("div", null, events.map((x, i) => /* @__PURE__ */ De.default.createElement("button", { key: x.id, "aria-label": x.name, onClick: () => set(i), style: { opacity: x === ev ? 1 : 0.45 } }, "\u25CF")))), /* @__PURE__ */ De.default.createElement("h2", null, ev.name), /* @__PURE__ */ De.default.createElement("p", null, ev.kind, " \xB7 ", ev.location), /* @__PURE__ */ De.default.createElement("button", { onClick: () => Je("workspace", ev.id) }, wr(ev.count), " peserta\u3000\u2197")), ["Registrasi", "Check-in"].map((title, i) => /* @__PURE__ */ De.default.createElement(Card, { s: "s3", key: title }, /* @__PURE__ */ De.default.createElement("h3", null, title), /* @__PURE__ */ De.default.createElement("h1", null, wr(i ? a : n)), /* @__PURE__ */ De.default.createElement("small", null, i ? pct(a, n) + " hadir" : pct(n, cap) + " kuota terisi"), /* @__PURE__ */ De.default.createElement("div", { style: { height: 82 } }, Sm(i ? "bar" : "line", [{ n: title, c: i ? "#28c76f" : "#ff9f43", v: events.map((x) => x[i ? "att" : "count"]) }], events.map((x) => x.name), true)))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, "Partisipasi per Event"), /* @__PURE__ */ De.default.createElement("small", null, "Registrasi dan kehadiran"), /* @__PURE__ */ De.default.createElement("div", { style: { height: 200 } }, Sm("bar", [{ n: "Registrasi", c: "#7367f0", v: events.map((x) => x.count) }, { n: "Hadir", c: "#00bad1", v: events.map((x) => x.att) }], events.map((x) => x.name.slice(0, 14))))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, "Ringkasan Kehadiran"), /* @__PURE__ */ De.default.createElement("div", { className: "summaryPanel" }, /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("h1", null, pct(a, n)), /* @__PURE__ */ De.default.createElement("p", null, wr(a), " hadir"), /* @__PURE__ */ De.default.createElement("p", null, wr(n - a), " belum hadir"), /* @__PURE__ */ De.default.createElement("p", null, wr(total("out")), " check-out")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 190, minWidth: 0 } }, Sm("doughnut", [{ v: [a, n - a], c: "#7367f0" }], ["Hadir", "Belum hadir"]))))), /* @__PURE__ */ De.default.createElement(Card, { flat: true }, /* @__PURE__ */ De.default.createElement(Table, { title: "Performa Event", heads: ["Event", "Kapasitas", "Registrasi", "Check-in", "Kehadiran"], rows: events.map((x) => ii([x.name, x.capacity, x.count, x.att, pct(x.att, x.count)])) })));
+}
+function Account() {
+  const u = Rt.users[0], profile = Et === "profile", [tab, set] = De.useState(Et === "legal" ? 2 : 0);
+  const tabs = profile ? ["Profile", "Event", "Tim"] : ["Account", "Notifications", "Legal & Privacy"];
+  return /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, profile ? /* @__PURE__ */ De.default.createElement(Card, { flat: true }, /* @__PURE__ */ De.default.createElement("div", { className: "coverEO" }), /* @__PURE__ */ De.default.createElement("div", { className: "bio" }, /* @__PURE__ */ De.default.createElement("img", { src: pics[3], width: "102" }), /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("h2", null, u.name), /* @__PURE__ */ De.default.createElement("p", null, gl() ? "Admin Booth" : "Super Admin", " \xB7 ", u.email)), /* @__PURE__ */ De.default.createElement(Ke, { i: "settings", on: () => Je("settings") }, "Settings"))) : /* @__PURE__ */ De.default.createElement("h2", null, "Account Settings"), /* @__PURE__ */ De.default.createElement("div", { className: "actions" }, tabs.map((x, i) => /* @__PURE__ */ De.default.createElement(Ke, { key: x, v: tab === i ? "contained" : "text", on: () => set(i) }, x))), profile ? tab === 0 ? /* @__PURE__ */ De.default.createElement("div", { className: "grid" }, /* @__PURE__ */ De.default.createElement(Card, { s: "s4" }, /* @__PURE__ */ De.default.createElement("small", null, "ABOUT"), /* @__PURE__ */ De.default.createElement("h2", null, u.name), /* @__PURE__ */ De.default.createElement("p", null, u.email), /* @__PURE__ */ De.default.createElement("p", null, Kc().length, " event aktif")), /* @__PURE__ */ De.default.createElement(Card, { s: "s8" }, /* @__PURE__ */ De.default.createElement("h2", null, "Activity Timeline"), Rt.logs.slice(0, 8).map((x, i) => /* @__PURE__ */ De.default.createElement("div", { key: i, className: "timeline" }, x)))) : /* @__PURE__ */ De.default.createElement(Card, null, tab === 1 ? Kc().map((x) => /* @__PURE__ */ De.default.createElement(Ke, { key: x.id, v: "text", on: () => Je("workspace", x.id) }, x.name)) : Rt.users.map((x) => /* @__PURE__ */ De.default.createElement("p", { key: x.email }, x.name, " \xB7 ", x.email))) : tab === 0 ? /* @__PURE__ */ De.default.createElement(Card, null, /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("h2", null, "Account Details"), /* @__PURE__ */ De.default.createElement("img", { width: "72", style: { borderRadius: 10 }, src: pics[3] }), /* @__PURE__ */ De.default.createElement(Form, { defs: [["name", "Nama akun"], ["email", "Email", "email"], ["phone", "Telepon"], ["city", "Kota"]], initial: u, on: (x) => {
+    Object.assign(u, x);
+    Cm = u.name;
+    Mr("Profil disimpan");
+  } }))) : tab === 1 ? /* @__PURE__ */ De.default.createElement(Card, null, /* @__PURE__ */ De.default.createElement("label", null, /* @__PURE__ */ De.default.createElement(Switch, { checked: !Rt.mute, onChange: (e, v) => {
+    Rt.mute = !v;
+    OQ();
+    vb();
+  } }), "Tampilkan indikator notifikasi baru")) : /* @__PURE__ */ De.default.createElement(LegalEO, null));
+}
+function LegalEO() {
+  const [kind, set] = De.useState("terms");
+  return /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("div", { className: "actions" }, ["terms", "privacy"].map((k) => /* @__PURE__ */ De.default.createElement(Ke, { key: k, v: kind === k ? "tonal" : "text", on: () => set(k) }, k === "terms" ? "Terms & Conditions" : "Privacy Policy"))), /* @__PURE__ */ De.default.createElement(DocumentEO, { key: kind, kind }));
+}
+function DocumentEO({ kind }) {
+  const versions = Rt.documents?.[kind] || [], [doc, edit] = De.useState(Rt.drafts?.[kind] || versions[0] || { text: kind === "terms" ? Rt.policy : "" });
+  const preview = doc.pdf ? /* @__PURE__ */ De.default.createElement("iframe", { width: "100%", height: "360", title: "PDF", src: doc.pdf }) : /* @__PURE__ */ De.default.createElement("div", { style: { whiteSpace: "pre-wrap" } }, (doc.text || "").split(/(\*\*[^*]+\*\*)/g).map((p, i) => i % 2 ? /* @__PURE__ */ De.default.createElement("b", { key: i }, p.slice(2, -2)) : p));
+  return /* @__PURE__ */ De.default.createElement("div", { className: "grid" }, /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("h2", null, "Editor dokumen"), /* @__PURE__ */ De.default.createElement("div", { className: "actions" }, /* @__PURE__ */ De.default.createElement(Ke, { v: "tonal", on: () => edit({ text: doc.text }) }, "Teks"), /* @__PURE__ */ De.default.createElement(Ke, { component: "label", v: "outlined" }, "Upload PDF", /* @__PURE__ */ De.default.createElement("input", { hidden: true, type: "file", accept: "application/pdf", onChange: async (e) => {
+    let f = e.target.files[0];
+    if (!f) return;
+    if (f.type !== "application/pdf" || f.size > 10485760) return _i("Pilih PDF maksimal 10 MB");
+    let reader = new FileReader();
+    reader.onload = () => edit({ ...doc, pdf: reader.result, file: f.name });
+    reader.readAsDataURL(f);
+  } }))), doc.pdf ? doc.file : /* @__PURE__ */ De.default.createElement(Field, { l: "Isi dokumen", multiline: true, minRows: 7, v: doc.text || "", on: (text) => edit({ text }) }), /* @__PURE__ */ De.default.createElement("small", null, "Gunakan **teks** untuk huruf tebal."), /* @__PURE__ */ De.default.createElement("div", { className: "actions" }, /* @__PURE__ */ De.default.createElement(Ke, { v: "tonal", on: () => {
+    (Rt.drafts ??= {})[kind] = doc;
+    Mr("Draft disimpan");
+  } }, "Simpan draft"), /* @__PURE__ */ De.default.createElement(Ke, { disabled: !doc.pdf && !doc.text?.trim(), on: () => {
+    (Rt.documents ??= {})[kind] = [{ ...doc, date: (/* @__PURE__ */ new Date()).toLocaleString("id-ID") }, ...versions];
+    if (Rt.drafts) delete Rt.drafts[kind];
+    Rt.policy = ["terms", "privacy"].map((k) => Rt.documents[k]?.[0]).filter(Boolean).map((x) => x.pdf ? x.file : x.text.replaceAll("**", "")).join("\n\n");
+    Mr("Versi baru diterbitkan di demo");
+  } }, "Publish")))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("h2", null, "Preview"), preview, /* @__PURE__ */ De.default.createElement("h3", null, "Riwayat versi"), versions.length ? versions.map((x, i) => /* @__PURE__ */ De.default.createElement(Ke, { key: i, v: "text", on: () => edit(x) }, "v", versions.length - i, " \xB7 ", x.date)) : "Belum diterbitkan")));
+}
+function PublicPolicy() {
+  return Rt.documents ? /* @__PURE__ */ De.default.createElement("div", null, ["terms", "privacy"].map((k) => {
+    let x = Rt.documents[k]?.[0];
+    return x ? /* @__PURE__ */ De.default.createElement("div", { key: k }, x.pdf ? /* @__PURE__ */ De.default.createElement("a", { href: x.pdf, download: x.file }, x.file) : /* @__PURE__ */ De.default.createElement("p", { style: { whiteSpace: "pre-wrap" } }, x.text.replaceAll("**", ""))) : null;
+  })) : /* @__PURE__ */ De.default.createElement("p", null, Rt.policy);
+}
+
+function eve() {
             const [themeAnchor,setAnchor]=(0,De.useState)(null);
             let { mode: e, setMode: t } = hR(),
               [o, r] = (0, De.useState)(null);
@@ -75696,32 +75818,7 @@ Merchandise peserta`,
                       slotProps:{paper:{className:"eo-theme"}},
                       children:[["light","Light","sun"],["dark","Dark","moon"],["system","Sistem","device-desktop"]].map(([mode,label,icon])=>
                         (0,v.jsxs)(io,{selected:e===mode,onClick:()=>{t(mode);setAnchor(null)},children:[jr(icon),label]},mode))}),
-                    (0, v.jsx)(qt, { "aria-label":"Notifikasi",
-                      onClick: () =>
-                        tr(
-                          "Notifikasi",
-                          (0, v.jsxs)("div", {
-                            className: "stack",
-                            children: [
-                              Rt.logs
-                                .slice(0, 6)
-                                .map((n, i) =>
-                                  (0, v.jsx)("p", { children: n }, i),
-                                ),
-                              (0, v.jsx)(ke, {
-                                on: () => Je("logs"),
-                                children: "Activity Logs",
-                              }),
-                            ],
-                          }),
-                        ),
-                      children: (0, v.jsx)(Gh, {
-                        variant: "dot",
-                        color: "error",
-                        children: jr("bell"),
-                      }),
-                    }),
-                    (0, v.jsx)(qt, {
+                    (0,v.jsx)(Inbox,{}),(0, v.jsx)(qt, {
                       "aria-label":"Profil", "aria-haspopup":"menu","aria-expanded":!!o,onClick: (n) => r(n.currentTarget),
                       sx: { p: 0, ml: 2 },
                       children: (0, v.jsx)(Gh, {
@@ -75786,7 +75883,7 @@ Merchandise peserta`,
                           className: "eo-profile-items",
                           children: [
                             ["profile", "My Profile", "user"],
-                            ["home", "Admin Dashboard", "layout-dashboard"],
+                            ["settings","Settings","settings"],
                             ["legal", "Legal & Privacy", "shield-check"],
                             ["about", "About Application", "info-circle"],
                           ].map(([n, i, k]) =>
@@ -76529,7 +76626,7 @@ Merchandise peserta`,
               });
             let t =
               {
-                home: oQ,
+                home: Analytics, settings:Account, inbox:()=> (0,v.jsx)(Inbox,{full:true}),
                 events: rQ,
                 archive: rQ,
                 workspace: () => (0, v.jsx)(oQ, { single: !0 }),
@@ -76550,9 +76647,9 @@ Merchandise peserta`,
                 booths: aQ,
                 eval: aQ,
                 games: gve,
-                profile: pve,
+                profile: Account,
                 about: iQ,
-                legal: iQ,
+                legal: Account,
                 logs: cve,
                 manual: CA,
                 redeem: CA,
@@ -78133,7 +78230,7 @@ Merchandise peserta`,
                               (i(h), d());
                             },
                             submit: "Verifikasi email",
-                            children: (0, v.jsx)("p", { children: Rt.policy }),
+                            children: (0,v.jsx)(PublicPolicy,{}),
                           }),
                         ],
                       })
@@ -78785,7 +78882,7 @@ Merchandise peserta`,
                                 ));
                             },
                             submit: "Kirim tautan verifikasi",
-                            children: (0, v.jsx)("p", { children: Rt.policy }),
+                            children: (0,v.jsx)(PublicPolicy,{}),
                           }),
                     ],
                   }),
