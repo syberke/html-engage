@@ -120,3 +120,25 @@ body .MuiTableCell-body .MuiIconButton-root:hover,body header .search i {color:v
   .table-footer {padding:12px;justify-content:center}
   .table-footer button {min-width:26px;height:28px}
 }
+
+/* MUI card content sets its own foreground color. */
+body main .vx .MuiCard-root:not(.vx-lead) .MuiCardContent-root :is(h1,h2,h3),
+body main .vx .vx-split, body main .vx .comparison-label {color:var(--ink)}
+body main .vx .vx-banner h1 {color:white}
+body main .vx .vx-split small:first-child {font-size:11px;gap:3px}
+body main .vx .vx-split .metric-tile {width:25px;height:25px}
+body main table:has(.team-stack) .MuiTableCell-root {
+  padding-inline:8px
+}
+body main table:has(.team-stack) .MuiTableCell-root:first-child {padding-left:16px}
+body main table:has(.team-stack) .MuiTableCell-root:last-child {
+  position:sticky;right:0;background:var(--paper);z-index:2;white-space:nowrap;
+  padding-right:12px
+}
+body main table:has(.team-stack) td:last-child button.MuiIconButton-root {padding:5px}
+body main table:has(.team-stack) .wrap {min-width:128px;white-space:normal}
+body main table:has(.team-stack) th .MuiTableSortLabel-root:not(.Mui-active):not(:hover) .MuiTableSortLabel-icon {
+  width:0;margin:0
+}
+body main table:has(.team-stack) th .MuiTableSortLabel-root {position:relative}
+body main table:has(.team-stack) th .MuiTableSortLabel-icon {position:absolute;left:100%;margin:0;width:15px}
