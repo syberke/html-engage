@@ -2860,6 +2860,22 @@ body .eo-notices .noticeScroll{scrollbar-width:thin;scrollbar-color:#9999a780 tr
 [data-dark] .newCount{color:#b0a8ff}
 .inbox .noticeFoot button.MuiButton-root{background:#7367f0;color:white;font:500 13px "Public Sans",sans-serif;border-radius:4px;box-shadow:0 2px 6px #7367f055}
 .inbox .noticeFoot button.MuiButton-root:hover{background:#6559de}
+/* Keep the gutter stable and fade each scroll area independently. */
+@property --eo-thumb {syntax:"<color>";inherits:false;initial-value:transparent}
+html,body,body * {
+  --eo-thumb:transparent;
+  scrollbar-color:var(--eo-thumb) transparent!important;
+  scrollbar-width:thin!important;
+}
+html.eo-moving,body.eo-moving,body .eo-moving{--eo-thumb:rgba(135,139,155,.43)}
+html[data-dark].eo-moving,html[data-dark] .eo-moving{--eo-thumb:rgba(200,202,221,.32)}
+@supports selector(::-webkit-scrollbar){
+  html,body,body *{scrollbar-color:auto!important;scrollbar-width:auto!important}
+  ::-webkit-scrollbar{width:6px!important;height:6px!important;background:transparent!important}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent!important}
+  ::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+  ::-webkit-scrollbar-thumb{background:var(--eo-thumb,transparent)!important;border-radius:12px!important;--eo-thumb:inherit}
+}
 </style>
   <body>
     <div id="root"></div>
@@ -2877,6 +2893,7 @@ body .eo-notices .noticeScroll{scrollbar-width:thin;scrollbar-color:#9999a780 tr
         "data:image/png;base64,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",
       ];
       (() => {
+        let displayTextEO;
         var BQ = Object.create;
         var jA = Object.defineProperty;
         var IQ = Object.getOwnPropertyDescriptor;
@@ -70391,12 +70408,12 @@ To suppress this warning, you need to explicitly provide the \`palette.${t}Chann
                             let p = window.getSelection();
                             if (!p || p.isCollapsed) {
                               window.alert(
-                                "Select the text you want to turn into a link first.",
+                                displayTextEO("Select the text you want to turn into a link first."),
                               );
                               return;
                             }
                             let u = window.prompt(
-                                "Enter a link URL (https://, mailto:, tel:, or /path):",
+                                displayTextEO("Enter a link URL (https://, mailto:, tel:, or /path):"),
                               ),
                               d = dA(u ?? "");
                             d &&
@@ -75020,9 +75037,9 @@ To suppress this warning, you need to explicitly provide the \`palette.${t}Chann
                   }),
                 ],
               }),
-            wr = (e) => Number(e).toLocaleString("id-ID"),
+            wr = (e) => Number(e).toLocaleString(englishEO ? "en-US" : "id-ID"),
             vm = (e) =>
-              new Date(e).toLocaleDateString("id-ID", {
+              new Date(e).toLocaleDateString(englishEO ? "en-US" : "id-ID", {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
@@ -75502,7 +75519,7 @@ Merchandise peserta`,
                 ? "Completed"
                 : e.status;
           function Mr(e) {
-            (Rt.logs.unshift(e),(Rt.noteTimes??={})[Rt.logs.length]=new Date().toLocaleString("id-ID"), vb(), _i(e), OQ());
+            (Rt.logs.unshift(e),(Rt.noteTimes??={})[Rt.logs.length]=new Date().toLocaleString(englishEO ? "en-US" : "id-ID"), vb(), _i(e), OQ());
           }
           function Je(e, t, o = "") {
             (aa(),
@@ -75858,10 +75875,911 @@ Kategori|Category
 Semua|All
 Tersisa|Remaining
 Cari event atau menu|Search events or menus`.split("\n").map((s) => s.split("|"));
-function localEO(s) {
-  const x = phrasesEO.find((p) => p.includes(s));
-  return x ? langEO(...x) : s;
+// Localize display strings only. Preserve canonical values for navigation,
+// form submission, filtering, status comparisons and stored event data.
+const translationsEO = new Map();
+for (const pair of [...phrasesEO, ...[["Nama kuis wajib diisi.", "Quiz name is required."],
+["Konteks kuis wajib diisi.", "Quiz context is required."],
+["Umum", "General"],
+["Terverifikasi", "Verified"],
+["Pilih mode kuis Umum atau Terverifikasi.", "Choose General or Verified Quiz mode."],
+["Durasi standar setiap soal harus 3–120 detik.", "Default quiz question duration must be between 3 and 120 seconds."],
+["Logo kuis", "Quiz logo"],
+["Latar kuis", "Quiz background"],
+["Gambar khusus", "CustomImages"],
+["Penanda jawaban A", "Answer A marker"],
+["Penanda jawaban B", "Answer B marker"],
+["Penanda jawaban C", "Answer C marker"],
+["Penanda jawaban D", "Answer D marker"],
+["Ketik subdomain yang sama persis untuk mengonfirmasi", "Type the exact subdomain to confirm"],
+["Masukkan", "Enter"],
+["untuk mengaktifkan penghapusan permanen.", "to enable permanent deletion."],
+["Memproses...", "Processing..."],
+["Informasi tambahan", "Additional Information"],
+["Sorotan", "Highlights"],
+["Medali / Prestasi", "Medal / Achievement"],
+["Hadiah", "Gift / Prize"],
+["Pakaian", "Apparel"],
+["Konsumsi", "Refreshment"],
+["Sertifikat", "Certificate"],
+["Tiket / Akses", "Ticket / Access"],
+["Rute / Pengalaman", "Route / Experience"],
+["Kesehatan", "Wellness"],
+["Komunitas", "Community"],
+["Format bagian acara", "Event section formatting"],
+["Tebal", "Bold"],
+["Miring", "Italic"],
+["Garis bawah", "Underline"],
+["Coret", "Strikethrough"],
+["Judul 1", "Heading 1"],
+["Judul 2", "Heading 2"],
+["Judul 3", "Heading 3"],
+["Paragraf", "Paragraph"],
+["Kutipan", "Quote"],
+["Rata kiri", "Align left"],
+["Rata tengah", "Align center"],
+["Rata kanan", "Align right"],
+["Rata kiri kanan", "Justify"],
+["Daftar berpoin", "Bulleted list"],
+["Daftar bernomor", "Numbered list"],
+["Tambah tautan", "Add link"],
+["Pilih teks yang ingin dijadikan tautan terlebih dahulu.", "Select the text you want to turn into a link first."],
+["Masukkan URL tautan (https://, mailto:, tel:, atau /path)", "Enter a link URL (https://, mailto:, tel:, or /path):"],
+["Hapus tautan", "Remove link"],
+["Bersihkan format", "Clear formatting"],
+["Isi bagian", "Section content"],
+["Tulis isi bagian...", "Write section content..."],
+["Manfaat acara", "Event benefits"],
+["Tambahkan kartu manfaat satu per satu dan pilih ikon yang tampil di halaman publik acara.", "Add benefit cards individually and choose the icon shown on the public event page."],
+["Belum ada manfaat acara.", "No event benefits yet."],
+["Manfaat", "Benefit"],
+["Hapus manfaat", "Remove benefit"],
+["Ikon", "Icon"],
+["Judul manfaat", "Benefit title"],
+["Deskripsi singkat (opsional)", "Short description (optional)"],
+["Hapus manfaat acara?", "Remove event benefit?"],
+["Kartu manfaat ini akan dihapus dari halaman peserta.", "This benefit card will be removed from the participant-facing event content."],
+["Ya, hapus", "Confirm Remove"],
+["Bagian informasi tambahan", "Additional information sections"],
+["Buat, urutkan, dan atur tampilan bagian seperti Hadiah, Aturan, Informasi Pemenang, atau Perlengkapan. Gunakan judul, penekanan, perataan, daftar, kutipan, dan tautan aman.", "Create, reorder, and style participant-facing sections such as Prize, Rules, Winner Information, or What to Bring. Use headings, emphasis, alignment, lists, quotes, and safe links."],
+["Belum ada informasi tambahan.", "No additional information sections yet."],
+["Bagian", "Section"],
+["Urutan tampilan #", "Public order #"],
+["Geser bagian ke atas", "Move section up"],
+["Geser bagian ke bawah", "Move section down"],
+["Hapus bagian", "Remove section"],
+["Judul bagian", "Section title"],
+["Misalnya Hadiah", "e.g. Prize"],
+["Hapus bagian informasi?", "Remove information section?"],
+["Bagian ini beserta isinya akan dihapus dari halaman peserta.", "This section and its rich-text content will be removed from the participant-facing event page."],
+["Isi bagian akan dihapus dari formulir acara ini.", "The section content will be discarded from the current event form."],
+["Temukan kegiatan komunitas, diskusi, seminar, dan ruang kolaborasi untuk berbagi pengalaman.", "Discover community activities, discussions, seminars and spaces to share experiences."],
+["Olahraga", "Sport"],
+["Lari", "Running"],
+["Ikuti kegiatan olahraga, lomba lari, dan aktivitas aktif bersama komunitas.", "Join sports events, races and community activities."],
+["Musik", "Music"],
+["Jelajahi konser, pertunjukan musik, dan pengalaman live performance.", "Explore concerts, music shows and live performances."],
+["Pembelajaran", "Learning"],
+["Lokakarya", "Workshop"],
+["Kembangkan keterampilan melalui workshop, pelatihan, dan pengalaman belajar langsung.", "Build skills through workshops, training and hands-on learning."],
+["Lainnya", "Others"],
+["Lainnya", "Other"],
+["Lihat kegiatan lainnya yang tidak termasuk dalam kategori utama.", "Browse activities outside the main categories."],
+["Pendaftaran", "Registration"],
+["Pendaftaran dan status peserta.", "Participant registration and registration status."],
+["Daftar, status, dan pengelolaan peserta.", "Participant list, status, and operations."],
+["Paket", "Packages"],
+["Pilihan gratis atau berbayar, kuota, manfaat, dan pembayaran.", "Free or paid options, quota, benefits, and payments."],
+["Pencatatan masuk, keluar, dan kehadiran.", "Check-in, check-out, and attendance operations."],
+["Laporan operasional, peserta, pembayaran, dan audit.", "Operational, participant, payment, and audit reporting."],
+["Kategori / Jalur", "Categories / Tracks"],
+["Kategori, jalur, kelas, jarak, atau kelompok.", "Category, track, class, distance, or grouping."],
+["Distribusi", "Distribution"],
+["Barang, perlengkapan, materi, cendera mata, atau manfaat.", "Items, kits, materials, merchandise, or benefits."],
+["Narasumber / Fasilitator", "Speakers / Facilitators"],
+["Profil narasumber, pelatih, moderator, atau fasilitator.", "Speaker, trainer, moderator, or facilitator profiles."],
+["Sesi", "Sessions"],
+["Sesi, ruangan, kapasitas, dan kehadiran per sesi.", "Sessions, rooms, capacity, and session attendance."],
+["Agenda", "Agenda"],
+["Susunan acara dan jadwal kegiatan.", "Program rundown and scheduled activities."],
+["Kuis", "Quiz"],
+["Ruang kuis langsung dan papan peringkat.", "Realtime question rooms and leaderboard."],
+["Stok hadiah, pemenang, klaim, dan presentasi untuk penonton.", "Prize inventory, winners, claims, and audience presentation."],
+["Pengelolaan stan, petugas, dan tempat interaksi peserta.", "Booth Management, operators, and participant engagement stations."],
+["Cendera mata", "Merchandise"],
+["Pengelolaan stok acara dan catatan pemenang hadiah.", "Event stock management and prize winner records."],
+["Tanggal lahir", "Date of Birth"],
+["Jenis kelamin", "Gender"],
+["Laki-laki", "Male"],
+["Perempuan", "Female"],
+["Ukuran kaus", "Jersey Size"],
+["Kontak darurat (nama)", "Emergency Contact (Name)"],
+["Komunitas lari", "Running Community"],
+["Rencana kehadiran", "Attendance plans"],
+["Hadir offline", "Attending in person"],
+["Mohon opsi online (menunggu konfirmasi panitia)", "Request online access (pending organizer confirmation)"],
+["Jenis peserta", "Attendee Type"],
+["Pelajar", "Student"],
+["Profesional", "Professional"],
+["Institusi / Perusahaan", "Institution / Company"],
+["Jabatan / Peran", "Position / Role"],
+["Tipe peserta", "Participant Type"],
+["Staf internal", "Internal Staff"],
+["Tingkat pengalaman", "Experience Level"],
+["Pemula", "Beginner"],
+["Menengah", "Intermediate"],
+["Mahir", "Advanced"],
+["Kebutuhan khusus / Catatan", "Special Requirements / Notes"],
+["Internal", "Internal"],
+["Eksternal", "External"],
+["Tamu", "Guest"],
+["Organisasi / Unit", "Organization / Unit"],
+["Catatan peserta", "Participant Notes"],
+["Modul acara", "Event modules"],
+["menyediakan templat awal. Modul inti selalu aktif. Modul tambahan dapat diatur untuk setiap acara.", "gives you a recommended starting template. Core operations stay enabled, while optional modules can be turned on or off per event."],
+["Atur ulang ke", "Reset to"],
+["Modul inti wajib. Modul ini selalu aktif dan tidak dapat dinonaktifkan.", "Required core module. This module is always enabled and cannot be disabled."],
+["Inti", "Core"],
+["Kolom pendaftaran", "Registration fields"],
+["Nama lengkap, surel, telepon, paket, dan persetujuan selalu disertakan. Gunakan tombol panah untuk mengurutkan kolom tambahan.", "Full name, email, phone, package, and consent remain core fields. Extra fields are rendered in the exact order below; use the arrow buttons to change their hierarchy."],
+["Kolom tanpa judul", "Untitled field"],
+["Label kolom", "Field label"],
+["Label kolom wajib diisi.", "Field label is required."],
+["Kunci kolom", "Field key"],
+["Kunci kolom harus unik.", "Field key must be unique."],
+["Awali dengan huruf kecil, lalu gunakan huruf, angka, _ atau -.", "Use a lowercase letter first, then letters, numbers, _ or -."],
+["Jenis", "Type"],
+["Kolom wajib", "Required field"],
+["Pilihan jawaban", "Select options"],
+["Tambahkan minimal satu opsi.", "Add at least one option."],
+["Belum ada kolom tambahan", "No extra registration fields"],
+["Formulir hanya meminta informasi dasar peserta dan paket.", "The registration form will only ask for the core participant and package information."],
+["Tambah kolom pendaftaran", "Add registration field"],
+["Hapus kolom pendaftaran?", "Remove registration field?"],
+["Pengaturan ulang akan mengganti pilihan modul, kolom peserta, modul khusus, dan data modul yang belum disimpan dengan templat standar.", "Resetting the template replaces the current module selection, participant fields, custom modules, and unsaved module data with the default event template."],
+["Kolom peserta ini akan dihapus dari pengaturan acara.", "This participant field will be removed from the event configuration."],
+["Ya, atur ulang", "Confirm Reset"],
+["Kolom", "Field"],
+["Jenis acara", "Event type"],
+["Kolom saat ini", "Current fields"],
+["Modul khusus", "Custom modules"],
+["Periksa kembali sebelum mengatur ulang. Pengaturan yang sedang diedit akan diganti.", "Review the reset carefully. This replaces configuration currently being edited."],
+["Jika peserta sudah menjawab, penghapusan kolom ini bisa membuat jawabannya sulit dipahami.", "If participant answers already exist for this field, removing its definition may make those answers harder to interpret."],
+["Publik", "Public"],
+["Kode undangan", "InvitationCode"],
+["Domain surel", "EmailDomain"],
+["Siap", "Ready"],
+["Wajib", "Required"],
+["Opsional", "Optional"],
+["Ganti gambar", "Replace Image"],
+["Pilih gambar", "Choose Image"],
+["Hapus pilihan", "Clear selection"],
+["Slug SEO hanya boleh berisi huruf kecil, angka, dan tanda hubung tunggal.", "SEO slug may only contain lowercase letters, numbers, and single hyphens."],
+["Slug SEO wajib diisi.", "SEO slug is required."],
+["Kapasitas peserta", "Participant capacity"],
+["Awal acara", "Event start"],
+["Akhir acara", "Event end"],
+["Waktu buka pendaftaran", "Registration open time"],
+["Waktu tutup pendaftaran", "Registration close time"],
+["Judul gambar pendaftaran", "Registration visual title"],
+["URL Google Maps", "Google Maps URL"],
+["Waktu selesai harus setelah waktu mulai.", "Event end time must be after the start time."],
+["Pendaftaran harus ditutup setelah waktu buka.", "Registration close time must be after the open time."],
+["Pendaftaran harus ditutup paling lambat saat acara dimulai.", "Registration must close no later than the event start time."],
+["Domain surel wajib diisi.", "Email domain is required."],
+["Kode undangan wajib diisi.", "Invitation code is required."],
+["Manfaat acara maksimal 8.000 karakter.", "Event benefits cannot exceed 8,000 characters."],
+["Informasi tambahan maksimal 12.000 karakter.", "Additional information cannot exceed 12,000 characters."],
+["Logo acara", "Event logo"],
+["Gambar sampul", "Hero image"],
+["Gambar pendaftaran", "Registration visual"],
+["Informasi program / acara", "Program / event information"],
+["Lengkapi informasi acara yang sudah ditugaskan. Tipe dan slug tetap dikelola Admin PTC.", "Complete the assigned event details. The PTC administrator manages the event type and slug.", "Lengkapi informasi event yang sudah ditugaskan. Tipe dan slug tetap dikelola Admin PTC."],
+["Pilih templat dan tentukan URL publik atau slug SEO. Modul dan kolom peserta bisa diatur kemudian.", "Choose a template and control the public URL/SEO slug directly. Modules and participant fields can be customized afterward."],
+["Jenis program / acara", "Program / event type"],
+["Memeriksa dukungan acara musik...", "Checking Music event support..."],
+["Nama program / acara", "Program / event name"],
+["Slug SEO / URL publik", "SEO slug / public URL"],
+["Deskripsi singkat", "Short description"],
+["Untuk pratinjau publik, internal, dan pengantar singkat.", "Used for public/internal previews and short introductions."],
+["Nama tempat / lokasi", "Venue / location name"],
+["Misalnya Pertamina Training Center, Jakarta", "e.g. Pertamina Training Center, Jakarta"],
+["Jadwal & kapasitas", "Schedule & capacity"],
+["Atur jadwal, masa pendaftaran, dan kapasitas peserta.", "Set the program schedule, registration window, and total participant capacity."],
+["Mulai", "Starts"],
+["Selesai", "Ends"],
+["Pendaftaran dibuka", "Registration opens"],
+["Pendaftaran ditutup", "Registration closes"],
+["Identitas & gambar pendaftaran", "Branding & registration visual"],
+["Kelola gambar sampul dan panduan pendaftaran. Identitas acara ditampilkan sebagai teks.", "Manage the cover image and registration guide. Event identity is displayed as text."],
+["Berkas logo", "Logo asset"],
+["Disimpan untuk persyaratan publikasi. Situs menampilkan nama acara.", "Retained for existing publication requirements; the website displays the event name instead."],
+["Gambar sampul", "Hero / cover image"],
+["Gambar utama untuk peserta.", "Main participant-facing visual."],
+["Gambar pendaftaran / program", "Registration / program visual"],
+["Peta lokasi, rute, denah, jadwal, atau panduan.", "Venue map, route, floor plan, schedule, or guide."],
+["Judul gambar", "Visual title"],
+["Misalnya peta lokasi, panduan program, rute lomba, atau denah lokakarya.", "Examples: Venue Map, Program Guide, Race Route, Workshop Floor Plan."],
+["Konten publik / peserta", "Public / participant content"],
+["Susun halaman peserta menggunakan konten yang dikelola admin dan dapat digunakan kembali.", "Build the participant-facing page using reusable content managed from admin."],
+["Tentang program ini", "About this program"],
+["Lokasi & akses", "Venue & access"],
+["Atur lokasi dan akses pendaftaran.", "Configure exact location and registration access."],
+["Alamat lengkap", "Full venue address"],
+["Peserta dapat membuka lokasi ini di tab atau aplikasi peta terpisah.", "Participants open this location in a separate Maps tab/app."],
+["Akses pendaftaran", "Registration access"],
+["Domain surel yang diizinkan", "Allowed email domain"],
+["Kode undangan", "Invitation code"],
+["Menyimpan...", "Saving..."],
+["Ubah jenis acara?", "Change event type?"],
+["Mengubah jenis acara akan menyesuaikan modul dan kolom tambahan dengan templat baru.", "Changing the event type resets the recommended module selection and extra registration fields to the new template."],
+["Ya, ubah", "Confirm Change"],
+["Jenis saat ini", "Current type"],
+["Jenis baru", "New type"],
+["Kolom tambahan saat ini", "Current extra fields"],
+["Modul khusus saat ini", "Current custom modules"],
+["Periksa pengaturan sebelum melanjutkan. Kolom khusus templat dapat diganti.", "Review the current configuration before continuing; template-specific fields can be replaced."],
+["Gunakan PNG, JPG/JPEG, WEBP, atau SVG.", "Use PNG, JPG/JPEG, WEBP, or SVG."],
+["Ukuran gambar maksimal 5 MB.", "Image must not exceed 5 MB."],
+["Diarsipkan", "Archived"],
+["Bank soal", "QuestionBank"],
+["Bentuk standar", "DefaultShapes"],
+["Tersedia", "Available"],
+["Gagal menghapus soal kuis.", "Unable to delete Quiz questions."],
+["Pengaturan kuis", "Quiz configuration"],
+["Permainan aktif", "Game enabled"],
+["Kuis tersimpan", "Saved quiz"],
+["Atur bank soal dan penanda jawaban di sini. Setelah kuis disimpan, AI dapat menyusun soal yang ditempel. Ruang dan permainan langsung dikelola terpisah.", "Configure the Question Bank and answer markers here. AI Parse can structure pasted question banks after the Quiz is saved; live rooms and gameplay are managed separately."],
+["Hapus kuis", "Remove Quiz"],
+["Mode peserta kuis utama", "Main quiz participant mode", "Mode peserta Quiz utama"],
+["General — cukup nama tampilan", "General — display name only"],
+["Verified — tiket acara dan check-in wajib", "Verified — event ticket and check-in required", "Verified — tiket event dan check-in wajib"],
+["Mode ini berlaku untuk kuis utama acara. Setiap stan memiliki pengaturan mode tersendiri. Perubahan mode hanya berlaku pada sesi baru; sesi yang sudah dibuat mempertahankan mode awalnya.", "This mode applies to the main event quiz. Each booth has its own mode. Changes apply only to new sessions. Existing sessions retain their original mode.", "Mode ini berlaku untuk Quiz utama event. Setiap Booth memiliki pengaturan mode tersendiri. Perubahan mode hanya berlaku pada sesi baru; sesi yang sudah dibuat mempertahankan mode awalnya."],
+["Nama kuis", "Quiz name"],
+["Misalnya Tantangan Pengetahuan FFWS", "e.g. FFWS Knowledge Challenge"],
+["Durasi standar per soal", "Default duration / question"],
+["Masukkan bilangan bulat dari 3 hingga 120 detik.", "Duration must be a whole number between 3 and 120 seconds."],
+["Detik (3–120)", "Seconds (3–120)"],
+["Deskripsi kuis", "Quiz description"],
+["Deskripsi internal atau publik untuk permainan ini (opsional).", "Optional internal/public description for this game."],
+["Konteks / catatan kuis", "Quiz context / notes"],
+["Simpan catatan referensi di sini. AI hanya mengolah bank soal yang ditempel dan tidak membuat soal baru dari catatan ini.", "Keep reference notes for this Quiz. AI Parse uses the pasted Question Bank itself and does not generate new questions from this context."],
+["Sumber soal", "Question source"],
+["Buatan AI", "AiGenerated"],
+["Pembuatan dengan AI (dijeda)", "AI generation (paused)"],
+["Bank soal + penguraian AI", "Question Bank + AI Parse"],
+["Gabungan", "Hybrid"],
+["Pembuatan gabungan (dijeda)", "Hybrid generation (paused)"],
+["Penanda jawaban", "Answer marker"],
+["Bentuk PTC Engage (standar)", "PTC Engage shapes (default)"],
+["Gambar / ikon khusus", "Custom images / icons"],
+["(opsional)", "(optional)"],
+["Belum ada logo khusus", "No custom logo"],
+["Ganti logo", "Replace logo"],
+["Unggah logo", "Upload logo"],
+["Hapus logo", "Remove logo"],
+["PNG, JPG/JPEG, WEBP, atau SVG · maks. 5 MB", "PNG, JPG/JPEG, WEBP, or SVG · max 5 MB"],
+["Unggah satu gambar latar untuk lobi dan permainan kuis. Jika kosong, aplikasi menggunakan latar standar.", "Upload one background for the Quiz lobby and gameplay. If left empty, the default application background is used."],
+["Latar kuis saat ini", "Current Quiz background"],
+["Latar baru akan diunggah saat acara disimpan.", "New background will be uploaded when the event is saved."],
+["Latar standar", "Default background"],
+["Belum ada latar kuis khusus.", "No custom Quiz background selected."],
+["Ganti latar", "Replace background"],
+["Unggah latar", "Upload background"],
+["Hapus latar", "Remove background"],
+["Penanda jawaban", "Answer markers"],
+["Saat soal ditampilkan, ponsel peserta hanya menampilkan empat penanda jawaban. Layar pembawa acara menampilkan soal dan pilihan jawaban lengkap.", "Participant phones only show the four answer markers during a live question. The host screen shows the full question and answer text."],
+["Jawaban", "Answer"],
+["Gambar penanda wajib diisi.", "Marker image is required."],
+["Ganti", "Replace"],
+["Unggah", "Upload"],
+["Bank soal", "Question Bank"],
+["Soal yang sudah digunakan dalam sesi selesai terkunci. Soal cadangan dan yang belum dipakai masih bisa diedit. Salinan soal tiap sesi tetap sama.", "Questions used by a finished session are locked and cannot be edited again. Reserved and unused questions remain editable, while every existing session keeps its immutable snapshot."],
+["Hapus semua soal", "Delete All Quiz"],
+["Belum ada soal manual", "No manual questions yet"],
+["Gunakan AI untuk mengimpor bank soal atau tambahkan soal secara manual sebelum membuat sesi kuis.", "This is valid. Use AI Parse to import an existing Question Bank, or add questions manually before creating Quiz sessions."],
+["Soal", "Question"],
+["Terpakai · Terkunci", "Used · Locked"],
+["Dicadangkan", "Reserved"],
+["Teks soal wajib diisi.", "Question text is required."],
+["Setiap pilihan jawaban harus berbeda.", "Each answer choice must be different."],
+["Jawaban wajib diisi.", "Answer is required."],
+["Jawaban benar", "Correct answer"],
+["Penjelasan singkat", "Short explanation"],
+["Tampil setelah soal berakhir. Gunakan penjelasan singkat.", "Shown after the question ends. Keep it concise."],
+["Ganti gambar", "Replace image"],
+["Tambah gambar opsional", "Add optional image"],
+["Hapus soal kuis?", "Delete Quiz questions?"],
+["Hapus hanya soal terkunci dari sesi selesai atau kosongkan seluruh bank soal aktif. Salinan soal sesi yang sudah ada tetap sama.", "Choose whether to remove only questions already locked by finished sessions or clear the entire active Question Bank. Existing Quiz session snapshots will not be changed."],
+["Soal terpakai / terkunci", "Used / locked questions:"],
+["Soal aktif di sini", "Active questions shown here:"],
+["Menghapus...", "Deleting..."],
+["Hapus soal terpakai saja", "Only Delete Used Quiz"],
+["Hapus semua", "Delete All"],
+["Hapus pengaturan kuis?", "Remove Quiz configuration?"],
+["Hapus soal?", "Remove question?"],
+["Pengaturan kuis dan draf soal yang belum disimpan akan dihapus dari formulir ini.", "The unsaved Quiz configuration and its draft questions will be removed from this event form."],
+["Soal akan dihapus dari bank soal aktif. Sesi yang sudah ada tetap menyimpan salinannya.", "This question will be removed from the active Question Bank. Any existing Quiz session keeps the snapshot it already received."],
+["Kuis tanpa judul", "Untitled Quiz"],
+["Draf soal", "Draft questions"],
+["Kuis langsung", "Realtime Quiz"],
+["Tambahkan kuis langsung dengan identitas PTC Engage, bank soal yang telah ditinjau, sesi langsung, papan peringkat, dan podium.", "Add a realtime quiz with PTC Engage branding, a reviewed Question Bank, live sessions, leaderboard, and podium."],
+["Gunakan format #RRGGBB atau #RRGGBBAA.", "Use #RRGGBB or #RRGGBBAA format."],
+["Tipografi & jenis huruf", "Typography & fonts"],
+["Jenis huruf ini berlaku untuk judul, tombol, dan isi. Ukuran teks dapat diubah di pengaturan lanjutan elemen.", "One font family applies consistently across headings, buttons and body text. You can still adjust text size in Advanced element settings."],
+["Jenis huruf situs", "Website font"],
+["Ukuran dasar huruf", "Base font size"],
+["Warna situs", "Website colors"],
+["Warna utama", "Primary color"],
+["Warna sekunder", "Secondary color"],
+["Warna latar", "Background color"],
+["Warna teks", "Text color"],
+["Tata letak", "Layout"],
+["Radius sudut tombol", "Button corner radius"],
+["Lebar konten", "Content width"],
+["Rentang 720–1600 px.", "Allowed range: 720–1600 px."],
+["Gagal mengunggah logo sponsor.", "Sponsor logo upload failed."],
+["Sponsor", "Sponsors"],
+["dari 24", "of 24"],
+["Belum ada sponsor. Tambahkan nama sponsor untuk menampilkannya di situs acara.", "No sponsors yet. Add a sponsor name to display it on the microsite."],
+["Nama sponsor", "Sponsor name"],
+["Link logo (arsip)", "Logo link (archive)"],
+["Nama sponsor ditampilkan sebagai teks pada microsite.", "The sponsor name appears as text on the event site."],
+["Mengunggah...", "Uploading..."],
+["Website (opsional)", "Website (optional)"],
+["Gratis", "Free"],
+["Botol minum", "Tumbler"],
+["Tas jinjing", "Tote Bag"],
+["Poin", "Points"],
+["Tanpa hadiah", "No prize"],
+["Produksi untuk stok", "Made to Stock"],
+["Pengetahuan umum acara", "General event knowledge", "Pengetahuan umum event"],
+["Di provinsi mana Sirkuit Mandalika berada?", "Which province is Mandalika Circuit in?"],
+["Mandalika terletak di Lombok Tengah.", "Mandalika is in Central Lombok."],
+["Draf", "Draft"],
+["Tiket umum", "General Admission"],
+["Tiket elektronik", "E-ticket"],
+["Daftar sekarang", "Register now"],
+["Narasumber", "Speakers"],
+["Informasi", "Information"],
+["Diterbitkan", "Published"],
+["Panduan peserta", "Participant guide"],
+["Rasakan atmosfer balap Mandalika. Ikuti sesi interaktif di stan, tantang temanmu, dan bawa pulang cendera mata eksklusif.", "Experience racing at Mandalika. Join interactive activities at the booths, challenge friends and take home exclusive merchandise.", "Rasakan atmosfer balap Mandalika. Ikuti sesi interaktif di booth, tantang temanmu, dan bawa pulang merchandise eksklusif."],
+["Bertemu komunitas dan menikmati penampilan spesial bersama PTC Engage.", "Meet the community and enjoy special performances with PTC Engage."],
+["Berlari bersama komunitas dalam kategori 5K dan 10K.", "Run with the community in the 5K and 10K categories."],
+["Registrasi dan pembukaan", "Registration and opening"],
+["Aula utama", "Main Hall"],
+["Sesi utama", "Main session"],
+["Panggung utama", "Main Stage"],
+["Direktur acara", "Event Director"],
+["Tali kartu", "Lanyard"],
+["Topi", "Cap"],
+["Kaus", "Jersey"],
+["Admin acara", "Event Admin", "Admin Event"],
+["Admin stan", "Booth Admin", "Admin Booth"],
+["Koordinator", "Coordinator"],
+["Tiket digital dan akses venue", "Digital ticket and venue access"],
+["Tiket VIP", "VIP Pass"],
+["Priority lane dan cendera mata", "Priority access and merchandise", "Priority lane dan merchandise"],
+["Terdaftar", "Registered"],
+["Menunggu", "Waiting"],
+["Admin utama", "Super Admin"],
+["Publikasi acara Mandalika", "Mandalika event published", "Publikasi event Mandalika"],
+["Alokasi stok Tumbler", "Tumbler stock allocated"],
+["Konfigurasi antrean Experience Zone", "Experience Zone queue settings"],
+["PTC Engage mempertemukan peserta, komunitas, dan penyelenggara dalam satu pengalaman acara.", "PTC Engage brings participants, communities and organizers together in one event experience.", "PTC Engage mempertemukan peserta, komunitas, dan penyelenggara dalam satu pengalaman event."],
+["Data peserta digunakan untuk registrasi, penerbitan tiket, dan pencatatan kehadiran pada simulasi ini.", "This simulation uses participant data for registration, ticket issuance and attendance tracking."],
+["Antrean virtual", "Virtual Queue"],
+["Audit", "Audit"],
+["Selesai", "Completed"],
+["Acara", "Event"],
+["Masuk & Keluar", "Check-in & Out"],
+["Kelola stan", "Management Booth"],
+["Kelola stok", "Management Stock"],
+["Data peserta", "Participant Data"],
+["Riwayat cendera mata", "Merchandise History"],
+["Riwayat penukaran hadiah", "Prize Redemption Log"],
+["Pengaturan permainan", "Game Configuration"],
+["Kembali ke acara", "Back to event", "Kembali ke Event"],
+["Ringkas menu", "Collapse menu"],
+["belum hadir", "Absent"],
+["Surel", "Email"],
+["Profil disimpan", "Profile saved"],
+["Unggah PDF", "Upload PDF"],
+["Pilih PDF maksimal 10 MB", "Choose a PDF up to 10 MB"],
+["Gunakan **teks** untuk huruf tebal.", "Use **text** for bold formatting."],
+["Draft disimpan", "Draft saved"],
+["Versi baru diterbitkan di demo", "New version published in the demo"],
+["Pilih acara", "Select event", "Pilih event"],
+["Dasbor", "Dashboard"],
+["Ringkasan aktivitas acara · 28 Desember 2026", "Event activity overview · December 28, 2026", "Ringkasan aktivitas event · 28 Desember 2026"],
+["Di lokasi", "On site"],
+["Berlangsung", "Live"],
+["Total acara", "Total events", "Total Event"],
+["acara Mendatang", "Upcoming events", "Event Mendatang"],
+["Terjadwal", "Scheduled"],
+["Peserta Aktif", "Active participants"],
+["% kuota", "% of capacity"],
+["Registrasi Hari Ini", "Registrations today"],
+["Hari ini", "Today"],
+["Status acara", "Event status", "Status Event"],
+["Distribusi peserta", "Participant distribution"],
+["Berdasarkan fase acara", "By event phase", "Berdasarkan fase event"],
+["check-in ·", "check-ins ·"],
+["% kehadiran", "% attendance"],
+["Lihat semua →", "View all →"],
+["Simulasi lokal · Data dummy", "Local simulation · Sample data"],
+["Belum ada stan untuk acara ini.", "No booths for this event yet.", "Belum ada booth untuk event ini."],
+["Sisakan satu acara untuk workspace demo.", "Keep at least one event in the demo workspace.", "Sisakan satu event untuk workspace demo."],
+["Status publikasi acara akan berubah menjadi", "The event publication status will change to", "Status publikasi event akan berubah menjadi"],
+["Kuota", "Quota"],
+["Akses", "Access"],
+["Pulihkan", "Restore"],
+["Edit acara", "Edit event"],
+["Kembali ke draft", "Revert to draft"],
+["Arsipkan", "Archive"],
+["Semua kategori", "All categories"],
+["Semua status", "All statuses"],
+["Saring", "Filter"],
+["Situs acara", "Microsite"],
+["Terbitkan acara", "Publish event"],
+["Modul acara", "Event Modules"],
+["Jadwal & kapasitas", "Schedule & Capacity"],
+["Identitas & gambar", "Branding & Visual"],
+["Konten peserta", "Participant Content"],
+["Akses pendaftaran", "Registration Access"],
+["Temu komunitas dan aktivitas interaktif di Jakarta.", "Community gathering and interactive activities in Jakarta."],
+["Slug sudah dipakai acara lain.", "Another event already uses this slug.", "Slug sudah dipakai event lain."],
+["Kuota di bawah jumlah peserta.", "Capacity is below the current participant count."],
+["Acara / Buat acara", "Event / Create Event"],
+["Form kosong", "Blank form"],
+["Isi contoh lengkap", "Fill with sample data"],
+["Simpan perubahan", "Save Changes"],
+["Nama peran", "Role name"],
+["Nama paket", "Package name"],
+["Harga (Rp)", "Price (Rp)"],
+["Jabatan", "Job title"],
+["Biografi", "Biography"],
+["Waktu", "Time"],
+["Judul", "Title"],
+["Peran", "Role"],
+["Cakupan", "Scope"],
+["Tambah", "Add"],
+["Cek kuota terpakai dan kapasitas acara. Kurangi kuota paket lain terlebih dulu.", "Check used quotas and event capacity. Reduce other package quotas first.", "Cek kuota terpakai dan kapasitas event. Kurangi kuota paket lain terlebih dulu."],
+["Izin", "Permissions"],
+["Hapus data?", "Delete record?"],
+["Catatan", "Log"],
+["Urutan", "Order"],
+["Aktivitas", "Activity"],
+["Ketentuan dan privasi", "Terms and privacy"],
+["Tentang PTC Engage", "About PTC Engage"],
+["Konten diperbarui", "Content updated"],
+["Reset simulasi", "Reset simulation"],
+["Pulihkan data contoh dan hapus perubahan lokal?", "Restore sample data and delete local changes?"],
+["Reset data demo", "Reset demo data"],
+["Buat akun peserta", "Create a participant account"],
+["Lupa kata sandi?", "Forgot password?"],
+["Atur ulang kata sandi", "Reset password"],
+["Verifikasi email", "Verify email"],
+["Akun simulasi PTC Engage · Gunakan data fiktif.", "PTC Engage demo account · Use fictional data."],
+["Admin demo · admin@ptc.demo /", "Demo admin · admin@ptc.demo /"],
+["Kode kotak masuk demo ·", "Demo inbox code ·"],
+["Email atau kata sandi salah.", "Incorrect email or password."],
+["Kode belum cocok.", "Incorrect code."],
+["Email belum terdaftar.", "Email is not registered."],
+["Ulangi kata sandi yang sama, minimal 6 karakter.", "Enter the same password twice, with at least 6 characters."],
+["Email telah dipakai.", "Email is already in use."],
+["Nama lengkap", "Full name"],
+["Kata sandi", "Password"],
+["Konfirmasi kata sandi", "Confirm password"],
+["Kode verifikasi", "Verification code"],
+["Kirim kode", "Send code"],
+["Verifikasi", "Verify"],
+["Daftar akun peserta", "Create participant account"],
+["Kembali ke login", "Back to sign in"],
+["Ruang kerja", "Workspace"],
+["Lihat detail", "View details"],
+["Registrasi ditutup", "Registration closed"],
+["Tiket saya", "My tickets"],
+["Belum ada tiket di sesi ini.", "No tickets in this session yet."],
+["Tiket Saya", "My Tickets"],
+["Temukan acara pilihanmu", "Find your next event", "Temukan event pilihanmu"],
+["Jelajahi acara", "Explore events", "Jelajahi event"],
+["acara mendatang", "Upcoming events", "Event mendatang"],
+["Cari acara…", "Search events…", "Cari event…"],
+["Tidak ada acara yang sesuai.", "No matching events.", "Tidak ada event yang sesuai."],
+["Pilihan tiket", "Ticket options"],
+["PTC Engage · Demo lokal · Gunakan data fiktif", "PTC Engage · Local demo · Use fictional data"],
+["Kuota habis", "Sold out"],
+["Registrasi ·", "Registration ·"],
+["Pembayaran", "Payment"],
+["Paket peserta", "Participant package"],
+["Kode undangan", "Invitation code"],
+["Saya menyetujui ketentuan dan kebijakan privasi", "I agree to the terms and privacy policy"],
+["Persetujuan diperlukan.", "Consent is required."],
+["Masukkan 8–15 digit nomor WhatsApp.", "Enter an 8–15 digit WhatsApp number."],
+["Email sudah terdaftar pada acara ini.", "Email is already registered for this event.", "Email sudah terdaftar pada event ini."],
+["Kuota paket atau acara habis.", "Package or event is full.", "Kuota paket atau event habis."],
+["Kode tidak sesuai.", "Incorrect code."],
+["Gunakan domain", "Use the domain"],
+["Kotak masuk demo ·", "Demo inbox ·"],
+["· Kode", "· Code"],
+["Kode tidak cocok.", "Incorrect code."],
+["Ubah data", "Edit details"],
+["Pembayaran Midtrans disimulasikan. Tidak ada transaksi nyata.", "Midtrans payment is simulated. No real transaction will take place."],
+["Simulasikan pembayaran berhasil", "Simulate successful payment"],
+["Terbitkan tiket", "Issue ticket"],
+["Tiket simulasi · Tidak berlaku untuk acara nyata", "Demo ticket · Not valid for real events"],
+["Nomor tiket tidak ditemukan.", "Ticket number not found."],
+["Peserta telah check-out.", "Participant has already checked out."],
+["Registrasi manual", "Manual registration"],
+["Tambah peserta", "Add participant"],
+["Catat keluar", "Check-out"],
+["Pemindai tiket", "Ticket scanner"],
+["Masukkan hasil pindai atau pilih nomor tiket contoh.", "Enter a scan result or select a sample ticket number."],
+["Proses tiket", "Process ticket"],
+["Nomor tiket", "Ticket number"],
+["Paket", "Package"],
+["Tiket peserta", "Participant ticket"],
+["Data peserta", "Participant data"],
+["Tabel menampilkan sampel peserta dari total registrasi simulasi.", "The table shows a sample of simulated registrations."],
+["Edit stan", "Edit booth", "Edit Booth"],
+["Tambah stan", "Add booth", "Tambah Booth"],
+["Nama stan", "Booth name", "Nama booth"],
+["Kapasitas antrean", "Queue capacity"],
+["Kapasitas minimal 1.", "Minimum capacity is 1."],
+["Permainan", "Game"],
+["Antrean", "Queue"],
+["Selesai", "Completed"],
+["Hadiah", "Prizes"],
+["Daftar permainan", "Game list", "Daftar game"],
+["Tambahkan stan untuk memulai.", "Add a booth to get started.", "Tambahkan booth untuk memulai."],
+["Konfigurasi permainan", "Game settings", "Konfigurasi Game"],
+["Nama permainan", "Game name", "Nama game"],
+["Jenis hadiah", "Prize type"],
+["Pemain per sesi", "Players per session"],
+["Durasi (menit)", "Duration (minutes)"],
+["Skor maksimum", "Maximum score"],
+["Batas skor hadiah", "Prize score threshold"],
+["Kapasitas dan durasi harus positif.", "Capacity and duration must be positive."],
+["Periksa hadiah dan rentang skor.", "Check the prize and score range."],
+["Tambah permainan", "Add game", "Tambah game"],
+["menit ·", "minutes ·"],
+["peserta per sesi", "participants per session"],
+["Email simulasi ke", "Simulated email to"],
+[". Tiket terbit setelah verifikasi.", ". The ticket will be issued after verification."],
+["Tiket stan diterbitkan", "Booth ticket issued", "Tiket booth diterbitkan"],
+["Verifikasi email & ambil tiket", "Verify email & get ticket"],
+["Pilih permainan", "Select game", "Pilih game"],
+["Saya menyetujui ketentuan dan privasi", "I agree to the terms and privacy policy"],
+["Konfirmasi kebijakan terlebih dahulu.", "Accept the policy first."],
+["Antrean penuh.", "Queue is full."],
+["Email ini masih memiliki tiket permainan aktif.", "This email still has an active game ticket.", "Email ini masih memiliki tiket game aktif."],
+["Kirim tautan verifikasi", "Send verification link"],
+["stan belum tersedia.", "No booths available yet.", "Booth belum tersedia."],
+["Dipanggil", "Called"],
+["Bermain", "Playing"],
+["Sesi permainan penuh. Selesaikan sesi aktif terlebih dahulu.", "Game session is full. Finish an active session first.", "Sesi game penuh. Selesaikan sesi aktif terlebih dahulu."],
+["Selesaikan permainan", "Finish game", "Selesaikan game"],
+["Skor 0–", "Score 0–"],
+["Skor melampaui batas.", "Score exceeds the limit."],
+["Ulasan peserta", "Participant review"],
+["/ 500 · minimal 50 karakter", "/ 500 · minimum 50 characters"],
+["Feedback diterima", "Feedback received"],
+["Estimasi", "Estimate"],
+["peserta di depan", "participants ahead"],
+["Silakan menuju", "Please go to"],
+["Terima kasih atas ulasanmu.", "Thank you for your review."],
+["Lihat antrean petugas", "View staff queue"],
+["Periksa status sesi, feedback dan penyerahan.", "Check session status, feedback and handover."],
+["Skor belum cukup atau stok habis.", "Score too low or out of stock."],
+["Penyerahan cendera mata", "Merchandise handover", "Penyerahan merchandise"],
+["poin ·", "points ·"],
+["· stok", "· stock"],
+["Hasil karya peserta", "Participant creations"],
+["Jumlah aktual", "Actual quantity"],
+["Verifikasi penyerahan", "Verify handover"],
+["Periksa jumlah dan konfirmasi penyerahan.", "Check the quantity and confirm handover."],
+["Hasil karya", "Creation"],
+["Penyerahan", "Handover"],
+["Hadiah diserahkan", "Prize handed over"],
+["Semua permainan", "All games", "Semua game"],
+["Tiket", "Ticket"],
+["Umpan balik", "Feedback"],
+["Panggil", "Call"],
+["Mulai", "Start"],
+["Selesaikan", "Finish"],
+["Serahkan", "Hand over"],
+["Ulasan", "Review"],
+["Tambah cendera mata", "Add merchandise", "Tambah merchandise"],
+["Satuan", "Unit"],
+["Stok awal", "Initial stock"],
+["SKU atau nama sudah ada.", "SKU or name already exists."],
+["Sesuaikan stok ·", "Adjust stock ·"],
+["Jenis", "Type"],
+["Isi ulang", "Restock"],
+["Koreksi", "Correction"],
+["Stok fisik", "PhysicalCount"],
+["Jumlah masuk atau stok akhir", "Quantity received or closing stock"],
+["Alasan", "Reason"],
+["Buat stan terlebih dulu.", "Create a booth first.", "Buat booth terlebih dulu."],
+["Alokasi ·", "Allocation ·"],
+["Stan", "Booth"],
+["Jumlah tersedia", "Available quantity"],
+["Jumlah melebihi stok.", "Quantity exceeds stock."],
+["Alokasi", "Allocation"],
+["Tambah barang", "Add item"],
+["Stok", "Stock"],
+["Produk", "Product"],
+["Stok", "Stock"],
+["Stok per stan", "Stock per booth", "Stok per booth"],
+["barang ·", "items ·"],
+["Riwayat stok", "Stock history"],
+["Mutasi", "Movements"],
+["Barang", "Item"],
+["Perubahan", "Change"],
+["Keterangan", "Notes"],
+["Konfigurasi kuis tersimpan", "Quiz settings saved", "Konfigurasi quiz tersimpan"],
+["Simpan kuis", "Save quiz", "Simpan quiz"],
+["kuis selesai ·", "Quiz finished ·", "Quiz selesai ·"],
+["Kode tiket peserta", "Participant ticket code"],
+["Nama peserta", "Participant name"],
+["Tiket tidak ditemukan di acara ini.", "Ticket not found for this event.", "Tiket tidak ditemukan di event ini."],
+["Mulai kuis ·", "Start quiz ·", "Mulai quiz ·"],
+["Skor", "Score"],
+["Sesi baru", "New session"],
+["Tambahkan soal di kuis Configuration.", "Add questions in Quiz Configuration.", "Tambahkan soal di Quiz Configuration."],
+["Aktifkan kuis di kuis Configuration.", "Enable the quiz in Quiz Configuration.", "Aktifkan quiz di Quiz Configuration."],
+["Benar", "Correct"],
+["Jumlah soal", "Question count"],
+["Periksa jumlah pemenang dan peserta yang memenuhi syarat.", "Check the number of winners and eligible participants."],
+["Undian ·", "Prize Draw ·"],
+["Pemenang", "Winners"],
+["Jumlah pemenang", "Number of winners"],
+["Terjual", "Sold"],
+["Sesi", "Session"],
+["Aktivitas acara", "Event activity", "Aktivitas event"],
+["Seluruh kategori", "All categories"],
+["Mendatang", "Upcoming"],
+["Peserta aktif", "Active participants"],
+["Kapasitas acara", "Event capacity", "Kapasitas Event"],
+["Pemakaian kuota", "Capacity used"],
+["Selisih", "Difference"],
+["Aktivitas Peserta", "Participant activity"],
+["Ringkasan harian · Desember 2026", "Daily overview · December 2026"],
+["7 hari terakhir", "Last 7 days"],
+["14 hari terakhir", "Last 14 days"],
+["Des", "Dec"],
+["Peserta stan", "Booth participants", "Peserta booth"],
+["Jumlah", "Quantity"],
+["Periksa pilihan peserta, hadiah, dan stok.", "Check the participant, prize and stock."],
+["Reservasi", "Reservation"],
+["Hadiah dicatat, menunggu penyerahan", "Prize recorded, awaiting handover"],
+["Bukti foto opsional", "Optional photo evidence"],
+["Terkirim", "Delivered"],
+["Penyerahan dikonfirmasi", "Handover confirmed"],
+["Konfirmasi penyerahan", "Confirm handover"],
+["Catat hadiah manual", "Record prize manually"],
+["Batalkan hadiah", "Cancel prize"],
+["Alasan pembatalan", "Cancellation reason"],
+["Pembatalan", "Cancellation"],
+["Bukti penyerahan", "Proof of handover"],
+["Microsite dipublikasikan ke portal demo", "Event site published on the demo portal"],
+["Draft microsite disimpan", "Event site draft saved"],
+["Konten", "Content"],
+["Riwayat", "History"],
+["Judul utama", "Main title"],
+["Tombol registrasi · opsional", "Registration button · optional"],
+["Margin kanan", "Right margin"],
+["Margin kiri", "Left margin"],
+["Benefit & informasi tambahan", "Benefits & additional information"],
+["Geser baris untuk mengubah urutan. Pilih judul untuk mengatur tampilannya.", "Drag rows to reorder them. Select a title to change its appearance."],
+["Bagian baru", "New section"],
+["Tambah section", "Add section"],
+["Upload gambar", "Upload image"],
+["Label tautan", "Link label"],
+["Hapus section", "Delete section"],
+["Posisi garis", "Line position"],
+["Atas", "Top"],
+["Bawah", "Bottom"],
+["Kiri", "Left"],
+["Kanan", "Right"],
+["Perataan", "Alignment"],
+["Jarak dalam", "Padding"],
+["versi terdahulu", "previous versions"],
+["Muat versi", "Load version"],
+["ke editor", "into editor"],
+["Pratinjau langsung", "Live preview"],
+["Acara", "Event", "event"],
+["Stan", "Booth", "booth"],
+["Kuis", "Quiz", "quiz"],
+["Kuis & Hadiah", "Quiz & Prizes", "Quiz & Hadiah"],
+["Kesepakatan", "Consent"],
+["Masuk", "Sign in"],
+["Keluar", "Checked out"],
+["Catat masuk", "Check-in"],
+["Bahasa", "Language", "Bahasa / Language"],
+["Selamat datang! 👋", "Welcome! 👋"],
+["Draf", "Draft"],
+["Simpan draf", "Save draft", "Simpan draft"],
+["Draf disimpan", "Draft saved", "Draft disimpan"],
+["Kirim umpan balik", "Send feedback", "Kirim feedback"],
+["Ikuti kuis", "Join quiz", "Ikuti quiz"],
+["Pengaturan kuis tersimpan", "Quiz settings saved", "Konfigurasi quiz tersimpan"],
+["Simpan kuis", "Save quiz", "Simpan quiz"],
+["Tambahkan soal di Pengaturan Kuis.", "Add questions in Quiz Configuration.", "Tambahkan soal di Quiz Configuration."],
+["Aktifkan kuis di Pengaturan Kuis.", "Enable the quiz in Quiz Configuration.", "Aktifkan quiz di Quiz Configuration."],
+["Judul", "Title"],
+["Tiket digital", "Digital ticket"],
+["Cendera mata peserta", "Participant merchandise", "Merchandise peserta"],
+["Hasil", "Results"],
+["Atas", "Top", "top"],
+["Bawah", "Bottom", "bottom"],
+["Kiri", "Left", "left"],
+["Kanan", "Right", "right"],
+["Tengah", "Center", "center"],
+["Tanpa garis", "None", "none"],
+["Bingkai", "Frame", "frame"],
+["buah", "pcs"],
+["Penilaian", "Rating"],
+["Dibatalkan", "Cancelled", "cancelled"],
+["Diserahkan", "Delivered", "delivered"],
+["Diberikan", "Awarded", "awarded"],
+["Teks", "Text", "text"],
+["Angka", "Number", "number"],
+["Pilihan", "Select", "select"],
+["Tanggal", "Date", "date"],
+["Situs acara", "Microsite"],
+["Tampilan langsung", "Live preview"],
+["Peran", "Role"],
+["Daftar hadir", "Attendance list", "List Attendance"],
+["Stok cendera mata", "Merchandise stock", "Stock Merchandise"],
+["Alokasi stok", "Stock allocation", "Allocation Stock"],
+["Templat situs acara", "Event site template", "Template MicroSite"],
+["Kelola stan", "Booth Management", "Management Booth"],
+["Kelola stok", "Stock Management", "Management Stock"],
+["Ketentuan", "Terms"],
+["Privasi", "Privacy"],
+["Manfaat", "Benefits"],
+["Belum ada", "None yet"],
+["Kata sandi", "Password", "password"],
+["Sandi sekali pakai", "One-time code", "OTP"],
+["Lihat semua", "View all"],
+["Buka", "Open", "buka"],
+["Tutup", "Close", "tutup"],
+["navigasi", "to navigate"],
+["surel", "email"],
+["Formulir & Grafik", "Forms & Charts", "Formulir & Data"],
+["Baris per halaman", "Rows per page:", "Rows per page"],
+["Ke halaman berikutnya", "Go to next page"],
+["Ke halaman sebelumnya", "Go to previous page"],
+["Ke halaman pertama", "Go to first page"],
+["Ke halaman terakhir", "Go to last page"],
+["Bersihkan", "Clear"],
+["Teks panjang", "Long text", "textarea"],
+["Akses lokasi", "Venue access", "Akses venue"],
+["Tiket digital dan akses lokasi", "Digital ticket and venue access", "Tiket digital dan akses venue"],
+["Jalur prioritas dan cendera mata", "Priority access and merchandise", "Priority lane dan merchandise"],
+["Umum — cukup nama tampilan", "General — display name only", "General — cukup nama tampilan"],
+["Terverifikasi — wajib memiliki tiket acara dan sudah hadir", "Verified — event ticket and check-in required", "Verified — tiket event dan check-in wajib"],
+["Acara sudah tampil di portal peserta", "The event is live on the participant portal", "Event sudah tampil di portal peserta"],
+["Alokasi cendera mata telah diperbarui", "Merchandise allocation was updated", "Alokasi merchandise telah diperbarui"],
+["Agenda acara berhasil disimpan", "Event agenda saved", "Agenda event berhasil disimpan"],
+["acara aktif", "active events", "event aktif"],
+["Acara mendatang", "Upcoming events", "Event mendatang"],
+["Acara", "Event"],
+["Alokasi stok botol minum", "Tumbler stock allocated", "Alokasi stok Tumbler"],
+["Simulasi lokal · Data contoh", "Local simulation · Sample data", "Simulasi lokal · Data dummy"],
+["detik", "seconds"],
+["pemain", "players"],
+["poin", "points"],
+["ulasan", "reviews"],
+["diserahkan", "handed over"],
+["soal", "questions"],
+["untuk", "for"],
+["menit", "minutes"],
+["tersisa", "remaining"],
+["publik", "public"],
+["peserta", "participants"],
+["templat", "template"],
+["Terkunci", "Locked"],
+["Lihat pratinjau", "Preview"],
+["Cek antrean", "Check queue"],
+["Bahasa", "Language"],
+["Manfaat & informasi tambahan", "Benefits & additional information", "Benefit & informasi tambahan"],
+["Stan Saya", "My Booth", "Booth Saya"],
+["Pengaturan Permainan", "Game Configuration"],
+["Kuis & Hadiah", "Quiz & Prizes"],
+["Masuk & Keluar", "Check-in & Out"],
+["Catat keluar", "Check-out"],
+["Lihat Semua Notifikasi", "View All Notifications"],
+["Buka menu", "Open menu"],
+["Pilih bahasa", "Choose language"],
+["Kelola akses", "Manage access"],
+["Acara sudah tampil di portal peserta", "The event is live on the participant portal"],
+["Tandai sudah dibaca", "Mark as read"],
+["Tandai belum dibaca", "Mark as unread"]]]) {
+  const id = pair[0].replace(/\bEvent\b/g,"Acara").replace(/\bevent\b/g,"acara").replace(/\bBooth\b/g,"Stan").replace(/\bbooth\b/g,"stan")
+    .replace(/\bQuiz\b/g,"Kuis").replace(/\bquiz\b/g,"kuis").replace(/\bmerchandise\b/gi,"cendera mata")
+    .replace(/\bmicrosite\b/gi,"situs acara").replace(/\bdraft\b/gi,"draf");
+  for (const key of [...pair,id]) translationsEO.set(key,[id,pair[1]]);
 }
+function localEO(value) {
+  if (typeof value !== "string" || !value.trim()) return value;
+  const s = value.trim(), t = langEO;
+  function word(x) {
+    const pair = translationsEO.get(x);
+    if (pair) return t(...pair);
+    if (/^.+ default$/.test(x)) return t("Bawaan "+word(x.slice(0,-8)),x);
+    if (/^\d+ \/ 500 · minimal 50 karakter$/.test(x)) return t(x,x.replace("minimal 50 karakter","minimum 50 characters"));
+    if (/^[0-9–]+ poin$/.test(x)) return t(x,x.replace("poin","points"));
+    if (x.includes(" · ")) return x.split(" · ").map(part=>Rt?.events?.some(e=>e.name===part)?part:word(part)).join(" · ");
+    let m;
+    if ((m=x.match(/^Status publikasi event akan berubah menjadi (.+)\.$/))) return t("Status publikasi acara akan berubah menjadi ","The event publication status will change to ")+word(m[1])+".";
+    if ((m=x.match(/^(.+) (tersimpan|diperbarui)$/))) return word(m[1])+" "+t(m[2],m[2]==="tersimpan"?"saved":"updated");
+    if ((m=x.match(/^(.*[\d,.]) (tersisa|publik|peserta|menit|Des|\/ 500 · minimal 50 karakter)$/))) return m[1]+" "+t(m[2],word(m[2])!==m[2]?word(m[2]):({tersisa:"remaining",publik:"public",peserta:"participants",menit:"minutes"})[m[2]]);
+    if ((m=x.match(/^(.+)% kuota$/))) return m[1]+t("% kuota","% of capacity");
+    if ((m=x.match(/^(Jumlah tersedia |Gunakan domain |Skor 0–)(.+)$/))) return word(m[1].trim())+(m[1].endsWith(" ")?" ":"")+m[2];
+    if ((m=x.match(/^(Benefit|Section|Question|Answer|Field|Custom Field|Marker) ([\dA-D]+)$/))) return t(({"Custom Field":"Kolom khusus",Marker:"Penanda"}[m[1]]||word(m[1]))+" "+m[2],x);
+    if ((m=x.match(/^Pindahkan sponsor (\d+) (up|down)$/))) return t("Geser sponsor "+m[1]+(m[2]==="up"?" ke atas":" ke bawah"),"Move sponsor "+m[1]+" "+m[2]);
+    if (englishEO) return x;
+    if ((m=x.match(/^Public path: (\S+) .+/))) return "Alamat publik "+m[1]+" — perubahan ini akan mengubah URL publik acara.";
+    if ((m=x.match(/^Reset to (.+) template\?$/))) return "Kembali ke templat "+word(m[1])+"?";
+    if ((m=x.match(/^Move (.+) (up|down)$/))) return "Geser "+word(m[1].replace(/^section /,"Bagian "))+(m[2]==="up"?" ke atas":" ke bawah");
+    if ((m=x.match(/^(Enable|Remove|Delete|Pick) (.+)$/))) return ({Enable:"Aktifkan",Remove:"Hapus",Delete:"Hapus",Pick:"Pilih"})[m[1]]+" "+word(m[2]);
+    if ((m=x.match(/^(.+) must be at (least|most) (.+)\.$/))) return word(m[1])+(m[2]==="least"?" minimal ":" maksimal ")+m[3]+".";
+    if ((m=x.match(/^Invalid registration field key: (.+)$/))) return "Kunci kolom pendaftaran tidak valid, "+m[1];
+    if ((m=x.match(/^Registration field key (.+) is duplicated\.$/))) return "Kunci kolom "+m[1]+" sudah digunakan.";
+    if ((m=x.match(/^Registration field (.+) needs a label\.$/))) return "Kolom "+m[1]+" memerlukan label.";
+    for(const [suffix,id] of Object.entries({
+      " is locked":" terkunci"," is required.":" wajib diisi."," must be a whole number.":" harus berupa bilangan bulat.",
+      " must be a valid date and time.":" harus berupa tanggal dan waktu yang valid."," must use HTTP or HTTPS.":" harus menggunakan HTTP atau HTTPS.",
+      " must be a valid URL.":" harus berupa URL yang valid."," must not exceed 10 MB.":" maksimal 10 MB."," must be an image file.":" harus berupa berkas gambar.",
+      " needs at least one select option.":" memerlukan minimal satu pilihan."," is required before this event can be published.":" wajib diisi sebelum acara diterbitkan."
+    })) if(x.endsWith(suffix)) return word(x.slice(0,-suffix.length))+id;
+    return x;
+  }
+  return value.replace(s,()=>word(s));
+}
+// React portals (dialogs, tooltips and menus) live outside #root.
+// Remember original strings to make switching reversible without a reload.
+const sourceEO = new WeakMap(), attrsEO = ["placeholder","title","aria-label","alt","data-placeholder"];
+function paintEO(node,key) {
+  const current = key ? node.getAttribute(key) : node.data;
+  if (!current?.trim()) return;
+  if (!key && (node.parentElement?.closest("[translate=no]") || Rt?.events?.some(event => event.name === current.trim()))) return;
+  let saved = sourceEO.get(node);
+  const raw = saved?.[key]?.display === current ? saved[key].raw : current;
+  const display = localEO(raw);
+  if(display === current) return;
+  if(!saved) sourceEO.set(node,saved={});
+  saved[key]={raw,display};
+  if(key) node.setAttribute(key,display);
+  else node.data=display;
+}
+function localizeTreeEO(node) {
+  if(!node.isConnected || node.parentElement?.closest('script,style,textarea,[contenteditable=true],[translate=no]')) return;
+  if(node.nodeType===3) return paintEO(node,"");
+  if(node.nodeType!==1 || node.matches('script,style,[translate=no]')) return;
+  for(const key of attrsEO) if(node.hasAttribute(key)) paintEO(node,key);
+  if(!node.isContentEditable && node.tagName!=="TEXTAREA") node.childNodes.forEach(localizeTreeEO);
+}
+new MutationObserver(records=>{
+  for(const r of records) {
+    if(r.type==="childList") r.addedNodes.forEach(localizeTreeEO);
+    else if(r.type==="attributes") paintEO(r.target,r.attributeName);
+    else localizeTreeEO(r.target);
+  }
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrsEO});
+const hideScrollEO = new WeakMap();
+document.addEventListener("scroll",({target})=>{
+  const el=target===document?document.documentElement:target;
+  if(!el.classList) return;
+  el.classList.add("eo-moving");
+  clearTimeout(hideScrollEO.get(el));
+  hideScrollEO.set(el,setTimeout(()=>el.classList.remove("eo-moving"),700));
+},{capture:true,passive:true});
+displayTextEO=localEO;
 function LanguageEO() {
   const [el, set] = De.useState(null);
   return /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": "Bahasa / Language", onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement("svg", { width: "22", height: "22", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "1.7" }, /* @__PURE__ */ De.default.createElement("path", { d: "M4 5h11M9 3v2m3 0q-1 8-9 11m3-8q2 5 6 6m0 7 4.5-11L21 21m-7-4h5" }))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: el, open: !!el, onClose: () => set(null), anchorOrigin: { vertical: "bottom", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { className: "eo-theme" } } }, ["Bahasa Indonesia", "English"].map((s, i) => /* @__PURE__ */ De.default.createElement(ItemEO, { key: s, selected: !!i === englishEO, onClick: () => {
@@ -75872,6 +76790,7 @@ function LanguageEO() {
     } catch {
     }
     set(null);
+    localizeTreeEO(document.body);
     vb();
   } }, s))));
 }
@@ -75914,7 +76833,7 @@ function SearchEO() {
       e.preventDefault();
       move((focus < 0 ? e.key === "ArrowDown" ? 0 : all.length - 1 : focus + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length);
     }
-  } }), /* @__PURE__ */ De.default.createElement("span", null, "[esc]"), /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": localEO("Close"), onClick: () => set(false) }, jr("x"))), /* @__PURE__ */ De.default.createElement("div", { className: "findBody " + (q.trim() ? "resultsEO" : "") }, groups.map((g, i) => /* @__PURE__ */ De.default.createElement("section", { key: i }, /* @__PURE__ */ De.default.createElement("small", null, q.trim() ? langEO("Hasil pencarian", "Search results") : langEO(["Sering dicari", "Aplikasi", "Halaman", "Formulir & Data"][i], ["Popular searches", "Apps", "Pages", "Forms & Charts"][i])), g.map((x) => /* @__PURE__ */ De.default.createElement("button", { key: all.indexOf(x), className: focus === all.indexOf(x) ? "chosenEO" : "", onClick: () => go(x) }, jr(x.icon), x.title)), !g.length && /* @__PURE__ */ De.default.createElement("p", null, langEO("Tidak ada hasil", "No results"))))), /* @__PURE__ */ De.default.createElement("div", { className: "findFoot" }, /* @__PURE__ */ De.default.createElement("kbd", null, "\u2191 \u2193"), langEO("navigasi", "to navigate"), " ", /* @__PURE__ */ De.default.createElement("kbd", null, "\u21B5"), langEO("buka", "to open"), " ", /* @__PURE__ */ De.default.createElement("kbd", null, "esc"), langEO("tutup", "to close")));
+  } }), /* @__PURE__ */ De.default.createElement("span", null, "[esc]"), /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": localEO("Close"), onClick: () => set(false) }, jr("x"))), /* @__PURE__ */ De.default.createElement("div", { className: "findBody " + (q.trim() ? "resultsEO" : "") }, groups.map((g, i) => /* @__PURE__ */ De.default.createElement("section", { key: i }, /* @__PURE__ */ De.default.createElement("small", null, q.trim() ? langEO("Hasil pencarian", "Search results") : langEO(["Sering dicari", "Aplikasi", "Halaman", "Formulir & Data"][i], ["Popular searches", "Apps", "Pages", "Forms & Charts"][i])), g.map((x) => /* @__PURE__ */ De.default.createElement("button", { key: all.indexOf(x), className: focus === all.indexOf(x) ? "chosenEO" : "", onClick: () => go(x) }, jr(x.icon), x.title)), !g.length && /* @__PURE__ */ De.default.createElement("p", null, langEO("Tidak ada hasil", "No results"))))), /* @__PURE__ */ De.default.createElement("div", { className: "findFoot" }, /* @__PURE__ */ De.default.createElement("kbd", null, "\u2191 \u2193"), langEO("navigasi", "to navigate"), " ", /* @__PURE__ */ De.default.createElement("kbd", null, "\u21B5"), langEO("untuk membuka", "to open"), " ", /* @__PURE__ */ De.default.createElement("kbd", null, "esc"), langEO("untuk menutup", "to close")));
 }
 function NoticeEO({ full = false }) {
   const [anchor, set] = De.useState(null);
@@ -75956,7 +76875,7 @@ function Analytics() {
   const total = (k) => events.reduce((a2, x) => a2 + (+x[k] || 0), 0), n = total("count"), a = total("att"), cap = total("capacity");
   const pct = (x, y) => Math.round(100 * x / (y || 1)) + "%";
   const Selector = xQ;
-  return /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Analytics")), /* @__PURE__ */ De.default.createElement(Selector, { global: true })), /* @__PURE__ */ De.default.createElement("div", { className: "grid analytics" }, ev && /* @__PURE__ */ De.default.createElement("section", { className: "s6 spotlight", style: { backgroundImage: 'linear-gradient(95deg,#6958ed 10%,#6958edf5 42%,#6958ed20),url("' + Iu(ev) + '")' } }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("b", null, localEO("Event Analytics")), /* @__PURE__ */ De.default.createElement("div", null, events.map((x, i) => /* @__PURE__ */ De.default.createElement("button", { key: x.id, "aria-label": x.name, onClick: () => set(i), style: { opacity: x === ev ? 1 : 0.45 } }, "\u25CF")))), /* @__PURE__ */ De.default.createElement("h2", null, ev.name), /* @__PURE__ */ De.default.createElement("p", null, ev.kind, " \xB7 ", ev.location), /* @__PURE__ */ De.default.createElement("button", { onClick: () => Je("workspace", ev.id) }, wr(ev.count), langEO(" peserta ↗"," participants ↗"))), [localEO("Registrasi"), "Check-in"].map((title, i) => /* @__PURE__ */ De.default.createElement(Card, { s: "s3", key: title }, /* @__PURE__ */ De.default.createElement("h3", null, title), /* @__PURE__ */ De.default.createElement("h1", null, wr(i ? a : n)), /* @__PURE__ */ De.default.createElement("small", null, i ? pct(a, n) + langEO(" hadir"," present") : pct(n, cap) + langEO(" kuota terisi"," capacity used")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 82 } }, Sm(i ? "bar" : "line", [{ n: title, c: i ? "#28c76f" : "#ff9f43", v: events.map((x) => x[i ? "att" : "count"]) }], events.map((x) => x.name), true)))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Partisipasi per Event")), /* @__PURE__ */ De.default.createElement("small", null, localEO("Registrasi dan kehadiran")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 200 } }, Sm("bar", [{ n: localEO("Registrasi"), c: "#7367f0", v: events.map((x) => x.count) }, { n: localEO("Hadir"), c: "#00bad1", v: events.map((x) => x.att) }], events.map((x) => x.name.slice(0, 14))))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Ringkasan Kehadiran")), /* @__PURE__ */ De.default.createElement("div", { className: "summaryPanel" }, /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("h1", null, pct(a, n)), /* @__PURE__ */ De.default.createElement("p", null, wr(a), langEO(" hadir"," present")), /* @__PURE__ */ De.default.createElement("p", null, wr(n - a), langEO(" belum hadir"," absent")), /* @__PURE__ */ De.default.createElement("p", null, wr(total("out")), " check-out")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 190, minWidth: 0 } }, Sm("doughnut", [{ v: [a, n - a], c: "#7367f0" }], [localEO("Hadir"), localEO("Belum hadir")]))))), /* @__PURE__ */ De.default.createElement(Card, { flat: true }, /* @__PURE__ */ De.default.createElement(Table, { title: localEO("Performa Event"), heads: ["Event", localEO("Kapasitas"), localEO("Registrasi"), "Check-in", localEO("Kehadiran")], rows: events.map((x) => ii([x.name, x.capacity, x.count, x.att, pct(x.att, x.count)])) })));
+  return /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Analytics")), /* @__PURE__ */ De.default.createElement(Selector, { global: true })), /* @__PURE__ */ De.default.createElement("div", { className: "grid analytics" }, ev && /* @__PURE__ */ De.default.createElement("section", { className: "s6 spotlight", style: { backgroundImage: 'linear-gradient(95deg,#6958ed 10%,#6958edf5 42%,#6958ed20),url("' + Iu(ev) + '")' } }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("b", null, localEO("Event Analytics")), /* @__PURE__ */ De.default.createElement("div", null, events.map((x, i) => /* @__PURE__ */ De.default.createElement("button", { key: x.id, "aria-label": x.name, onClick: () => set(i), style: { opacity: x === ev ? 1 : 0.45 } }, "\u25CF")))), /* @__PURE__ */ De.default.createElement("h2", null, ev.name), /* @__PURE__ */ De.default.createElement("p", null, ev.kind, " \xB7 ", ev.location), /* @__PURE__ */ De.default.createElement("button", { onClick: () => Je("workspace", ev.id) }, wr(ev.count), langEO(" peserta ↗"," participants ↗"))), [localEO("Registrasi"), "Check-in"].map((title, i) => /* @__PURE__ */ De.default.createElement(Card, { s: "s3", key: title }, /* @__PURE__ */ De.default.createElement("h3", null, title), /* @__PURE__ */ De.default.createElement("h1", null, wr(i ? a : n)), /* @__PURE__ */ De.default.createElement("small", null, i ? pct(a, n) + langEO(" hadir"," present") : pct(n, cap) + langEO(" kuota terisi"," capacity used")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 82 } }, Sm(i ? "bar" : "line", [{ n: title, c: i ? "#28c76f" : "#ff9f43", v: events.map((x) => x[i ? "att" : "count"]) }], events.map((x) => x.name), true)))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Partisipasi per Event")), /* @__PURE__ */ De.default.createElement("small", null, localEO("Registrasi dan kehadiran")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 200 } }, Sm("bar", [{ n: localEO("Registrasi"), c: "#7367f0", v: events.map((x) => x.count) }, { n: localEO("Hadir"), c: "#00bad1", v: events.map((x) => x.att) }], events.map((x) => x.name.slice(0, 14))))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Ringkasan Kehadiran")), /* @__PURE__ */ De.default.createElement("div", { className: "summaryPanel" }, /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("h1", null, pct(a, n)), /* @__PURE__ */ De.default.createElement("p", null, wr(a), langEO(" hadir"," present")), /* @__PURE__ */ De.default.createElement("p", null, wr(n - a), langEO(" belum hadir"," absent")), /* @__PURE__ */ De.default.createElement("p", null, wr(total("out")), langEO(" sudah keluar"," checked out"))), /* @__PURE__ */ De.default.createElement("div", { style: { height: 190, minWidth: 0 } }, Sm("doughnut", [{ v: [a, n - a], c: "#7367f0" }], [localEO("Hadir"), localEO("Belum hadir")]))))), /* @__PURE__ */ De.default.createElement(Card, { flat: true }, /* @__PURE__ */ De.default.createElement(Table, { title: localEO("Performa Event"), heads: ["Event", localEO("Kapasitas"), localEO("Registrasi"), "Check-in", localEO("Kehadiran")], rows: events.map((x) => ii([x.name, x.capacity, x.count, x.att, pct(x.att, x.count)])) })));
 }
 function Account() {
   const u = Rt.users[0], profile = Et === "profile", [tab, set] = De.useState(Et === "legal" ? 2 : 0);
@@ -75989,7 +76908,7 @@ function DocumentEO({ kind }) {
     (Rt.drafts ??= {})[kind] = doc;
     Mr("Draft disimpan");
   } }, localEO("Simpan draft")), /* @__PURE__ */ De.default.createElement(Ke, { disabled: !doc.pdf && !doc.text?.trim(), on: () => {
-    (Rt.documents ??= {})[kind] = [{ ...doc, date: (/* @__PURE__ */ new Date()).toLocaleString("id-ID") }, ...versions];
+    (Rt.documents ??= {})[kind] = [{ ...doc, date: (/* @__PURE__ */ new Date()).toLocaleString(englishEO ? "en-US" : "id-ID") }, ...versions];
     if (Rt.drafts) delete Rt.drafts[kind];
     Rt.policy = ["terms", "privacy"].map((k) => Rt.documents[k]?.[0]).filter(Boolean).map((x) => x.pdf ? x.file : x.text.replaceAll("**", "")).join("\n\n");
     Mr("Versi baru diterbitkan di demo");
@@ -76190,7 +77109,7 @@ function eve() {
                 [e.join("|")],
               ),
               d = t.filter((y) =>
-                y.raw.join(" ").toLowerCase().includes(s.toLowerCase()),
+                y.raw.map(localEO).join(" ").toLowerCase().includes(s.toLowerCase()),
               ),
               f = Q9({
                 data: d,
@@ -76218,7 +77137,7 @@ function eve() {
                           .map(
                             (x) =>
                               '"' +
-                              String(x ?? "")
+                              String(localEO(x) ?? "")
                                 .replace(/^[=+@-]/, "'$&")
                                 .replaceAll('"', '""') +
                               '"',
@@ -76230,7 +77149,7 @@ function eve() {
                   { type: "text/csv" },
                 ),
               )),
-                (y.download = i + ".csv"),
+                (y.download = localEO(i) + ".csv"),
                 y.click(),
                 setTimeout(() => URL.revokeObjectURL(y.href), 1500));
             }
@@ -76243,7 +77162,7 @@ function eve() {
                       (0, v.jsx)("div", {
                         style: { maxWidth: 290 },
                         children: (0, v.jsx)(Dt, {
-                          placeholder: "Cari " + i.toLowerCase() + "\u2026",
+                          placeholder: langEO("Cari ","Search ") + localEO(i).toLowerCase() + "\u2026",
                           v: s,
                           on: (y) => {
                             (l(y), f.setPageIndex(0));
@@ -76337,6 +77256,8 @@ function eve() {
                     component: "div",
                     count: d.length,
                     rowsPerPageOptions: [5, 10, 25, 50],
+                    labelRowsPerPage: langEO("Baris per halaman","Rows per page:"),
+                    labelDisplayedRows: ({from,to,count})=>from+"–"+to+langEO(" dari "," of ")+wr(count),
                     rowsPerPage: g,
                     page: h,
                     onPageChange: (y, m) => f.setPageIndex(m),
@@ -76363,7 +77284,7 @@ function eve() {
                   p = new dG(c, {
                     type: e,
                     data: {
-                      labels: o.length ? o : t[0].v.map((u, d) => d + 1),
+                      labels: o.length ? o.map(localEO) : t[0].v.map((u, d) => d + 1),
                       datasets: t.map(({ v: u, c: d, n: f }, h) => {
                         let g = c.createLinearGradient(0, 0, 0, r ? 58 : 224);
                         return (
@@ -76371,7 +77292,7 @@ function eve() {
                           g.addColorStop(1, d + "03"),
                           {
                             data: u,
-                            label: f,
+                            label: localEO(f),
                             backgroundColor: s
                               ? ss
                               : a
@@ -76433,7 +77354,7 @@ function eve() {
                     },
                   });
                 return () => p.destroy();
-              }, [JSON.stringify(t), i]),
+              }, [JSON.stringify(t), JSON.stringify(o), i, englishEO]),
               (0, v.jsx)("canvas", { ref: n })
             );
           }
@@ -76739,9 +77660,9 @@ function eve() {
               (0, De.useEffect)(() => {
                 ((document.title =
                   "PTC Engage \xB7 " +
-                  (xb.find((l) => l[0] === Et)?.[1] || "Event")),
+                  localEO(xb.find((l) => l[0] === Et)?.[1] || "Event")),
                   zS && document.getElementById(zS)?.scrollIntoView());
-              }, [t]));
+              }, [t, englishEO]));
             let s = [
               "portal",
               "detail",
@@ -77673,7 +78594,7 @@ function eve() {
                         on: () => {
                           ((jS = "login"), Je("login"));
                         },
-                        children: localEO("Keluar"),
+                        children: localEO("Logout"),
                       }),
                       (0, v.jsx)(ke, {
                         v: "outlined",
@@ -77736,7 +78657,7 @@ function eve() {
                 (0, v.jsxs)("section", {
                   className: "stack",
                   children: [
-                    (0, v.jsx)(_A, {}),
+                    (0,v.jsx)(LanguageEO,{}),(0, v.jsx)(_A, {}),
                     (0, v.jsxs)("div", {
                       children: [
                         (0, v.jsx)("h1", {
@@ -78083,6 +79004,7 @@ function eve() {
                 (0, v.jsxs)("div", {
                   className: "pubnav actions",
                   children: [
+                    (0,v.jsx)(LanguageEO,{}),
                     (0, v.jsx)(_A, {}),
                     (0, v.jsx)("div", { className: "right" }),
                     (0, v.jsx)(ke, {
@@ -79785,9 +80707,9 @@ function eve() {
                                           n(0);
                                         },
                                         children: [
-                                          "Mulai quiz \xB7 ",
+                                          langEO("Mulai kuis · ","Start quiz · "),
                                           o.length,
-                                          " soal",
+                                          langEO(" soal",o.length===1?" question":" questions"),
                                         ],
                                       }),
                                     ],
