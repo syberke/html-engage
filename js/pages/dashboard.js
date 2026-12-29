@@ -1,3 +1,4 @@
+import { activityRows } from '../core/activity-time.js';
 import { useDashboardPeriod } from '../components/period.js';
 import { snapshot } from '../core/analytics.js';
 import { vxDay } from '../components/dashboard.js';
@@ -23,11 +24,7 @@ function Analytics() {
     period = useDashboardPeriod(),
     source = state.filterId < 0 ? activeEvents() : [state.data.events[state.filterId]].filter(Boolean);
   const events = source.map(e => snapshot(e, period)).filter(e => e.relevant || state.filterId >= 0);
-  const logs = state.data.logs.map((message, i) => {
-    const time = state.data.noteTimes?.[state.data.logs.length - i];
-    const day = time ? vxDay(new Date(time).toISOString()) : vxDay(demoDate);
-    return { message, day, time };
-  }).filter(log => log.day >= period.start && log.day <= period.end);
+  const logs = activityRows(state.data, period, vxDay(demoDate));
   const total = sumBy(events, "count"),
     att = sumBy(events, "att"),
     cap = sumBy(events, "capacity");
@@ -75,7 +72,7 @@ function Analytics() {
     title: e.name
   }, e.name), h("small", null, formatNumber(e.newCount) + " / " + formatNumber(e.capacity))), vxLinkToEvent(e))))), h(Panel, {
     s: "s4"
-  }, vxHead(L("Aktivitas admin", "Admin activity"), L("Seluruh platform", "Platform-wide"), vxLink("logs", L("Log aktivitas", "Activity logs"))), logs.length ? vxTimeline(logs.slice(0, 5).map(log => [localEO(log.message), log.time ? formatDate(log.time) : ""])) :
+  }, vxHead(L("Aktivitas admin", "Admin activity"), L("Seluruh platform", "Platform-wide"), vxLink("logs", L("Log aktivitas", "Activity logs"))), logs.length ? vxTimeline(logs.slice(0, 5).map(log => [localEO(log.message), log.time !== null ? formatDate(log.time) : ""])) :
     h('p', null, L('Tidak ada aktivitas.', 'No activity.'))), h(Panel, {
     flat: true
   }, h("div", {

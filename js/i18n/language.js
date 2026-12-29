@@ -1,3 +1,4 @@
+import { activityTime } from '../core/activity-time.js';
 import { setTranslator } from '../../vendor/runtime.js';
 import { state } from '../core/state.js';
 import { translationsEO } from './dictionary.js';
@@ -11,7 +12,8 @@ document.documentElement.lang = state.english ? "en" : "id";
 const langEO = (id, en) => state.english ? en : id;
 
 function stampEO(value) {
-  return typeof value === "number" ? new Date(value).toLocaleString(langEO("id-ID", "en-US")) : value;
+  const time = activityTime(value);
+  return time === null ? "" : new Date(time).toLocaleString(langEO("id-ID", "en-US"));
 }
 
 function localEO(value) {
