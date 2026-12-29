@@ -1,0 +1,103 @@
+:root {
+  --paper: var(--mui-palette-background-paper);
+  --bg: var(--mui-palette-background-default);
+  --ink: var(--mui-palette-text-primary);
+  --mute: var(--mui-palette-text-secondary);
+  --line: var(--mui-palette-divider);
+  --p: var(--mui-palette-primary-main);
+  --tone: var(--mui-palette-primary-lighterOpacity);
+  --rail: 258px;
+}
+body {
+  margin: 0;
+}
+body,
+button,
+input {
+  font-family: "Public Sans", sans-serif;
+}
+body {
+  color: var(--ink);
+  background: var(--bg);
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1 {
+  font-size: 25px;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+  font-weight: 600;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 550;
+}
+p,
+small,
+.sub {
+  color: var(--mute);
+}
+p {
+  font-size: 14px;
+}
+small {
+  font-size: 13px;
+}
+b,
+strong {
+  font-weight: 600;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+i[class*="tabler-"] {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.4em;
+  height: 1.4em;
+  flex: none;
+  background: currentColor;
+  mask: var(--svg) center/contain no-repeat;
+}
+button i[class*="tabler-"] {
+  width: 20px;
+  height: 20px;
+}
+a,
+.link {
+  color: var(--p);
+  text-decoration: none;
+  cursor: pointer;
+}
+.flex,
+.row,
+.actions,
+.brand,
+header,
+.head,
+.navlink,
+.panelhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row,
+.head,
+header,
+.panelhead {
+  justify-content: space-between;
+}
+

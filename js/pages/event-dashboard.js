@@ -1,0 +1,236 @@
+import { DataTable } from '../components/table.js';
+import { De, Lt } from '../../vendor/runtime.js';
+import { EventActions } from '../components/event-actions.js';
+import { EventModules } from '../components/event-modules.js';
+import { IconButton, ActionButton, Panel, IconTile, StatusChip } from '../components/ui.js';
+import { PageHeader } from '../components/page-header.js';
+import { Registration } from './registration.js';
+import { demoDate, formatDate, palette, formatNumber, tones, statusColor } from '../core/format.js';
+import { langEO, localEO } from '../i18n/language.js';
+import { logAction } from '../core/actions.js';
+import { navigate } from '../router.js';
+import { renderChart, tableCell } from '../components/charts.js';
+import { state, currentEvent, eventStatus, coverImage } from '../core/state.js';
+import { vxH, vxDay, vxPct, vxHead, vxLink, vxProgress, vxTimeline } from '../components/dashboard.js';
+import { vxHistory, VXTrend } from '../components/trend.js';
+
+function vxLinkToEvent(e) {
+  return vxH(IconButton, {
+    n: "arrow-up-right",
+    t: e.name,
+    on: () => navigate("workspace", e.id)
+  });
+}
+
+function VXNotice({
+  event
+}) {
+  const h = vxH,
+    L = langEO,
+    [message, set] = De.useState(event.dashboardNotice || "");
+  function save(text) {
+    event.dashboardNotice = text;
+    state.closeDialog();
+    logAction(L("Pengumuman", "Announcement") + " · " + event.name);
+  }
+  return h("div", {
+    className: "stack"
+  }, h("p", null, L("Tampil di halaman detail event pada simulasi lokal.", "Shown on the event details page in this local demo.")), h(Lt, {
+    label: L("Isi pengumuman", "Message"),
+    value: message,
+    multiline: true,
+    minRows: 3,
+    inputProps: {
+      maxLength: 500
+    },
+    onChange: x => set(x.target.value)
+  }), h("div", {
+    className: "actions"
+  }, h(ActionButton, {
+    disabled: !message.trim(),
+    on: () => save(message.trim())
+  }, L("Tampilkan", "Publish")), event.dashboardNotice && h(ActionButton, {
+    v: "text",
+    c: "error",
+    on: () => save("")
+  }, L("Hapus", "Remove"))));
+}
+
+function EventDashboard() {
+  const h = vxH,
+    L = langEO,
+    e = currentEvent(),
+    total = e.count,
+    att = e.att,
+    cap = e.capacity,
+    remaining = Math.max(0, cap - total);
+  const days = vxDay(e.startAtUtc) - vxDay(demoDate),
+    done = eventStatus(e) === "Completed",
+    live = e.status === "Published" && days <= 0 && !done;
+  const phase = e.status === "Draft" ? localEO("Draft") : done ? localEO("Completed") : live ? L("Berlangsung", "Live") : L(days + " hari lagi", days + " days left");
+  const history = vxHistory([e]),
+    end = Math.min(vxDay(demoDate), vxDay(e.startAtUtc));
+  const series = Array.from({
+    length: 7
+  }, (_, i) => history.get(end - 6 + i)?.[0] || 0);
+  const registered = L("Terdaftar", "Registered"),
+    check = L("Masuk", "Check-in"),
+    out = L("Keluar", "Check-out"),
+    onsite = L("Di lokasi", "On site");
+  const pct = vxPct(total, cap),
+    presence = vxPct(att, total);
+  const labels = [onsite, out, L("Belum hadir", "Not checked in")],
+    values = [att - e.out, e.out, total - att];
+  const main = done ? ["reports", "chart-bar", L("Lihat laporan", "View report")] : live ? ["check", "qrcode", L("Buka check-in", "Open check-in")] : ["participants", "users", L("Kelola peserta", "Manage participants")];
+  const people = e.people,
+    actions = people.filter(p => p.new || p.status !== "Terdaftar").slice(0, 4);
+  const add = () => state.openDialog(L("Registrasi manual", "Manual registration"), h(Registration, {
+    admin: true
+  }), "md");
+  return h(De.Fragment, null, h(PageHeader, {
+    n: L("Dasbor Event", "Event Dashboard"),
+    d: ""
+  }, h(ActionButton, {
+    i: main[1],
+    on: () => navigate(main[0])
+  }, main[2])), h("div", {
+    className: "grid vx"
+  }, h(Panel, {
+    flat: true
+  }, h("div", {
+    className: "vx-banner"
+  }, h("img", {
+    src: coverImage(e),
+    alt: ""
+  }), h("span", null, phase), h("h1", null, e.name), h("p", null, formatDate(e.startAtUtc) + " · " + e.location))), h("div", {
+    className: "full"
+  }, h(EventActions)), h("div", {
+    className: "full vx-crm"
+  }, h(Panel, {
+    s: ""
+  }, h("h2", null, registered), h("small", null, L("Total peserta", "Total participants")), h("div", {
+    className: "vx-mini"
+  }, renderChart("line", [{
+    v: series,
+    c: palette[0]
+  }], [], true)), h("h1", null, formatNumber(total))), h(Panel, {
+    s: ""
+  }, h("h2", null, check), h("small", null, L("Kehadiran", "Attendance")), h("div", {
+    className: "vx-mini"
+  }, renderChart("bar", [{
+    v: values,
+    c: palette[1]
+  }], labels, true)), h("h1", null, formatNumber(att))), [[live ? onsite : L("Sisa kuota", "Available"), live ? att - e.out : remaining, live ? "map-pin" : "armchair", live ? L("Langsung", "Live") : pct + "%", 2], [done ? L("Belum hadir", "Not yet") : out, done ? total - att : e.out, "logout", done ? (total ? 100 - presence : 0) + "%" : L("Peserta", "Participants"), 3]].map(([name, n, icon, badge, i]) => h(Panel, {
+    s: "",
+    key: i
+  }, h(IconTile, {
+    i: icon,
+    c: tones[i]
+  }), h("h3", null, name), h("h1", null, formatNumber(n)), h(StatusChip, {
+    c: tones[i]
+  }, badge))), h(Panel, {
+    s: ""
+  }, h("div", {
+    className: "vx-body"
+  }, h("div", null, h("h2", null, L("Kapasitas", "Capacity")), h("small", null, L("Kuota terisi", "Seats filled")), h("h1", {
+    style: {
+      margin: "14px 0 6px"
+    }
+  }, pct + "%"), h(StatusChip, {
+    c: "success"
+  }, formatNumber(remaining) + L(" tersisa", " left"))), h("div", {
+    style: {
+      height: 128
+    }
+  }, renderChart("bar", [{
+    v: series.map((_, i) => total - series.slice(i + 1).reduce((a, b) => a + b, 0)),
+    c: palette[2]
+  }], [], true))))), h(VXTrend, {
+    events: [e],
+    single: true,
+    key: e.id
+  }), h(Panel, {
+    s: "s4"
+  }, vxHead(L("Kehadiran", "Attendance"), formatNumber(att) + " / " + formatNumber(total), vxLink("attendance", L("Daftar hadir", "Attendance list"))), h("div", {
+    className: "ring"
+  }, renderChart("doughnut", [{
+    v: values,
+    c: palette[0]
+  }], labels), h("div", {
+    className: "center"
+  }, h("h1", null, presence + "%"), h("small", null, L("Hadir", "Present")))), h("div", {
+    className: "keys"
+  }, labels.map((name, i) => h("div", {
+    className: "row",
+    key: i
+  }, h("span", null, h("span", {
+    className: "dot",
+    style: {
+      background: palette[i]
+    }
+  }), name), h("b", {
+    className: "right"
+  }, formatNumber(values[i])), h("small", null, vxPct(values[i], total) + "%"))))), h(Panel, {
+    s: "s4"
+  }, vxHead(L("Aksi cepat", "Quick actions")), h("div", {
+    className: "stack"
+  }, h(ActionButton, {
+    i: "user-plus",
+    on: add
+  }, L("Tambah peserta", "Add participant")), h(ActionButton, {
+    i: "qrcode",
+    v: "tonal",
+    on: () => navigate("check")
+  }, L("Masuk & Keluar", "Check-in & Out")), h(ActionButton, {
+    i: "bell",
+    v: "tonal",
+    on: () => state.openDialog(L("Pengumuman", "Announcement"), h(VXNotice, {
+      event: e
+    }))
+  }, L("Pengumuman", "Announcement")), h(ActionButton, {
+    i: "world",
+    v: "tonal",
+    on: () => navigate("micro")
+  }, "Microsite"), h(ActionButton, {
+    i: "chart-bar",
+    v: "tonal",
+    on: () => navigate("reports")
+  }, L("Laporan", "Reports")))), h(Panel, {
+    s: "s4"
+  }, vxHead(L("Status registrasi", "Registration status"), L("Kuota per paket", "Capacity by package")), h("div", {
+    className: "flex"
+  }, h("div", {
+    className: "vx-cap",
+    style: {
+      background: "conic-gradient(" + palette[0] + " " + Math.min(pct, 100) + "%,var(--tone) 0)"
+    }
+  }, h("b", null, pct + "%")), h("div", null, h("h2", null, formatNumber(total) + " / " + formatNumber(cap)), h("p", null, L("Kuota terisi", "Seats filled")), h("small", null, L("Terverifikasi (sampel)", "Verified (sample)") + " · " + (people.some(p => p.verified === true) ? formatNumber(people.filter(p => p.verified === true).length) : "—")))), h("div", {
+    className: "vx-list"
+  }, e.packages.map((p, i) => h("div", {
+    key: i
+  }, h("div", {
+    className: "row",
+    style: {
+      marginBottom: 9
+    }
+  }, h("h3", null, p.name), h("small", null, formatNumber(p.used) + " / " + formatNumber(p.quota))), vxProgress(vxPct(p.used, p.quota), palette[i % 5]))))), h(Panel, {
+    s: "s4"
+  }, vxHead(L("Aktivitas peserta", "Participant activity"), L("Sampel peserta", "Participant sample")), actions.length ? vxTimeline(actions.map(p => [p.name, localEO(p.status) + " · " + p.code])) : h("p", null, L("Belum ada aktivitas", "No activity yet"))), h(Panel, {
+    flat: true
+  }, h("div", {
+    className: "pad"
+  }, h("div", {
+    className: "row"
+  }, h("h2", null, L("Pendaftar terbaru", "Recent registrations")), h(ActionButton, {
+    v: "text",
+    on: () => navigate("participants")
+  }, L("Lihat semua", "View all"))), h("small", null, L("Tabel dan ekspor memuat sampel peserta.", "Table and export contain sample participants."))), h(DataTable, {
+    title: registered,
+    heads: [L("Peserta", "Participant"), L("Kode tiket", "Ticket code"), L("Paket", "Package"), "Status"],
+    rows: people.map(p => tableCell([p.name, p.code, p.pack, p.status], [p.name, p.code, p.pack, h(StatusChip, {
+      c: statusColor(p.status)
+    }, localEO(p.status))]))
+  })), h(EventModules)));
+}
+
+export { vxLinkToEvent, EventDashboard };

@@ -1,0 +1,89 @@
+/* Analytics & CRM */
+.vx {gap:24px; margin-top:22px; --vx-gap:24px}
+.vx .MuiCardContent-root {padding:24px}
+.vx :is(h1,h2,h3){font-weight:500}
+.vx h1{font-size:28px}
+.vx .panelhead {gap:10px;margin-bottom:20px}
+.vx .row {gap:10px}
+.vx :is(.panelhead,.row)>* {min-width:0}
+.vx-lead.MuiCard-root{background:#7367f0;color:white;position:relative}
+.vx-lead :is(h2,h3,p,small,b,span){color:white!important}
+.vx-lead img{position:absolute;right:3%;width:32%;height:77%;bottom:4%;object-fit:contain;pointer-events:none}
+.vx-lead h3{margin:23px 0 12px}
+.vx-stats{display:grid;grid-template-columns:auto auto;gap:14px 10px;width:68%;font-size:14px}
+.vx-stats span{display:flex;align-items:center;gap:8px}
+.vx-stats b{background:#0002;min-width:40px;text-align:center;border-radius:5px;padding:4px 6px;font-weight:500}
+.vx-dots{display:flex;align-self:start}
+.vx-dots button{border:none;background:none;padding:6px 4px;cursor:pointer}
+.vx-dots button:after{content:"";display:block;height:8px;width:8px;border-radius:50%;background:#ffffff66}
+.vx-dots button[aria-pressed=true]:after{background:white}
+.vx-wave{display:flex;flex-direction:column;height:100%}
+.vx-wave>div:first-child{padding:24px 24px 8px}
+.vx-wave h1{margin-top:10px}
+.vx-spark{height:85px;margin:auto -5px -6px}
+.vx-split{display:flex;justify-content:space-between;gap:6px;margin:18px 0 14px;align-items:center}
+.vx-split>div:last-child{text-align:right}
+.vx-split h2{margin-top:6px}
+.vx-split small{display:flex;align-items:center;gap:5px}
+.vx-split i,.vx-foot i{font-size:18px;color:var(--p);background:var(--tone);padding:5px;border-radius:5px}
+.vx-split>div:first-child i{background:#00bad11f;color:#00bad1}
+.vx-split>span{background:var(--bg);border-radius:50%;padding:5px;font-size:12px}
+.vx-track{border-radius:6px;height:8px;background:var(--tone);overflow:hidden}
+.vx-track div{height:100%;border-radius:inherit}
+.vx-foot {display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--eo-surface-radius);padding:16px;gap:15px;margin-top:18px}
+.vx-foot h2{margin:6px 0}
+.vx-body{display:grid;grid-template-columns:40% 60%;align-items:center;gap:0}
+.vx-body>div{min-width:0}
+.vx-list{display:grid;gap:18px;margin-top:18px}
+.vx-list .flex,.vx-body .flex{gap:10px}
+.vx-list b{font-weight:500}
+.vx-list .MuiAvatar-root,.vx-body .MuiAvatar-root{width:36px;height:36px}
+.vx-body .ring{margin:0 auto}
+.vx-time{position:relative;padding:0 0 20px 23px;overflow-wrap:anywhere}
+.vx-time:before{content:"";position:absolute;top:5px;left:0;width:11px;height:11px;border-radius:50%;background:var(--point);box-shadow:0 0 0 4px color-mix(in srgb,var(--point) 15%,transparent)}
+.vx-time:not(:last-child):after{content:"";position:absolute;top:21px;bottom:0;left:5px;border-left:1px solid var(--line)}
+.vx-banner{display:flex;position:relative;isolation:isolate;flex-direction:column;align-items:flex-start;gap:9px;padding:24px;background:#41388f;overflow-wrap:anywhere}
+.vx-banner img,.vx-banner:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.vx-banner:before{content:"";background:linear-gradient(95deg,#251f56f5,#322779ce 43%,#24194d22);z-index:-1}
+.vx-banner :is(h1,p,span){color:white!important}
+.vx-banner span{background:#ffffff29;padding:4px 9px;border-radius:5px;font-size:13px}
+.vx-crm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.15fr);gap:var(--vx-gap)}
+.vx-crm .MuiCardContent-root{display:flex;flex-direction:column;align-items:flex-start;height:100%;gap:5px;padding:20px}
+.vx-crm .MuiAvatar-root{margin-bottom:9px}
+.vx-crm h1{font-size:24px}
+.vx-crm .MuiChip-root{margin-top:auto}
+.vx-mini{width:100%;height:64px;margin:auto 0}
+.vx-crm .vx-body{grid-template-columns:48% 52%;width:100%;height:100%}
+.vx-tabs{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:18px}
+.vx-tabs button{font:inherit;font-size:14px;display:grid;justify-items:center;gap:8px;min-width:102px;border:1px dashed var(--line);background:none;color:var(--mute);cursor:pointer;padding:12px;border-radius:var(--eo-surface-radius)}
+.vx-tabs button:is(:hover,[aria-pressed=true]){border:1px solid var(--p);color:var(--p)}
+.vx-days{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.vx-days input{color:var(--ink);background:var(--paper);padding:7px;border-radius:6px;border:1px solid var(--line);min-width:0}
+@media(max-width:1340px){.vx{gap:16px;--vx-gap:16px}.vx .MuiCardContent-root{padding:18px}.vx-stats{width:77%}.vx-lead img{width:24%;right:1%}}
+@media(min-width:1101px) and (max-width:1230px),(max-width:960px){
+.vx>.s6,.vx>.s4,.vx>.s8{grid-column:1/-1}.vx>.s3{grid-column:span 6}
+.vx-crm{grid-template-columns:repeat(4,minmax(0,1fr))}.vx-crm>*:last-child{grid-column:1/-1}.vx-crm .vx-body{height:120px}
+.vx-lead img{width:32%}.vx-stats{max-width:470px}}
+@media(max-width:650px){
+.vx>.s3{grid-column:1/-1}.vx-crm,.vx-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vx-crm .MuiCardContent-root{padding:15px}.vx-body{grid-template-columns:1fr;gap:16px}
+.vx-body .ring{margin:12px auto}.vx-banner{padding:18px}.vx-banner h1{font-size:22px}
+.vx-lead img{top:42px;width:24%;height:70px}.vx-stats{width:100%;font-size:12px;gap:9px 4px}.vx-stats span{gap:4px}
+.vx-foot{padding:10px;gap:6px;font-size:12px}.vx-foot i{display:none}.vx-foot h2{font-size:16px}
+.vx .row{flex-wrap:wrap}.vx .panelhead>.actions{max-width:100%}.vx .vx-tabs button{min-width:0}
+}
+body .vx .vx-lead.MuiCard-root{background:#7367f0;color:white}
+.vx .vx-foot i,.vx .vx-split i{background:currentColor!important;padding:0;width:18px;height:18px}
+.vx .vx-foot .flex{gap:6px}
+.vx .vx-lead .row{flex-wrap:nowrap}
+.vx .vx-lead .row h2{flex:1}
+.vx .vx-lead .vx-dots{flex-shrink:0}
+.vx .vx-list .grow{min-width:0}
+.vx .vx-split small{font-size:12px}
+.vx .vx-crm h2,.vx .vx-crm h3{overflow-wrap:anywhere}
+.vx .vx-mini,.vx .vx-spark{position:relative}
+.vx .vx-body .vx-list h3{font-size:14px}
+.vx-cap{display:grid;place-items:center;width:94px;height:94px;border-radius:50%;justify-self:center}
+.vx-cap b{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--paper);font-size:21px;font-weight:500}
+@media(max-width:440px){.vx .vx-lead img{width:20%;top:40px}.vx-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vx-stats span{overflow-wrap:anywhere}.vx .vx-lead p{max-width:80%}}
+

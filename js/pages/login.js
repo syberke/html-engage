@@ -1,0 +1,142 @@
+import { Brand, ActionButton } from '../components/ui.js';
+import { De, v, Wo } from '../../vendor/runtime.js';
+import { InputField } from '../components/input.js';
+import { LanguageEO } from '../components/language.js';
+import { formValues } from '../data/demo.js';
+import { localEO } from '../i18n/language.js';
+import { navigate } from '../router.js';
+import { pics } from '../data/images.js';
+import { state } from '../core/state.js';
+
+function Login() {
+  let [e, t] = De.useState(state.loginMode),
+    [o, r] = De.useState(null),
+    [n, i] = De.useState(""),
+    [a, s] = De.useState("");
+  function l(T) {
+    i(""), t(T);
+  }
+  function c(T) {
+    r(T), s(String(Math.floor(1e5 + Math.random() * 9e5))), l("verify");
+  }
+  let p = e === "login",
+    u = e === "signup",
+    d = e === "reset",
+    f = e === "forgot",
+    h = e === "verify",
+    g = [{
+      name: "Aditya Pratama",
+      email: "admin@ptc.demo",
+      pass: state.data.password || "admin"
+    }, ...state.data.accounts];
+  return v.jsxs("div", {
+    className: "auth",
+    children: [v.jsx("figure", {
+      children: v.jsx("img", {
+        src: pics[p ? 4 : u ? 5 : f ? 6 : h ? 7 : 8]
+      })
+    }), v.jsxs("section", {
+      className: "stack",
+      children: [(0, v.jsx)(LanguageEO, {}), v.jsx(Brand, {}), v.jsxs("div", {
+        children: [v.jsx("h1", {
+          children: {
+            login: "Selamat datang! \u{1F44B}",
+            signup: "Buat akun peserta",
+            forgot: "Lupa kata sandi?",
+            reset: "Atur ulang kata sandi",
+            verify: "Verifikasi email"
+          }[e]
+        }), v.jsx("p", {
+          children: h ? o.email : "Akun simulasi PTC Engage \xB7 Gunakan data fiktif."
+        })]
+      }), p && v.jsxs("div", {
+        className: "tip",
+        children: ["Admin demo \xB7 admin@ptc.demo / ", g[0].pass]
+      }), h && v.jsxs("div", {
+        className: "tip",
+        children: ["Kode kotak masuk demo \xB7 ", v.jsx("b", {
+          children: a
+        }), " ", v.jsx(ActionButton, {
+          v: "text",
+          on: () => c(o),
+          children: localEO("Kirim ulang")
+        })]
+      }), v.jsxs("form", {
+        className: "stack",
+        onSubmit: T => {
+          T.preventDefault();
+          let y = formValues(T.target),
+            m = g.find(x => x.email === y.email);
+          if (p) {
+            if (!m || m.pass !== y.pass) return i("Email atau kata sandi salah.");
+            m === g[0] ? (state.account = null, state.userName = state.data.users[0].name, navigate("home")) : (state.account = m, navigate("portal"));
+            return;
+          }
+          if (h) {
+            if (y.code !== a) return i("Kode belum cocok.");
+            if (o.forgot) return l("reset");
+            state.data.accounts.push(o), state.account = o, navigate("portal");
+            return;
+          }
+          if (f) return m ? c({
+            ...m,
+            forgot: true
+          }) : i("Email belum terdaftar.");
+          if (y.pass !== y.confirm || y.pass.length < 6) return i("Ulangi kata sandi yang sama, minimal 6 karakter.");
+          if (d) {
+            let x = g.find(C => C.email === o.email);
+            x === g[0] ? state.data.password = y.pass : x.pass = y.pass, l("login");
+            return;
+          }
+          if (m) return i("Email telah dipakai.");
+          c(y);
+        },
+        children: [u && v.jsx(InputField, {
+          l: "Nama lengkap",
+          n: "name",
+          required: true
+        }), !d && !h && v.jsx(InputField, {
+          l: "Email",
+          n: "email",
+          v: p ? g[0].email : "",
+          type: "email",
+          required: true
+        }), !f && !h && v.jsx(InputField, {
+          l: "Kata sandi",
+          n: "pass",
+          type: "password",
+          required: true,
+          v: p ? g[0].pass : ""
+        }), (u || d) && v.jsx(InputField, {
+          l: "Konfirmasi kata sandi",
+          type: "password",
+          n: "confirm",
+          required: true
+        }), h && v.jsx(InputField, {
+          l: "Kode verifikasi",
+          n: "code",
+          required: true
+        }), p && v.jsx("a", {
+          onClick: () => l("forgot"),
+          children: "Lupa kata sandi?"
+        }), n && v.jsx(Wo, {
+          severity: "error",
+          children: n
+        }), v.jsx(ActionButton, {
+          type: "submit",
+          children: p ? "Masuk" : u ? "Daftar" : f ? "Kirim kode" : h ? "Verifikasi" : "Simpan"
+        })]
+      }, e), v.jsx(ActionButton, {
+        v: "text",
+        on: () => l(p ? "signup" : "login"),
+        children: p ? "Daftar akun peserta" : "Kembali ke login"
+      }), v.jsx(ActionButton, {
+        v: "tonal",
+        on: () => navigate("portal"),
+        children: localEO("Portal Peserta")
+      })]
+    })]
+  });
+}
+
+export { Login };

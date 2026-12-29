@@ -1,0 +1,348 @@
+@media (max-width: 1270px) {
+  :root {
+    --rail: 238px;
+  }
+  .grid {
+    gap: 16px;
+  }
+  main {
+    padding: 15px;
+  }
+  .navscroll {
+    padding: 0 10px 14px;
+  }
+  .navlink {
+    font-size: 14px;
+  }
+  .s3 .MuiCardContent-root {
+    padding: 16px;
+  }
+  .s3 .mini {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1100px) {
+  .rail {
+    display: none;
+  }
+  .hamb {
+    display: block;
+  }
+  .open .rail {
+    display: flex;
+    width: 260px;
+    z-index: 1100;
+  }
+  .open .veil {
+    position: fixed;
+    inset: 0;
+    background: #22233b77;
+    z-index: 1000;
+  }
+  main {
+    margin: 0;
+  }
+  .s3 {
+    grid-column: span 6;
+  }
+  .s9,
+  .s8,
+  .s4,
+  .s5,
+  .s7 {
+    grid-column: 1/-1;
+  }
+  .sticky {
+    position: static;
+    grid-column: 1/-1;
+  }
+  .sticky .customgrid {
+    display: flex;
+    overflow: auto;
+  }
+  .sticky .navlink {
+    width: auto;
+    white-space: nowrap;
+  }
+  .auth {
+    grid-template-columns: 1fr;
+  }
+  .auth figure {
+    display: none;
+  }
+  .compact .MuiCardContent-root {
+    padding: 18px;
+  }
+  .s4.pubcard {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 720px) {
+  .grid {
+    gap: 13px;
+  }
+  .s6,
+  .s4.pubcard {
+    grid-column: 1/-1;
+  }
+  .wide,
+  kbd,
+  .sep,
+  .search span {
+    display: none;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .container {
+    max-width: 100%;
+  }
+  .scope {
+    width: 100%;
+    max-width: none;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .head > .actions {
+    width: 100%;
+  }
+  .head > .actions .scope {
+    flex: 1;
+    min-width: 150px;
+  }
+  .pubnav {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  .pubnav .brand {
+    width: 100%;
+  }
+  main,
+  .public {
+    padding: 12px;
+  }
+  .public .hero,
+  .hero {
+    padding: 22px;
+  }
+  .hero h1 {
+    font-size: 27px;
+  }
+  .pad {
+    padding: 16px;
+  }
+  header {
+    padding: 8px;
+    min-height: 54px;
+    gap: 3px;
+  }
+  .flex {
+    gap: 8px;
+  }
+  .s3 .MuiCardContent-root {
+    padding: 14px;
+  }
+  .statval {
+    font-size: 22px;
+  }
+  .panelhead {
+    align-items: flex-start;
+  }
+  .MuiCardContent-root {
+    padding: 16px !important;
+  }
+  .spark {
+    height: 42px;
+  }
+  .s3 .MuiAvatar-root {
+    width: 34px;
+    height: 34px;
+  }
+  .s3 h3 {
+    font-size: 13px;
+  }
+  .s3 .MuiChip-label {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .login {
+    padding: 12px;
+  }
+  .auth {
+    padding: 0;
+  }
+  .graph {
+    height: 205px;
+  }
+  .MuiDialog-paper {
+    margin: 12px !important;
+    width: calc(100% - 24px) !important;
+  }
+  .MuiDialogContent-root {
+    padding: 16px !important;
+  }
+  .head {
+    margin-top: 18px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .MuiTablePagination-toolbar {
+    padding: 0 !important;
+  }
+  .MuiTablePagination-selectLabel {
+    display: none;
+  }
+}
+@media print {
+  header,
+  .rail,
+  button,
+  footer,
+  .pubnav {
+    display: none !important;
+  }
+  main {
+    margin: 0;
+  }
+}
+
+.crm-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 2fr;
+  gap: 20px;
+}
+.crm-top .spark {
+  height: 52px;
+  margin: 9px 0 0;
+}
+.crm-top .statval {
+  margin-top: 5px;
+  font-size: 23px;
+}
+.crm-top .MuiCardContent-root {
+  padding: 19px !important;
+}
+.crm-top .MuiCardContent-root > p {
+  font-size: 13px;
+}
+.metric-tabs {
+  display: flex;
+  gap: 14px;
+  overflow: auto;
+  padding: 1px 1px 14px;
+}
+.metric-tabs button {
+  border: 1px dashed var(--line);
+  border-radius:var(--eo-surface-radius);
+  background: transparent;
+  color: var(--ink);
+  min-width: 90px;
+  flex: 1;
+  padding: 10px 6px;
+  display: grid;
+  place-items: center;
+  gap: 7px;
+  font: 500 13px Public Sans;
+}
+.metric-tabs button.chosen {
+  border: 1.5px solid var(--p);
+  color: var(--p);
+}
+.metric-tabs .MuiAvatar-root {
+  width: 34px;
+  height: 34px;
+}
+.metric-tabs button:hover {
+  background: var(--tone);
+}
+.ring {
+  width: 180px;
+  height: 180px;
+  margin: 28px auto;
+}
+.ring canvas {
+  width: 180px !important;
+  height: 180px !important;
+}
+.eventform button {
+  white-space: normal;
+}
+.MuiTableCell-head {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  letter-spacing: 0.7px !important;
+}
+.eventform form > .MuiCard-root {
+  min-width: 0;
+}
+.eventform .MuiButton-startIcon {
+  flex-shrink: 0;
+}
+body .MuiCardContent-root .MuiButton-root {
+  white-space: normal;
+}
+@media (max-width: 1310px) {
+  .crm-top {
+    gap: 14px;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .widecrm {
+    grid-column: 1/-1;
+  }
+  .widecrm .MuiCardContent-root {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .widecrm .MuiCardContent-root > .flex {
+    flex: 1;
+  }
+  .widecrm .panelhead {
+    margin: 0;
+  }
+  .widecrm .MuiCardContent-root > .flex > div:last-child {
+    height: 52px !important;
+  }
+  .crm-top .MuiCardContent-root {
+    padding: 15px !important;
+  }
+}
+@media (max-width: 730px) {
+  .crm-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .widecrm .MuiCardContent-root > .flex > div:last-child {
+    display: none;
+  }
+  .widecrm .MuiCardContent-root > .flex {
+    text-align: right;
+  }
+  .metric-tabs {
+    gap: 8px;
+  }
+  .metric-tabs button {
+    min-width: 76px;
+    font-size: 12px;
+  }
+  .actions > .grow {
+    min-width: 128px;
+  }
+  .MuiDialogContent-root .MuiStepper-root {
+    overflow: auto;
+  }
+  .MuiCard-root .MuiStepper-root {
+    overflow: auto;
+  }
+  .stack .MuiButton-root {
+    white-space: normal;
+  }
+  .MuiCard-root .actions .MuiButton-root {
+    font-size: 13px;
+  }
+  .hero .MuiButton-root {
+    white-space: normal;
+  }
+}
+

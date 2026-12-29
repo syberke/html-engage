@@ -1,0 +1,37 @@
+.web {
+  overflow: hidden;
+  width: 100%;
+  border-radius:var(--eo-surface-radius);
+}
+.web .MuiButton-root {
+  border-radius: var(--btn);
+}
+.web h2,
+.web h3,
+.web p {
+  font-family: inherit;
+  color: inherit;
+}
+.web .MuiCardContent-root {
+  color: inherit;
+  background: transparent;
+}
+.web .MuiCard-root {
+  background: transparent;
+  color: inherit;
+}
+.web h2 {
+  font-size: 1.25em;
+}
+.web p {
+  font-size: 1em;
+}
+.web .hero h1 {
+  font-family: inherit;
+}
+.web a {
+  color: var(--accent);
+}
+.web .hero p {
+  color: white;
+}

@@ -1,3 +1,9 @@
 {
-  "rewrites": [{ "source": "/", "destination": "/PTC-Engage-Vuexy-Preview.html" }]
+  "redirects": [
+    {
+      "source": "/PTC-Engage-Vuexy-Preview.html",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }

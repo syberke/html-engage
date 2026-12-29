@@ -1,0 +1,136 @@
+/* Profile dropdown container */
+:root { --eo-menu-radius: var(--eo-surface-radius); }
+.eo-profile-dropdown {
+  width: 240px !important;
+  max-width: calc(100vw - 24px) !important;
+
+  padding: 0 !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: var(--eo-menu-radius) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.eo-profile-dropdown .MuiMenu-list {
+  padding: 0 !important;
+}
+
+/* Profile header */
+.eo-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+}
+
+.eo-profile-identity {
+  min-width: 0;
+}
+
+.eo-profile-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.eo-profile-email {
+  font-size: 12px;
+  opacity: 0.65;
+  overflow-wrap: anywhere;
+}
+
+/* Divider full width */
+.eo-profile-divider {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--mui-palette-divider, rgba(128, 128, 128, 0.18));
+}
+
+/* Navigation items */
+.eo-profile-items {
+  padding: 5px 0;
+}
+
+.eo-profile-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 34px !important;
+  padding: 6px 16px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  border: none !important;
+  border-radius: var(--eo-menu-radius) !important;
+  background: transparent;
+}
+
+.eo-profile-item i {
+  font-size: 18px !important;
+}
+
+.eo-profile-dropdown .eo-profile-item:is(:hover, :active, :focus-visible, .Mui-focusVisible, [aria-current="page"]) {
+  background: #f2f2f2 !important;
+}
+[data-dark] .eo-profile-dropdown .eo-profile-item:is(:hover, :active, :focus-visible, .Mui-focusVisible, [aria-current="page"]) {
+  background: rgba(255,255,255,.09) !important;
+}
+.eo-theme .MuiMenu-list { padding: 5px 0; }
+.eo-theme .MuiMenuItem-root,
+.eo-profile-dropdown .eo-profile-item,
+.rail .navlink {
+  border-radius: var(--eo-menu-radius) !important;
+  overflow: hidden;
+}
+
+/* Logout */
+.eo-profile-footer {
+  padding: 0 12px 14px;
+}
+
+.eo-profile-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  border: none;
+  border-radius: var(--eo-menu-radius);
+  background: #ff4c51;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(255, 76, 81, 0.3);
+}
+
+.eo-profile-logout:hover {
+  background: #e64449;
+}
+
+.eo-profile-logout i {
+  font-size: 16px;
+}
+
+.actions,
+.head,
+.panelhead {
+  flex-wrap: wrap;
+}
+.actions {
+  gap: 9px;
+}
+.right {
+  margin-left: auto;
+}
+.stack {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
