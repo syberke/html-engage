@@ -1,29 +1,14 @@
 import { v, wt, Pa, qt, Lr, pu, fo, mo } from '../../vendor/runtime.js';
 
-const AppIcon = ({
-  n: e,
-  c: t = ""
-}) => e === "reicon:home-smile" ? v.jsxs("svg", {
-  className: "home-smile " + t, width: 22, height: 22, viewBox: "0 0 24 24",
-  fill: "none", stroke: "currentColor", strokeWidth: 1.85, strokeLinecap: "round",
-  strokeLinejoin: "round", "aria-hidden": true,
-  children: [v.jsx("path", { d: "M2 10.5 12 2l10 8.5M4 9v12h16V9" }),
-    v.jsx("path", { d: "M8.4 13.5a3.9 3.9 0 0 0 7.2 0" })]
-}) : ["x", "shield-check"].includes(e) ? (0, v.jsx)("svg", {
-  width: 18,
-  height: 18,
-  viewBox: "0 0 24 24",
-  stroke: "currentColor",
-  fill: "none",
-  strokeWidth: 1.8,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  children: (0, v.jsx)("path", {
-    d: e === "x" ? "M5 5L19 19M5 19L19 5" : "M12 3L21 6V11Q21 18 12 22Q3 18 3 11V6Z M8 12L11 15L16 10"
-  })
-}) : v.jsx("i", {
-  className: "tabler-" + e + " " + t
-});
+// The Iconify subset is served locally. Legacy editor classes stay compatible.
+const AppIcon = ({ n = 'help-hexagon', c = '' }) => {
+  const id = n.includes(':') ? n : 'tabler:' + n;
+  return v.jsx('i', {
+    className: ('iconify ' + id.replace(':', '-') + ' ' + c).trim(),
+    'data-icon': id,
+    'aria-hidden': true
+  });
+};
 
 const icon = e => v.jsx(AppIcon, {
   n: e

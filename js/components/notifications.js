@@ -38,17 +38,7 @@ function NoticeEO({
       state.data.seenNotes = state.data.logs.length;
       save();
     }
-  }, De.default.createElement("svg", {
-    width: "20",
-    height: "20",
-    viewBox: "0 0 24 24",
-    stroke: "currentColor",
-    fill: "none",
-    strokeWidth: "1.8",
-    strokeLinejoin: "round"
-  }, De.default.createElement("path", {
-    d: "M3 9l9-6 9 6v11H3z M3 9l9 6 9-6M3 20l7-6m4 0 7 6"
-  })))), De.default.createElement("div", {
+  }, icon("reicon:envelope-open"))), De.default.createElement("div", {
     className: full ? "" : "noticeScroll"
   }, !notes.length && De.default.createElement("p", {
     style: {
@@ -99,7 +89,7 @@ function NoticeEO({
     variant: "dot",
     color: "error",
     invisible: !count || !!state.data.mute
-  }, icon("bell"))), De.default.createElement(Menu, {
+  }, icon("reicon:bell"))), De.default.createElement(Menu, {
     anchorEl: anchor,
     open: !!anchor,
     onClose: () => set(null),

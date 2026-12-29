@@ -1,8 +1,9 @@
+import { menuIcon } from './menu-icons.js';
 import { can, isSuper, isManager, isBoothAdmin } from './access.js';
 import { state, currentEvent } from './state.js';
 
-const home = ['home', 'reicon:home-smile', null, 'Dashboard'];
-const profile = ['profile', 'user-circle', null, 'Profil Akun'];
+const home = ['home', menuIcon('home'), null, 'Dashboard'];
+const profile = ['profile', menuIcon('profile'), null, 'Profil Akun'];
 const sections = [
   ['edit', 'Event Information', 'event-information'],
   ['edit', 'Event Modules', 'event-modules'],
@@ -18,48 +19,48 @@ const eventLinks = [
   ['participants', 'Participant Management'], ['packages', 'Registration Options'],
   ['staff', 'Assigned Staff'], ['customroles', 'Custom Roles'], ['boothaccess','Admin Booth Access'], ['eventaccess', 'Admin Event Access']
 ];
-const stock = ['Management Stock', 'package', [
+const stock = ['Management Stock', menuIcon('Management Stock'), [
   ['stock', 'Stock Merchandise'], ['allocate', 'Allocation Stock'],
   ['evaluation', 'Stock Evaluation'], ['winners', 'Prize Winners']
 ]];
-const booths = ['Management Booth', 'building-store', [
+const booths = ['Management Booth', menuIcon('Management Booth'), [
   ['booths', 'Booths'], ['eval', 'Booth Evaluation']
 ]];
 const attendance = [
-  ['check', 'qrcode', null, 'Check-in & Out'],
-  ['attendance', 'clipboard-list', null, 'List Attendance']
+  ['check', menuIcon('check'), null, 'Check-in & Out'],
+  ['attendance', menuIcon('attendance'), null, 'List Attendance']
 ];
-const reports = ['reports', 'chart-bar', null, 'Reports'];
-const logs = ['logs', 'history', null, 'Activity Logs'];
-const settings = ['Settings', 'settings', [
+const reports = ['reports', menuIcon('reports'), null, 'Reports'];
+const logs = ['logs', menuIcon('logs'), null, 'Activity Logs'];
+const settings = ['Settings', menuIcon('Settings'), [
   ['settings', 'Account Settings'], ['inbox', 'Notifications'],
   ['legal', 'Legal & Privacy'], ['smtp', 'SMTP Email']
 ]];
-const portal = ['portal', 'world', null, 'Portal Peserta'];
+const portal = ['portal', menuIcon('portal'), null, 'Portal Peserta'];
 const adminMenu = [
   home, profile,
-  ['Event', 'calendar-event', [
+  ['Event', menuIcon('Event'), [
     ['events', 'All Events'], ['create', 'Create Event'], ...eventLinks, ['micro', 'Template MicroSite']
   ]],
-  stock, booths, ['mybooth', 'users', null, 'Booth Saya'], ...attendance,
+  stock, booths, ['mybooth', menuIcon('booths'), null, 'Booth Saya'], ...attendance,
   ['ADMINISTRATION'],
-  ['users', 'user', null, 'Users'], ['roles', 'lock', null, 'Roles & Permissions'],
-  ['archive', 'archive', null, 'Event Archive'], logs, reports,
-  ['about', 'info-circle', null, 'About'], settings, portal
+  ['users', menuIcon('users'), null, 'Users'], ['roles', menuIcon('roles'), null, 'Roles & Permissions'],
+  ['archive', menuIcon('archive'), null, 'Event Archive'], logs, reports,
+  ['about', menuIcon('about'), null, 'About'], settings, portal
 ];
 const boothMenu = [
-  home, profile, ['mybooth', 'users', null, 'Participant Data'],
-  ['queue', 'list-numbers', null, 'Virtual Queue'],
-  ['Management Stock', 'package', [
+  home, profile, ['mybooth', menuIcon('mybooth'), null, 'Participant Data'],
+  ['queue', menuIcon('queue'), null, 'Virtual Queue'],
+  ['Management Stock', menuIcon('Management Stock'), [
     ['bstock', 'Stock Merchandise'], ['history', 'Merchandise History'],
     ['manual', 'Prize Winners'], ['redeem', 'Prize Redemption Log']
   ]],
-  ['Quiz', 'trophy', [['bquiz', 'Quiz Configuration'], ['bsession', 'Quiz Session']]],
-  ['games', 'device-gamepad-2', null, 'Game Configuration']
+  ['Quiz', menuIcon('Quiz'), [['bquiz', 'Quiz Configuration'], ['bsession', 'Quiz Session']]],
+  ['games', menuIcon('games'), null, 'Game Configuration']
 ];
 const eventMenu = [
   home, profile,
-  ['Event', 'calendar-event', [
+  ['Event', menuIcon('Event'), [
     ['edit', 'Edit Event'], ['participants', 'Participant Management'],
     ['packages', 'Registration Options'], ['micro', 'Microsite'], ['quiz', 'Quiz Configuration'],
     ['session', 'Quiz Session'], ['draw', 'Prize Draw'], ['staff', 'Assigned Staff'],
@@ -78,7 +79,7 @@ export function sidebarItems() {
   let rows;
   if (isBoothAdmin()) rows = boothMenu;
   else if (isBoothPage() && (isSuper() || isManager())) {
-    rows = [...boothMenu, ['booths', 'arrow-left', null, 'Kembali ke Event']];
+    rows = [...boothMenu, ['booths', menuIcon('back'), null, 'Kembali ke Event']];
   } else if (isSuper()) rows = adminMenu;
   else {
     rows = [...eventMenu];

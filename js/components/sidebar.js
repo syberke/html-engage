@@ -1,3 +1,4 @@
+import { menuIcon } from '../core/menu-icons.js';
 import { RolePicker } from './role-picker.js';
 import { roleName, isSuper } from '../core/access.js';
 import { De, v } from '../../vendor/runtime.js';
@@ -36,7 +37,7 @@ function Sidebar() {
       ...links.filter(([id]) => ['events','create'].includes(id)).map(link => o(link)),
       v.jsxs('button', { className: 'navlink subitem' + (workspace ? ' expanded' : ''),
         'aria-expanded': workspace, onClick: () => toggleWorkspace(!workspace),
-        children: [icon('circle'), langEO('Ruang kerja acara','Event Workspace'),
+        children: [icon('reicon:layers'), langEO('Ruang kerja acara','Event Workspace'),
           v.jsx(AppIcon, { n: 'chevron-right', c: 'arrow' })] }, 'workspace-toggle'),
       workspace && v.jsx('div', { className: 'workspace-links', children: nested.map(link => o(link)) }, 'subnav'),
       ...links.filter(([id]) => id === 'micro').map(link => o(link))
@@ -48,7 +49,7 @@ function Sidebar() {
       if (r === 'custom') state.moduleKey = section;
       navigate(r, state.eventId, r === 'edit' ? section : '');
     },
-    children: [icon(i || "circle"), localEO(n)]
+    children: [icon(i || menuIcon(r, section)), localEO(n)]
   }, r + (section || ""));
   return v.jsxs(v.Fragment, {
     children: [v.jsx("div", {
@@ -92,7 +93,7 @@ function Sidebar() {
         className: "role-switch flex",
         title: langEO("Pratinjau peran", "Preview role"),
         onClick: () => state.openDialog(langEO("Pratinjau peran", "Preview role"), v.jsx(RolePicker, {})),
-        children: [icon("users"), v.jsxs("span", {
+        children: [icon("reicon:users"), v.jsxs("span", {
           children: [v.jsx("b", {
             children: roleName()
           }), v.jsx("small", {

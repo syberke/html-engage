@@ -1,3 +1,4 @@
+import { menuIcon } from '../core/menu-icons.js';
 import { can, assignedEvents, isStaff } from '../core/access.js';
 import { Icon } from './controls.js';
 
@@ -29,18 +30,17 @@ function SearchEO() {
     return () => window.removeEventListener("eo-search", start);
   }, []);
   const shortcuts = [["home", "events", "participants", "reports"], ["check", "booths", "users", "roles"], ["profile", "settings", "legal", "logs"], ["create", "micro", "quiz", "attendance"]];
-  const glyphs = ["reicon:home-smile", "calendar-event", "users", "chart-bar", "qrcode", "building-store", "user", "lock", "user-circle", "settings", "file-text", "history", "forms", "layout", "clipboard", "clipboard-list"];
   const rows = Array.from(new Map([...menuItems.filter(([key]) => can(key))].reverse()).entries()).map(([id, title]) => ({
     id,
     title: localEO(title),
     raw: title,
-    icon: glyphs[shortcuts.flat().indexOf(id)] || "arrow-up-right"
+    icon: menuIcon(id)
   }));
   const filtered = [...rows, ...assignedEvents().map(x => ({
     id: can("workspace", x) ? "workspace" : "home",
     title: x.name,
     n: x.id,
-    icon: "calendar-event"
+    icon: menuIcon("Event")
   }))].filter(x => (x.title + " " + (x.raw || "")).toLowerCase().includes(q.trim().toLowerCase()));
   const groups = q.trim() ? [filtered] : shortcuts.map(ids => ids.map(id => rows.find(x => x.id === id)).filter(Boolean)),
     all = groups.flat();

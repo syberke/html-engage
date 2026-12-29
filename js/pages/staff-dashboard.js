@@ -1,3 +1,4 @@
+import { menuIcon } from '../core/menu-icons.js';
 import { vxH as h } from '../components/dashboard.js';
 import { Panel, IconTile } from '../components/ui.js';
 import { PageHeader } from '../components/page-header.js';
@@ -32,5 +33,5 @@ export function StaffDashboard() {
         h('div', { className: 'task-grid' }, [...tasks, ...modules.map(m => ['custom', m.label, m.key])]
           .map(([key, name, moduleKey], i) => h('button', { key: moduleKey || key,
             onClick: () => { if (moduleKey) state.moduleKey = moduleKey; navigate(key); }
-          }, h(IconTile, { i: 'arrow-right', c: ['primary','info','success'][i % 3] }), localEO(name))))));
+          }, h(IconTile, { i: menuIcon(key, moduleKey), c: ['primary','info','success'][i % 3] }), localEO(name))))));
 }

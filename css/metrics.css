@@ -221,7 +221,18 @@ body main table:has(.team-stack) th .MuiTableSortLabel-icon {position:absolute;l
 .role-list span {flex:1;overflow-wrap:anywhere}
 .role-list small {display:block;margin-top:3px}
 .task-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
-.rail .home-smile {width:21px;height:21px;flex:none}
+.rail .navlink i.reicon-home-smile {width:22px;height:22px}
+body .rail .navscroll .navlink.subitem {
+  white-space:normal;
+  gap:10px;
+  padding-inline:18px 10px;
+}
+.rail .navlink.subitem i.iconify {width:18px;height:18px;margin:0}
+.rail .navlink.subitem i.arrow {width:15px;height:15px;margin-left:auto}
+.rail .workspace-links .navlink.subitem i.iconify {width:17px;height:17px}
+@media(min-width:1101px){
+  body.collapsed .rail:is(:not(:hover):not(:has(:focus-visible)),.folding) .navscroll .navlink {font-size:0;gap:0}
+}
 .head:has(.dashboard-period),.head .actions:has(.dashboard-period) {flex-wrap:wrap}
 .head .actions:has(.dashboard-period) {min-width:0;max-width:100%}
 @media(max-width:680px) {

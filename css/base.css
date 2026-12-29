@@ -63,7 +63,7 @@ button {
 button:disabled {
   cursor: default;
 }
-i[class*="tabler-"] {
+i:is(.iconify,[class*="tabler-"]) {
   display: inline-block;
   vertical-align: middle;
   width: 1.4em;
@@ -72,7 +72,7 @@ i[class*="tabler-"] {
   background: currentColor;
   mask: var(--svg) center/contain no-repeat;
 }
-button i[class*="tabler-"] {
+button i:is(.iconify,[class*="tabler-"]) {
   width: 20px;
   height: 20px;
 }

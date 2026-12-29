@@ -1,3 +1,4 @@
+import { menuIcon } from '../core/menu-icons.js';
 import { RolePicker } from './role-picker.js';
 import { operator, roleName, setPreview, can } from '../core/access.js';
 import { De, hR, v, qt, Ff, io, Gh, pu } from '../../vendor/runtime.js';
@@ -30,7 +31,7 @@ function Navbar() {
       }), v.jsxs("button", {
         className: "search",
         onClick: openSearch,
-        children: [icon("search"), v.jsx("span", {
+        children: [icon("reicon:search"), v.jsx("span", {
           children: localEO("Search")
         }), v.jsx("kbd", {
           children: "Ctrl K"
@@ -43,7 +44,7 @@ function Navbar() {
         "aria-haspopup": "menu",
         "aria-expanded": !!themeAnchor,
         onClick: event => setAnchor(event.currentTarget),
-        children: icon(e === "system" ? "device-desktop" : e === "dark" ? "moon" : "sun")
+        children: icon(e === "system" ? "reicon:monitor" : e === "dark" ? "reicon:moon" : "reicon:sun")
       }), (0, v.jsx)(Ff, {
         anchorEl: themeAnchor,
         open: !!themeAnchor,
@@ -61,7 +62,7 @@ function Navbar() {
             className: "eo-theme"
           }
         },
-        children: [["light", "Light", "sun"], ["dark", "Dark", "moon"], ["system", "Sistem", "device-desktop"]].map(([mode, label, iconName]) => (0, v.jsxs)(io, {
+        children: [["light", "Light", "reicon:sun"], ["dark", "Dark", "reicon:moon"], ["system", "Sistem", "reicon:monitor"]].map(([mode, label, iconName]) => (0, v.jsxs)(io, {
           selected: e === mode,
           onClick: () => {
             t(mode);
@@ -145,15 +146,15 @@ function Navbar() {
               r(null);
               state.openDialog(state.english ? "Preview role" : "Pratinjau peran", v.jsx(RolePicker, {}));
             },
-            children: [icon("users"), state.english ? "Preview role" : "Pratinjau peran"]
-          }), ...[["profile", "My Profile", "user"], ["settings", "Settings", "settings"], ["legal", "Legal & Privacy", "shield-check"], ["about", "About Application", "info-circle"]].filter(([id]) => can(id)).map(([n, i, k]) => v.jsxs(io, {
+            children: [icon("reicon:users"), state.english ? "Preview role" : "Pratinjau peran"]
+          }), ...[["profile", "My Profile"], ["settings", "Settings"], ["legal", "Legal & Privacy"], ["about", "About Application"]].filter(([id]) => can(id)).map(([n, i]) => v.jsxs(io, {
             className: "eo-profile-item",
             "aria-current": state.page === n ? "page" : undefined,
             onClick: () => {
               r(null);
               navigate(n);
             },
-            children: [icon(k), localEO(i)]
+            children: [icon(menuIcon(n)), localEO(i)]
           }, n))]
         }), v.jsx("div", {
           className: "eo-profile-footer",
@@ -165,7 +166,7 @@ function Navbar() {
               state.loginMode = "login";
               navigate("login");
             },
-            children: [localEO("Logout"), icon("logout")]
+            children: [localEO("Logout"), icon("reicon:logout")]
           })
         })]
       })]

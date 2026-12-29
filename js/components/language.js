@@ -1,3 +1,4 @@
+import { icon } from './ui.js';
 import { De } from '../../vendor/runtime.js';
 import { Icon, Menu } from './controls.js';
 import { ItemEO } from './search.js';
@@ -9,18 +10,7 @@ function LanguageEO() {
   return De.default.createElement(De.default.Fragment, null, De.default.createElement(Icon, {
     "aria-label": "Bahasa / Language",
     onClick: e => set(e.currentTarget)
-  }, De.default.createElement("svg", {
-    width: "22",
-    height: "22",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    strokeWidth: "1.7"
-  }, De.default.createElement("path", {
-    d: "M4 5h11M9 3v2m3 0q-1 8-9 11m3-8q2 5 6 6m0 7 4.5-11L21 21m-7-4h5"
-  }))), De.default.createElement(Menu, {
+  }, icon("reicon:translate")), De.default.createElement(Menu, {
     anchorEl: el,
     open: !!el,
     onClose: () => set(null),
