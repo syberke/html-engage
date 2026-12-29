@@ -2954,7 +2954,23 @@ body .MuiPopover-paper .MuiListItemButton-root {
 body :is(.MuiMenuItem-root,.MuiListItemButton-root,.MuiAutocomplete-option):not(.Mui-selected,[aria-selected=true],.Mui-disabled):is(:hover,.Mui-focusVisible,.Mui-focused,:active),
 body .rail .navlink:not(.active,.current-group):hover,
 body .eo-notices .note:hover { background:var(--eo-row-hover)!important; }
+body .rail .navscroll,
+body .MuiMenu-paper:not(.eo-profile-dropdown,.eo-notices) .MuiMenu-list,
+body .eo-profile-dropdown .eo-profile-items,
+body .MuiAutocomplete-paper .MuiAutocomplete-listbox {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-auto-rows:max-content;
+  align-content:start;
+  row-gap:var(--eo-menu-inset);
+  padding-block:var(--eo-menu-inset)!important;
+}
 body .rail .navscroll { padding-inline:var(--eo-menu-inset); }
+body .rail .navscroll > .navlink,
+body .rail .navscroll > small { margin-block:0; }
+body .eo-profile-footer { padding:0 var(--eo-menu-inset) var(--eo-menu-inset); }
+body .MuiMenu-paper .MuiMenuItem-root,
+body .MuiAutocomplete-listbox .MuiAutocomplete-option { margin-block:0!important; }
 body .rail .navlink:not(.subitem){ padding-inline:17.5px; }
 body .eo-notices .note { margin-inline:var(--eo-menu-inset); padding-inline:10px; }
 body .findBody.resultsEO { padding:12px var(--eo-menu-inset); }
