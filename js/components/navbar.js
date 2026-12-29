@@ -59,13 +59,13 @@ function Navbar() {
             className: "eo-theme"
           }
         },
-        children: [["light", "Light", "sun"], ["dark", "Dark", "moon"], ["system", "Sistem", "device-desktop"]].map(([mode, label, icon]) => (0, v.jsxs)(io, {
+        children: [["light", "Light", "sun"], ["dark", "Dark", "moon"], ["system", "Sistem", "device-desktop"]].map(([mode, label, iconName]) => (0, v.jsxs)(io, {
           selected: e === mode,
           onClick: () => {
             t(mode);
             setAnchor(null);
           },
-          children: [icon(icon), localEO(label)]
+          children: [icon(iconName), localEO(label)]
         }, mode))
       }), (0, v.jsx)(NoticeEO, {}), v.jsx(qt, {
         "aria-label": "Profil",

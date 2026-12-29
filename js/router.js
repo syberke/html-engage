@@ -1,7 +1,7 @@
 import { menuItems, adminMenu } from './core/menu.js';
 import { state, currentEvent, currentBooth } from './core/state.js';
 
-// Hash routes keep deep links usable on static hosts without server rewrites.
+// Vercel serves index.html for single-segment page URLs.
 const publicPages = ['portal', 'detail', 'register', 'ticket', 'join', 'pass', 'publicquiz'];
 const pages = new Set([...menuItems.map(([key]) => key), ...publicPages, 'login', 'custom']);
 
@@ -11,7 +11,7 @@ function routeURL() {
   if (state.boothId) params.set('booth', state.boothId);
   if (state.page === 'custom') params.set('module', state.moduleKey);
   if (state.section) params.set('section', state.section);
-  return '#/' + state.page + (params.size ? '?' + params : '');
+  return '/' + state.page + (params.size ? '?' + params : '');
 }
 
 function selectPage(page, eventId, boothId, section) {
@@ -39,11 +39,22 @@ function selectPage(page, eventId, boothId, section) {
 function navigate(page, eventId = state.eventId, section = '') {
   const boothId = Number(eventId) === state.eventId ? state.boothId : 0;
   selectPage(page, eventId, boothId, section);
-  if (location.hash !== routeURL()) history.pushState(null, '', routeURL());
+  syncURL('pushState');
+}
+
+function syncURL(method) {
+  const url = routeURL();
+  if (location.pathname + location.search + location.hash !== url) {
+    history[method](null, '', url);
+  }
 }
 
 function restoreRoute() {
-  const [page, query] = location.hash.replace(/^#\/?/, '').split('?');
+  // Migrate bookmarks from the previous version without adding a history entry.
+  const legacy = location.hash.startsWith('#/');
+  const path = legacy ? location.hash.slice(1) : location.pathname + location.search;
+  const [pathname, query] = path.split('?');
+  const page = pathname.replace(/^\/|\/$/g, '');
   const params = new URLSearchParams(query);
   const index = key => /^\d+$/.test(params.get(key)) ? Number(params.get(key)) : 0;
   const eventId = params.has('event') || page ? index('event') : state.eventId;
@@ -52,12 +63,12 @@ function restoreRoute() {
   state.moduleKey = ['agenda', 'speakers', 'race-categories', 'race-pack', 'sessions'].includes(moduleKey) || modules.some(m => m.key === moduleKey)
     ? moduleKey : 'agenda';
   selectPage(page || 'home', eventId, index('booth'), params.get('section') || '');
-  if (location.hash !== routeURL()) history.replaceState(null, '', routeURL());
+  syncURL('replaceState');
 }
 
 function initRouter() {
   restoreRoute();
-  window.addEventListener('hashchange', restoreRoute);
+  window.addEventListener('popstate', restoreRoute);
 }
 
 export { navigate, publicPages, initRouter };

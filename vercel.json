@@ -5,5 +5,11 @@
       "destination": "/",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/:page([a-z]+)",
+      "destination": "/index.html"
+    }
   ]
 }
