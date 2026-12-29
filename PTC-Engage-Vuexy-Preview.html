@@ -2802,6 +2802,20 @@ header + div > .stack{padding-top:22px}
 .spotlight .row button{padding:3px;font-size:12px}
 .rail .navscroll .navlink:not(.subitem){font-weight:500}
 @media(max-width:760px){.spotlight .row{flex-wrap:wrap}.spotlight h2{max-width:100%}.bio p{overflow-wrap:anywhere}.bio>div{min-width:0}}
+
+body .eo-notices.MuiPaper-root{width:384px;max-width:calc(100vw - 32px);border-radius:6px!important;overflow:hidden;box-shadow:0 4px 18px #0002}
+.eo-notices .MuiMenu-list{padding:0!important}
+.eo-notices .inbox{display:flex;flex-direction:column;max-height:min(550px,calc(100dvh - 112px))}
+.eo-notices .row,.noticeFoot{flex:none;background:var(--paper)}
+.eo-notices .row{min-height:58px}
+.noticeScroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a3a3aa transparent}
+.noticeScroll::-webkit-scrollbar{width:6px}
+.noticeScroll::-webkit-scrollbar-thumb{background:#a3a3aa;border-radius:10px}
+.noticeScroll::-webkit-scrollbar-track{background:transparent}
+.noticeScroll .note:last-child{border:0}
+.noticeScroll .note>button,.noticeScroll .note>button>span:last-child{min-width:0;overflow-wrap:anywhere}
+.noticeFoot{padding:15px 16px;border-top:1px solid var(--line)}
+.noticeFoot .MuiButton-root{min-height:30px;font-size:13px;padding:5px 10px}
 </style>
   <body>
     <div id="root"></div>
@@ -75718,17 +75732,17 @@ Merchandise peserta`,
   const panel = /* @__PURE__ */ De.default.createElement("div", { className: "inbox" }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("b", null, "Notifications"), /* @__PURE__ */ De.default.createElement("span", { className: "newCount" }, count, " New"), /* @__PURE__ */ De.default.createElement("button", { title: "Tandai semua dibaca", onClick: () => {
     Rt.seenNotes = Rt.logs.length;
     save();
-  } }, "\u2709")), /* @__PURE__ */ De.default.createElement("div", { style: { overflow: "auto", maxHeight: full ? "none" : "min(420px,55dvh)" } }, !list.length && /* @__PURE__ */ De.default.createElement("p", { style: { padding: 24 } }, "Tidak ada notifikasi"), list.map(({ name, id }, i) => /* @__PURE__ */ De.default.createElement("div", { key: id, className: "note" }, /* @__PURE__ */ De.default.createElement("button", { onClick: () => {
+  } }, "\u2709")), /* @__PURE__ */ De.default.createElement("div", { className: full ? "" : "noticeScroll" }, !list.length && /* @__PURE__ */ De.default.createElement("p", { style: { padding: 24 } }, "Tidak ada notifikasi"), list.map(({ name, id }, i) => /* @__PURE__ */ De.default.createElement("div", { key: id, className: "note" }, /* @__PURE__ */ De.default.createElement("button", { onClick: () => {
     (Rt.readNotes ??= []).push(id);
     save();
   } }, /* @__PURE__ */ De.default.createElement("span", { className: "bubble" }, jr(["calendar-event", "package", "users", "chart-bar"][i % 4])), /* @__PURE__ */ De.default.createElement("span", null, /* @__PURE__ */ De.default.createElement("strong", null, name), /* @__PURE__ */ De.default.createElement("small", null, "PTC Engage \xB7 ", Rt.noteTimes?.[id] || "Aktivitas event"))), /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("span", { className: "statusDot " + (unread({ id }) ? "fresh" : "") }), /* @__PURE__ */ De.default.createElement("button", { "aria-label": "Hapus notifikasi", onClick: () => {
     (Rt.hiddenNotes ??= []).push(id);
     save();
-  } }, jr("x")))))), !full && /* @__PURE__ */ De.default.createElement("div", { style: { padding: 14 } }, /* @__PURE__ */ De.default.createElement(Ke, { fullWidth: true, on: () => {
+  } }, jr("x")))))), !full && /* @__PURE__ */ De.default.createElement("div", { className: "noticeFoot" }, /* @__PURE__ */ De.default.createElement(Ke, { fullWidth: true, on: () => {
     set(null);
     Je("inbox");
   } }, "View All Notifications")));
-  return full ? /* @__PURE__ */ De.default.createElement(Card, null, panel) : /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": "Notifikasi", onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement(Badge, { variant: "dot", color: "error", invisible: !count || !!Rt.mute }, jr("bell"))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: anchor, open: !!anchor, onClose: () => set(null), anchorOrigin: { vertical: "bottom", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { sx: { width: 380, mt: "20px", border: 0 } }, list: { component: "div", sx: { p: 0 } } } }, panel));
+  return full ? /* @__PURE__ */ De.default.createElement(Card, null, panel) : /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": "Notifikasi", onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement(Badge, { variant: "dot", color: "error", invisible: !count || !!Rt.mute }, jr("bell"))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: anchor, open: !!anchor, onClose: () => set(null), anchorOrigin: { vertical: "bottom", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { className: "eo-notices", sx: { width: 384, mt: "20px", border: 0 } }, list: { component: "div", sx: { p: 0 } } } }, panel));
 }
 const Card = dt, Ke = ke, Icon = qt, Badge = Gh, Menu = Ff, Field = Dt, Table = ka, Form = Qc, Switch = xu;
 function Analytics() {
