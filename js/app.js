@@ -1,11 +1,12 @@
+import { operator } from './core/access.js';
 import { AdminPage } from './routes.js';
 import { De, v, mc, hc, gc, QT, Va, tK, pQ, g0, yT } from '../vendor/runtime.js';
-import { IconButton } from './components/ui.js';
+import { icon, IconButton } from './components/ui.js';
 import { Login } from './pages/login.js';
 import { Navbar } from './components/navbar.js';
 import { ParticipantPortal } from './pages/portal.js';
 import { Sidebar } from './components/sidebar.js';
-import { localEO } from './i18n/language.js';
+import { localEO, langEO } from './i18n/language.js';
 import { menuItems } from './core/menu.js';
 import { openSearch } from './components/search.js';
 import { publicPages, initRouter } from './router.js';
@@ -16,7 +17,10 @@ function App() {
     [t, o] = De.useState(0),
     [r, n] = De.useState(null),
     [i, a] = De.useState("");
-  state.renderPage = o, state.refresh = () => e(l => l + 1), state.notify = a, state.openDialog = (l, c, p = "sm") => n({
+  state.renderPage = o, state.refresh = () => e(l => l + 1), state.notify = (message, tone = 'warning') => {
+    if (tone==='success' && !state.guest && operator()?.quiet) return;
+    a({message,tone});
+  }, state.openDialog = (l, c, p = "sm") => n({
     n: l,
     node: c,
     size: p
@@ -35,6 +39,7 @@ function App() {
         children: v.jsxs("div", {
           className: "container",
           children: [v.jsx(Navbar, {}), v.jsx("div", {
+            className: state.page === "home" ? undefined : "engage-page page-" + state.page,
             children: v.jsx(AdminPage, {})
           }, t), v.jsxs("footer", {
             className: "row",
@@ -47,6 +52,7 @@ function App() {
         })
       })]
     }), v.jsxs(mc, {
+      className: "engage-dialog",
       fullWidth: true,
       maxWidth: r?.size || "sm",
       open: !!r,
@@ -64,7 +70,13 @@ function App() {
       })]
     }), v.jsx(QT, {
       open: !!i,
-      message: i,
+      className: "engage-toast " + (i.tone || ""),
+      anchorOrigin: {vertical:"top",horizontal:"right"},
+      message: v.jsxs("div",{className:"toast-message",children:[
+        icon(i.tone==="success"?"circle-check":"alert-circle"),
+        v.jsx("span",{children:localEO(i.message || "")})
+      ]}),
+      action: v.jsx(IconButton,{n:"x",t:langEO("Tutup","Close"),on:()=>a("")}),
       autoHideDuration: 2700,
       onClose: () => a("")
     })]

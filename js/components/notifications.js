@@ -20,8 +20,10 @@ function NoticeEO({
     d,
     id: -i - 1
   }))).filter(x => !state.data.hiddenNotes?.includes(x.id));
+  const [showUnread,filterUnread]=De.useState(false);
   const unread = id => id > (state.data.seenNotes ?? 1) && !state.data.readNotes?.includes(id),
     count = notes.filter(x => unread(x.id)).length;
+  if (full && showUnread) notes=notes.filter(x=>unread(x.id));
   function save() {
     saveData();
     state.refresh();
@@ -32,7 +34,9 @@ function NoticeEO({
     className: "row"
   }, De.default.createElement("b", null, localEO("Notifications")), De.default.createElement("span", {
     className: "newCount"
-  }, count, langEO(" Baru", " New")), De.default.createElement("button", {
+  }, count, langEO(" Baru", " New")), full && De.default.createElement(Ke,{
+    v:showUnread?"tonal":"text",on:()=>filterUnread(!showUnread)
+  },showUnread?langEO("Semua","All"):langEO("Belum dibaca","Unread")), De.default.createElement("button", {
     title: langEO("Tandai semua dibaca", "Mark all as read"),
     onClick: () => {
       state.data.seenNotes = state.data.logs.length;

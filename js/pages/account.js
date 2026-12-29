@@ -1,81 +1,73 @@
-import { operator, roleName, isSuper, assignedEvents, isStaff } from '../core/access.js';
-import { Card, Ke, Form, Switch } from '../components/controls.js';
 import { De } from '../../vendor/runtime.js';
-import { LegalEO } from './legal.js';
-import { isBoothPage } from '../core/menu.js';
-import { localEO, langEO } from '../i18n/language.js';
-import { logAction, changes } from '../core/actions.js';
+import { vxH as h } from '../components/dashboard.js';
+import { AccountTabs } from '../components/account-tabs.js';
+import { Panel, ActionButton, icon } from '../components/ui.js';
+import { Portrait } from '../components/team.js';
+import { ActivityFeed } from '../components/activity.js';
+import { assignedEvents, operator, roleName, isSuper, isManager } from '../core/access.js';
+import { state, coverImage, eventStatus } from '../core/state.js';
+import { formatDate } from '../core/format.js';
+import { langEO as L, localEO } from '../i18n/language.js';
 import { navigate } from '../router.js';
-import { pics } from '../data/images.js';
-import { saveData } from '../data/storage.js';
-import { state, activeEvents } from '../core/state.js';
+import { Settings } from './settings.js';
 
-function Account() {
-  const u = operator(),
-    profile = state.page === "profile",
-    [tab, set] = De.useState(state.page === "legal" && isSuper() ? 2 : 0);
-  const tabs = !profile && !isSuper() ? [localEO("Account")] : profile ? [localEO("Profile"), "Event", localEO("Tim")] : [localEO("Account"), localEO("Notifications"), localEO("Legal & Privacy")];
-  return De.default.createElement("div", {
-    className: "stack"
-  }, profile ? De.default.createElement(Card, {
-    flat: true
-  }, De.default.createElement("div", {
-    className: "coverEO"
-  }), De.default.createElement("div", {
-    className: "bio"
-  }, De.default.createElement("img", {
-    src: pics[3],
-    width: "102"
-  }), De.default.createElement("div", null, De.default.createElement("h2", null, u.name), De.default.createElement("p", null, roleName(), " \xB7 ", u.email)), De.default.createElement(Ke, {
-    i: "settings",
-    on: () => navigate("settings")
-  }, localEO("Settings")))) : De.default.createElement("h2", null, localEO("Account Settings")), De.default.createElement("div", {
-    className: "actions"
-  }, tabs.map((x, i) => De.default.createElement(Ke, {
-    key: x,
-    v: tab === i ? "contained" : "text",
-    on: () => set(i)
-  }, x))), profile ? tab === 0 ? De.default.createElement("div", {
-    className: "grid"
-  }, De.default.createElement(Card, {
-    s: "s4"
-  }, De.default.createElement("small", null, localEO("ABOUT")), De.default.createElement("h2", null, u.name), De.default.createElement("p", null, u.email), De.default.createElement("p", null, assignedEvents().length, langEO(" event aktif", " active events"))), De.default.createElement(Card, {
-    s: "s8"
-  }, De.default.createElement("h2", null, isSuper() ? localEO("Activity Timeline") : localEO("Event")), (isSuper() ? state.data.logs : assignedEvents().map(e => e.name)).slice(0, 8).map((x, i) => De.default.createElement("div", {
-    key: i,
-    className: "timeline"
-  }, x)))) : De.default.createElement(Card, null, tab === 1 ? assignedEvents().map(x => De.default.createElement(Ke, {
-    key: x.id,
-    v: "text",
-    on: () => navigate(isStaff() ? "home" : "workspace", x.id)
-  }, x.name)) : (isSuper() ? state.data.users : [u]).map(x => De.default.createElement("p", {
-    key: x.email
-  }, x.name, " \xB7 ", x.email))) : tab === 0 ? De.default.createElement(Card, null, De.default.createElement("div", {
-    className: "stack"
-  }, De.default.createElement("h2", null, localEO("Account Details")), De.default.createElement("img", {
-    width: "72",
-    style: {
-      borderRadius: 10
-    },
-    src: pics[3]
-  }), De.default.createElement(Form, {
-    defs: [["name", localEO("Nama akun")], ...(isSuper() ? [["email", "Email", "email"]] : []), ["phone", localEO("Telepon")], ["city", localEO("Kota")]],
-    initial: u,
-    on: x => {
-      if (!isSuper()) x.email = u.email;
-      const detail = changes(u,x,[['name','Nama'],['email','Email'],['city','Kota']]);
-      Object.assign(u, x);
-      state.userName = u.name;
-      logAction("Profil disimpan", {profile:u,detail:detail || "Profil akun",eventId:null});
-    }
-  }))) : tab === 1 ? De.default.createElement(Card, null, De.default.createElement("label", null, De.default.createElement(Switch, {
-    checked: !u.mute,
-    onChange: (e, v) => {
-      u.mute = !v; if (isSuper()) state.data.mute = !v;
-      saveData();
-      state.refresh();
-    }
-  }), localEO("Tampilkan indikator notifikasi baru"))) : De.default.createElement(LegalEO, null));
+function EventRows({events}) {
+  return h(Panel,null,h('h2',null,L('Acara saya','My events')),
+    !events.length && h('p',null,L('Belum ada penugasan.','No assignments yet.')),
+    events.map(e=>h('button',{key:e.id,className:'account-row event-row',
+      onClick:()=>navigate(isSuper()?'workspace':'home',e.id)},
+      h('img',{src:coverImage(e),alt:''}),
+      h('span',null,h('strong',null,e.name),h('small',null,formatDate(e.startAtUtc),' · ',e.location)),
+      h('em',{'data-status':eventStatus(e)},localEO(eventStatus(e))),icon('chevron-right'))));
 }
 
-export { Account };
+function Team({members}) {
+  return h(Panel,null,h('h2',null,L('Tim saya','My team')),
+    members.map((person,index)=>h('div',{key:index,className:'account-row'},
+      h(Portrait,{person,index}),h('span',null,h('strong',null,person.name),h('small',null,person.role)),
+      person.email && h('a',{href:'mailto:'+person.email,'aria-label':'Email '+person.name},icon('mail')))));
+}
+
+function Facts({groups}) {
+  return h(Panel,null,groups.map(([name,rows])=>h('section',{key:name,className:'profile-facts'},
+    h('h3',null,name),rows.filter(([, ,value])=>value || value===0).map(([glyph,label,value])=>
+      h('div',{key:label},icon(glyph),h('strong',null,label),h('span',null,value))))));
+}
+
+function Profile() {
+  const [tab,setTab] = De.useState('profile');
+  const user=operator(), events=assignedEvents();
+  const team=isSuper() ? [...state.data.users,...events.flatMap(e=>e.staff)] :
+    isManager() ? events.flatMap(e=>e.staff) : [user];
+  const members=[...new Map(team.map(x=>[x.email,x])).values()];
+  const tabs=[['profile','user',L('Profil','Profile')],['events','calendar-event',L('Acara','Events')]];
+  if (isSuper() || isManager()) tabs.splice(1,0,['team','users',L('Tim','Teams')]);
+  const groups=[
+    [L('Tentang','About'),[['user',L('Nama lengkap','Full name'),user.name],['shield-check',L('Peran','Role'),roleName()],
+      ['building-store',L('Organisasi','Organization'),user.organization],['map-pin',L('Kota','City'),user.city]]],
+    [L('Kontak','Contacts'),[['mail','Email',user.email],['phone',L('Telepon','Phone'),user.phone]]]
+  ];
+  return h('div',{className:'account-view'},
+    h(Panel,{flat:true},h('div',{className:'profile-cover','aria-hidden':true}),
+      h('div',{className:'profile-identity'},
+        user.avatarUrl || isSuper() ? h('img',{src:user.avatarUrl || '/assets/avatar.png',alt:''}) : h(Portrait,{person:user,index:1}),
+        h('div',null,h('h1',null,user.name),
+          h('div',{className:'identity-meta'},h('span',null,icon('user-circle'),roleName()),
+            user.city && h('span',null,icon('map-pin'),user.city),
+            h('span',null,icon('calendar-event'),events.length,L(' acara aktif',' active events')))),
+        h(ActionButton,{i:'settings',on:()=>navigate('settings')},L('Pengaturan akun','Account settings')))),
+    h(AccountTabs,{items:tabs,current:tab,select:setTab}),
+    tab==='events' ? h(EventRows,{events}) : tab==='team' ? h(Team,{members}) :
+      h('div',{className:'profile-columns'},
+        h('div',null,h(Facts,{groups}),h(Facts,{groups:[[L('Ringkasan','Overview'),[
+          ['calendar-event',L('Acara aktif','Active events'),events.length],
+          ['users',L('Anggota tim','Team members'),tabs.length===3 ? members.length : null]
+        ]]]})),
+        h('div',null,isSuper() && h(Panel,null,h('div',{className:'row'},h('h2',null,L('Linimasa aktivitas','Activity timeline')),
+          h(ActionButton,{v:'text',on:()=>navigate('logs')},L('Lihat semua','View all'))),h(ActivityFeed,{filter:-1})),
+          h(EventRows,{events:events.slice(0,4)}),tabs.length===3 && h(Team,{members:members.slice(0,5)}))));
+}
+
+export function Account() {
+  return h(state.page==='profile'?Profile:Settings);
+}

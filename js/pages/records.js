@@ -1,3 +1,4 @@
+import { langEO, localEO } from '../i18n/language.js';
 import { isSuper } from '../core/access.js';
 import { ActionButton, Panel, StatusChip, IconButton } from '../components/ui.js';
 import { DataTable } from '../components/table.js';
@@ -16,6 +17,7 @@ function editRecord(e, t, o, r, n) {
     defs: t,
     initial: o,
     submit: n,
+    cancel: state.closeDialog,
     on: i => {
       const before = {...o};
       let a = r(i);
@@ -53,7 +55,7 @@ function Records() {
       (c.role === 'Super Admin' || (!isSuper() && c.role === 'Admin Event')));
   }
   function s(c) {
-    editRecord((c ? "Edit " : "Tambah ") + a, i, c ? {
+    editRecord((c ? langEO('Ubah ','Edit ') : langEO('Tambah ','Add ')) + localEO(a), i, c ? {
       ...c,
       ...Object.fromEntries((c.rights || []).map(p => [p, true]))
     } : ['boothaccess','eventaccess'].includes(o) ? {role:i[2][2][0],scope:i[3][2][0]} : {}, p => {

@@ -25,6 +25,6 @@ export function logAction(message, options = {}) {
     invoice
   };
   state.refresh();
-  state.notify(message);
+  state.notify(message, 'success');
   saveData();
 }

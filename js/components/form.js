@@ -7,6 +7,7 @@ function DynamicForm({
   initial: t = {},
   on: o,
   submit: r = "Simpan",
+  cancel,
   children: n
 }) {
   let [i, a] = De.useState({
@@ -48,10 +49,10 @@ function DynamicForm({
     }, c)), n, s && v.jsx(Wo, {
       severity: "error",
       children: s
-    }), v.jsx(ActionButton, {
-      type: "submit",
-      children: r
-    })]
+    }), v.jsxs("div", {className:"actions", children:[
+      v.jsx(ActionButton, {type:"submit", children:r}),
+      cancel && v.jsx(ActionButton,{type:"button",v:"tonal",c:"secondary",on:cancel,children:"Batal"})
+    ]})]
   });
 }
 

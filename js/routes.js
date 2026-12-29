@@ -1,5 +1,4 @@
 import { BoothDashboard } from './pages/booth-dashboard.js';
-import { Smtp } from './pages/smtp.js';
 import { isBoothAdmin } from './core/access.js';
 import { StaffDashboard } from './pages/staff-dashboard.js';
 import { isManager, isSuper, assignedEvents, can } from './core/access.js';
@@ -48,7 +47,7 @@ function AdminPage() {
     })]
   });
   const pages = {
-    home: Analytics, smtp: Smtp,
+    home: Analytics, smtp: Account,
     settings: Account,
     inbox: () => (0, v.jsx)(NoticeEO, {
       full: true

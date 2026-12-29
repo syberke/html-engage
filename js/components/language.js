@@ -10,7 +10,7 @@ function LanguageEO() {
   return De.default.createElement(De.default.Fragment, null, De.default.createElement(Icon, {
     "aria-label": "Bahasa / Language",
     onClick: e => set(e.currentTarget)
-  }, icon("reicon:translate")), De.default.createElement(Menu, {
+  }, icon("material-symbols:translate-rounded")), De.default.createElement(Menu, {
     anchorEl: el,
     open: !!el,
     onClose: () => set(null),

@@ -1,0 +1,58 @@
+/* Shared content styling. The main dashboard and navigation inherit their original theme. */
+.engage-page {margin-top:24px;min-width:0}
+body header+.engage-page>.stack {padding-top:0}
+.engage-page>.head:first-child,.engage-page>.stack>.head:first-child {margin-top:0}
+.engage-page .head {gap:14px;flex-wrap:wrap}
+.engage-page .head h1 {font-size:23px;letter-spacing:-.35px;font-weight:550}
+.engage-page h2 {font-size:18px;font-weight:550;letter-spacing:-.15px}
+.engage-page .stack {gap:22px}
+.engage-page .MuiCard-root,.public .MuiCard-root,.auth .MuiCard-root {
+  box-shadow:0 3px 12px color-mix(in srgb,var(--ink) 8%, transparent);border:0;background:var(--paper)
+}
+[data-dark] .engage-page .MuiCard-root {box-shadow:0 3px 14px #0e102447}
+.engage-page .MuiCardContent-root:not(.vx *) {padding:24px}
+.engage-page .MuiTableCell-head {background:color-mix(in srgb,var(--bg) 72%,var(--paper));font-weight:550;font-size:12px;letter-spacing:.5px;text-transform:uppercase;padding-block:13px}
+.engage-page .MuiTableCell-body {font-size:14px;padding-block:13px}
+.engage-page .MuiTableRow-root:has(td):hover {background:color-mix(in srgb,var(--p) 4%,transparent)}
+.engage-page .MuiChip-root {font-weight:500;font-size:13px}
+:is(.engage-page,.engage-dialog,.public,.auth) .MuiButton-root {font-weight:500;letter-spacing:.1px;min-height:36px;padding-inline:16px}
+:is(.engage-page,.engage-dialog,.public,.auth) .MuiButton-containedPrimary {box-shadow:0 2px 6px #7367f045}
+:is(.engage-page,.engage-dialog,.public,.auth) .MuiButton-containedPrimary:hover {box-shadow:0 3px 10px #7367f064}
+:is(.engage-page,.engage-dialog,.public,.auth) .MuiInputBase-root {font-size:15px;color:var(--ink)}
+:is(.engage-page,.engage-dialog,.public,.auth) .MuiOutlinedInput-notchedOutline {border-radius:6px}
+:is(.engage-page,.engage-dialog,.public,.auth) .MuiAlert-root {font-size:14px;align-items:center}
+.engage-page .inbox .note {padding:15px 20px}
+.engage-page .inbox .note:hover {background:var(--eo-row-hover)}
+.engage-page .inbox .note span:nth-child(2) {min-width:0;overflow-wrap:anywhere}
+.engage-page .inbox>.row {flex-wrap:wrap}
+body .engage-dialog .MuiBackdrop-root {background:rgba(27,26,41,.48)}
+body .engage-dialog .MuiDialog-paper {box-shadow:0 10px 46px #17152f36}
+body .engage-dialog .MuiDialog-paper .MuiDialogTitle-root {padding:24px 26px 8px;border:none;font-size:20px;font-weight:550}
+.engage-dialog .MuiDialogTitle-root .MuiIconButton-root {width:30px;height:30px;background:var(--bg);color:var(--mute)}
+body .engage-dialog .MuiDialog-container .MuiDialog-paper .MuiDialogContent-root {padding:16px 26px 26px!important}
+.engage-dialog .MuiDialogContent-root .stack {gap:17px}
+.engage-dialog .MuiDialogContent-root form.stack>.MuiButton-root {align-self:flex-start;justify-self:start}
+.engage-dialog .MuiDialog-paper:has(.confirm-body) .MuiDialogTitle-root .row {justify-content:center;text-align:center;padding:54px 18px 0}
+.engage-dialog .MuiDialog-paper:has(.confirm-body) .MuiDialogTitle-root .row>span {position:absolute;right:14px;top:14px}
+.confirm-body {text-align:center}
+.confirm-body>i.iconify {position:absolute;top:24px;left:calc(50% - 23px);width:46px;height:46px;color:#ff9f43}
+.confirm-body .actions {justify-content:center;margin-top:24px;flex-wrap:wrap}
+body .engage-toast .MuiSnackbarContent-root {background:var(--paper);color:var(--ink);box-shadow:0 5px 22px #17152f29;min-width:260px;max-width:min(410px,94vw);padding:7px 14px;border-left:4px solid var(--notice)}
+.engage-toast {--notice:#ff9f43}
+.engage-toast.success {--notice:#28c76f}
+.engage-toast .MuiSnackbarContent-message {flex:1;min-width:0}
+.toast-message {display:flex;align-items:center;gap:11px;font-size:14px;overflow-wrap:anywhere}
+.toast-message i.iconify {color:var(--notice);width:23px;height:23px}
+.engage-toast .MuiIconButton-root {color:var(--mute)}
+@media(max-width:650px){
+ .engage-page {margin-top:16px}
+ .engage-page .MuiCardContent-root:not(.vx *) {padding:16px}
+ .engage-page .stack {gap:16px}
+ .engage-page .head h1 {font-size:21px}
+ body .engage-dialog .MuiDialog-paper .MuiDialogTitle-root {padding:16px 16px 5px;font-size:18px}
+ body .engage-dialog .MuiDialog-container .MuiDialog-paper .MuiDialogContent-root {padding:13px 16px 18px!important}
+ .engage-page .inbox .note {padding:12px 0}
+}
+[data-dark] :is(.engage-dialog,.engage-page) .MuiButton-tonalSecondary:not(:disabled) {color:var(--ink);background:#ffffff15}
+[data-dark] :is(.engage-dialog,.engage-page) .MuiButton-textPrimary {color:#b7afff}
+[data-dark] .engage-page .smtp-note,[data-dark] .engage-page .account-row a {color:#b7afff}

@@ -1,0 +1,72 @@
+.account-view,.profile-columns>div,.account-form {display:grid;gap:24px;align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+.account-tabs {display:flex;gap:6px;overflow:auto;scrollbar-width:thin;padding:4px 1px;margin:-4px 0}
+.account-tabs button {border:0;display:flex;align-items:center;justify-content:center;gap:8px;background:none;color:var(--ink);font-size:15px;font-weight:500;border-radius:6px;padding:9px 18px;white-space:nowrap}
+.account-tabs button:hover {background:var(--tone);color:var(--p)}
+.account-tabs button[aria-pressed=true] {background:var(--p);color:white;box-shadow:0 2px 6px #7367f04d}
+.account-tabs button i.iconify {width:19px;height:19px}
+.profile-cover {height:clamp(165px,17vw,245px);isolation:isolate;position:relative;overflow:hidden;
+  background:radial-gradient(100% 150% at 18% 130%,#92ecf2,transparent 68%),radial-gradient(90% 190% at 98% 0%,#ffc6ac,transparent 62%),linear-gradient(120deg,#776bfa,#a58afa 45%,#ef9bc8)}
+.profile-cover:before,.profile-cover:after {content:'';position:absolute;width:118%;height:160%;border-radius:50%;transform:rotate(-14deg);top:30%;left:-16%;background:linear-gradient(165deg,#ffffff60,transparent 42%,#7741e766);box-shadow:0 -18px 60px #9446c41a}
+.profile-cover:after {top:20%;left:24%;transform:rotate(13deg);background:linear-gradient(210deg,#fff1dc99,transparent 55%,#6445dc55)}
+.profile-identity {display:flex;gap:22px;padding:20px 24px 24px;align-items:center;overflow-wrap:anywhere}
+.profile-identity>img,.profile-identity>.team-face,.photo-editor>img,.photo-editor>.team-face {width:120px;height:120px;object-fit:cover;border-radius:8px;flex:none;background:var(--bg)}
+.profile-identity>img,.profile-identity>.team-face {position:relative;margin-top:-56px;border:5px solid var(--paper)}
+.profile-identity h1 {font-size:23px;font-weight:550}
+.profile-identity>button {margin-left:auto;flex-shrink:0}
+.identity-meta,.identity-meta span,.profile-facts>div,.photo-editor,.smtp-note {display:flex;align-items:center;gap:9px}
+.identity-meta {flex-wrap:wrap;gap:7px 20px;color:var(--mute);margin-top:9px;font-size:14px;font-weight:500}
+.identity-meta span {gap:6px}
+.profile-columns {display:grid;grid-template-columns:minmax(270px,1fr) minmax(0,2fr);gap:24px}
+.profile-facts+.profile-facts {margin-top:26px}
+.profile-facts h3 {font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);font-weight:500}
+.profile-facts>div {margin-top:15px;font-size:14px;align-items:flex-start;line-height:20px;flex-wrap:wrap;gap:3px 7px}
+.profile-facts strong,.account-row strong {font-weight:550}
+.profile-facts span {color:var(--mute);overflow-wrap:anywhere}
+.account-row {display:flex;gap:12px;align-items:center;width:100%;background:none;color:var(--ink);border:0;text-align:left;padding:15px 0;font-size:14px}
+.account-row:last-child {padding-bottom:0}
+.account-row+.account-row {border-top:1px solid var(--line)}
+.account-row>span:not(.team-face,.MuiSwitch-root) {flex:1;min-width:0;overflow-wrap:anywhere}
+.account-row small {margin-top:4px;display:block;font-size:13px}
+.account-row img,.account-row .team-face {height:40px;width:40px;flex-shrink:0;object-fit:cover}
+.event-row img {width:58px;border-radius:6px}
+.event-row:hover strong,.event-row:hover>i {color:var(--p)}
+.event-row em {font-size:12px;padding:4px 8px;font-style:normal;border-radius:5px;color:var(--mute);background:var(--bg)}
+.event-row em[data-status=Published] {background:#28c76f20;color:var(--mui-palette-success-dark)}
+.account-row a {background:var(--tone);border-radius:6px;display:grid;place-items:center;width:32px;height:32px}
+.photo-editor {gap:22px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.photo-editor .actions {flex-wrap:wrap}
+.photo-editor p {margin-top:12px}
+.photo-editor>img,.photo-editor>.team-face {width:100px;height:100px}
+.account-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+.account-fields label {display:grid;gap:5px;font-size:13px;color:var(--ink);min-width:0}
+.account-fields :is(input,select) {min-width:0;width:100%;height:39px;padding:7px 13px;border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;border:1px solid color-mix(in srgb,var(--ink) 23%,transparent);outline:none;transition:border-color .15s}
+.account-fields input:read-only {background:var(--bg);color:var(--mute)}
+.account-fields :is(input,select):hover {border-color:var(--mute)}
+.account-fields :is(input,select):focus {border-color:var(--p);box-shadow:0 0 0 1px var(--p),0 2px 5px #7367f022}
+.account-fields label:focus-within {color:var(--p)}
+.smtp-note {background:var(--tone);color:var(--p);padding:13px 16px;border-radius:6px;font-size:14px}
+@media(max-width:850px){
+  .profile-columns,.account-fields {grid-template-columns:minmax(0,1fr)}
+  .profile-identity {flex-direction:column;gap:12px;text-align:center}
+  .profile-identity>button {margin:auto}
+  .profile-identity>img,.profile-identity>.team-face {margin-top:-78px}
+  .identity-meta {justify-content:center}
+  .account-view,.profile-columns,.profile-columns>div {gap:16px}
+  .account-tabs button {padding:9px 12px;font-size:14px}
+}
+@media(max-width:540px){
+  .photo-editor {gap:14px;align-items:flex-start}
+  .photo-editor>img,.photo-editor>.team-face {width:72px;height:72px}
+  .photo-editor .actions {gap:8px}
+  .event-row em {display:none}
+  .account-form .actions {flex-wrap:wrap}
+}
+@media(max-width:620px) {
+  .account-tabs:has(button:nth-child(4)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .account-tabs:has(button:nth-child(4)) button {padding-inline:4px;font-size:13px;gap:6px}
+  .account-tabs:has(button:nth-child(4)) i.iconify {flex-shrink:0}
+}
+@media(max-width:365px) {
+  .account-tabs button {padding-inline:7px}
+  .account-tabs:has(button:nth-child(4)) button {white-space:normal}
+}

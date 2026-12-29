@@ -88,7 +88,7 @@ function Navbar() {
           },
           variant: "dot",
           children: v.jsx(pu, {
-            src: pics[3],
+            src: operator().avatarUrl || pics[3],
             sx: {
               width: 34,
               height: 34
@@ -120,7 +120,7 @@ function Navbar() {
         children: [v.jsxs("div", {
           className: "eo-profile-header",
           children: [v.jsx(pu, {
-            src: pics[3],
+            src: operator().avatarUrl || pics[3],
             sx: {
               width: 34,
               height: 34,

@@ -27,8 +27,8 @@ function Login() {
     f = e === "forgot",
     h = e === "verify",
     g = [{
-      name: "Aditya Pratama",
-      email: "admin@ptc.demo",
+      name: state.data.users[0].name,
+      email: state.data.users[0].email,
       pass: state.data.password || "admin"
     }, ...state.data.accounts];
   return v.jsxs("div", {
@@ -53,7 +53,7 @@ function Login() {
         })]
       }), p && v.jsxs("div", {
         className: "tip",
-        children: ["Admin demo \xB7 admin@ptc.demo / ", g[0].pass]
+        children: ["Admin demo \xB7 ", g[0].email, " / ", g[0].pass]
       }), h && v.jsxs("div", {
         className: "tip",
         children: ["Kode kotak masuk demo \xB7 ", v.jsx("b", {
