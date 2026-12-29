@@ -4,7 +4,7 @@ import { De } from '../../vendor/runtime.js';
 import { LegalEO } from './legal.js';
 import { isBoothPage } from '../core/menu.js';
 import { localEO, langEO } from '../i18n/language.js';
-import { logAction } from '../core/actions.js';
+import { logAction, changes } from '../core/actions.js';
 import { navigate } from '../router.js';
 import { pics } from '../data/images.js';
 import { saveData } from '../data/storage.js';
@@ -13,8 +13,8 @@ import { state, activeEvents } from '../core/state.js';
 function Account() {
   const u = operator(),
     profile = state.page === "profile",
-    [tab, set] = De.useState(state.page === "legal" ? 2 : 0);
-  const tabs = profile ? [localEO("Profile"), "Event", localEO("Tim")] : [localEO("Account"), localEO("Notifications"), localEO("Legal & Privacy")];
+    [tab, set] = De.useState(state.page === "legal" && isSuper() ? 2 : 0);
+  const tabs = !profile && !isSuper() ? [localEO("Account")] : profile ? [localEO("Profile"), "Event", localEO("Tim")] : [localEO("Account"), localEO("Notifications"), localEO("Legal & Privacy")];
   return De.default.createElement("div", {
     className: "stack"
   }, profile ? De.default.createElement(Card, {
@@ -63,9 +63,10 @@ function Account() {
     initial: u,
     on: x => {
       if (!isSuper()) x.email = u.email;
+      const detail = changes(u,x,[['name','Nama'],['email','Email'],['city','Kota']]);
       Object.assign(u, x);
       state.userName = u.name;
-      logAction("Profil disimpan");
+      logAction("Profil disimpan", {profile:u,detail:detail || "Profil akun",eventId:null});
     }
   }))) : tab === 1 ? De.default.createElement(Card, null, De.default.createElement("label", null, De.default.createElement(Switch, {
     checked: !u.mute,

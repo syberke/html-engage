@@ -1,5 +1,5 @@
 import { RolePicker } from './role-picker.js';
-import { roleName } from '../core/access.js';
+import { roleName, isSuper } from '../core/access.js';
 import { De, v } from '../../vendor/runtime.js';
 import { icon, Brand, IconButton, AppIcon } from './ui.js';
 import { isBoothPage, sidebarItems } from '../core/menu.js';
@@ -26,11 +26,30 @@ function Sidebar() {
   De.useEffect(() => {
     t(state.expandedMenu);
   }, [state.page]);
-  let o = ([r, n], i) => v.jsxs("button", {
-    className: "navlink " + (state.page === r ? "active " : "") + (i ? "" : "subitem"),
-    onClick: () => navigate(r),
+  const [workspace, toggleWorkspace] = De.useState(true);
+  const active = ([key,,section]) => key === state.page && (!section ||
+    (key === 'custom' ? state.moduleKey : state.section || 'event-information') === section);
+  function renderLinks(key, links) {
+    if (key !== 'Event' || !isSuper()) return links.map(link => o(link));
+    const nested = links.filter(([id]) => !['events','create','micro'].includes(id));
+    return [
+      ...links.filter(([id]) => ['events','create'].includes(id)).map(link => o(link)),
+      v.jsxs('button', { className: 'navlink subitem' + (workspace ? ' expanded' : ''),
+        'aria-expanded': workspace, onClick: () => toggleWorkspace(!workspace),
+        children: [icon('circle'), langEO('Ruang kerja acara','Event Workspace'),
+          v.jsx(AppIcon, { n: 'chevron-right', c: 'arrow' })] }, 'workspace-toggle'),
+      workspace && v.jsx('div', { className: 'workspace-links', children: nested.map(link => o(link)) }, 'subnav'),
+      ...links.filter(([id]) => id === 'micro').map(link => o(link))
+    ];
+  }
+  let o = ([r, n, section], i) => v.jsxs("button", {
+    className: "navlink " + (active([r,n,section]) ? "active " : "") + (i ? "" : "subitem"),
+    onClick: () => {
+      if (r === 'custom') state.moduleKey = section;
+      navigate(r, state.eventId, r === 'edit' ? section : '');
+    },
     children: [icon(i || "circle"), localEO(n)]
-  }, r);
+  }, r + (section || ""));
   return v.jsxs(v.Fragment, {
     children: [v.jsx("div", {
       className: "veil",
@@ -65,7 +84,7 @@ function Sidebar() {
               n: "chevron-right",
               c: "arrow"
             })]
-          }), e === r && i.map(s => o(s))]
+          }), e === r && renderLinks(r, i)]
         }, r) : o([r, a], n) : v.jsx("small", {
           children: localEO(r)
         }, r))]

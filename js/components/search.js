@@ -37,7 +37,7 @@ function SearchEO() {
     icon: glyphs[shortcuts.flat().indexOf(id)] || "arrow-up-right"
   }));
   const filtered = [...rows, ...assignedEvents().map(x => ({
-    id: isStaff() ? "home" : "workspace",
+    id: can("workspace", x) ? "workspace" : "home",
     title: x.name,
     n: x.id,
     icon: "calendar-event"

@@ -79,7 +79,7 @@ export function ChartMenu({ label, value, options, onChange }) {
       className: 'period-trigger', 'aria-label': label,
       'aria-haspopup': 'menu', 'aria-expanded': !!anchor, onClick: e => setAnchor(e.currentTarget)
     }, icon('dots-vertical')),
-    h(Ff, { open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
+    h(Ff, { slotProps:{paper:{className:'vx-action-menu'}}, open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
       anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
       transformOrigin: { vertical: 'top', horizontal: 'right' }
     }, items(options, value, onChange)));

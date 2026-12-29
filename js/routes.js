@@ -1,3 +1,6 @@
+import { BoothDashboard } from './pages/booth-dashboard.js';
+import { Smtp } from './pages/smtp.js';
+import { isBoothAdmin } from './core/access.js';
 import { StaffDashboard } from './pages/staff-dashboard.js';
 import { isManager, isSuper, assignedEvents, can } from './core/access.js';
 import { About } from './pages/about.js';
@@ -29,7 +32,9 @@ import { navigate } from './router.js';
 import { v } from '../vendor/runtime.js';
 
 function AdminPage() {
-  if (!isSuper() && (state.page === 'home' || !can(state.page))) {
+  if (!can(state.page)) return v.jsx(Panel, { children: localEO("Access denied") });
+  if (isBoothAdmin() && state.page === 'home') return v.jsx(BoothDashboard, {});
+  if (!isSuper() && state.page === 'home') {
     return v.jsx(isManager() && assignedEvents().length ? EventDashboard : StaffDashboard, {});
   }
   if (isBoothPage() && !currentBooth()) return v.jsxs(v.Fragment, {
@@ -43,7 +48,7 @@ function AdminPage() {
     })]
   });
   const pages = {
-    home: Analytics,
+    home: Analytics, smtp: Smtp,
     settings: Account,
     inbox: () => (0, v.jsx)(NoticeEO, {
       full: true
@@ -84,6 +89,7 @@ function AdminPage() {
     staff: Records,
     customroles: Records,
     eventaccess: Records,
+    boothaccess: Records,
     users: Records,
     roles: Records,
     custom: Records

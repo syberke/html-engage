@@ -20,7 +20,8 @@ function Participants() {
   function a(s) {
     if (!s) return state.notify("Nomor tiket tidak ditemukan.");
     if (s.status === "Keluar") return state.notify("Peserta telah check-out.");
-    s.status === "Hadir" ? (s.status = "Keluar", e.out++) : (s.status = "Hadir", e.att++), n(""), logAction(s.name + " \xB7 " + s.status);
+    const previous = s.status;
+    s.status === "Hadir" ? (s.status = "Keluar", e.out++) : (s.status = "Hadir", e.att++), n(""), logAction(s.name+' · '+s.status,{detail:[e.name,s.code,previous+' → '+s.status].join(' · ')});
   }
   return v.jsxs(v.Fragment, {
     children: [v.jsx(PageHeader, {

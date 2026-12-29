@@ -26,7 +26,9 @@ function Stock() {
   function a(l) {
     editRecord("Sesuaikan stok \xB7 " + l.name, [["type", "Jenis", ["Restock", "Correction", "PhysicalCount"]], ["qty", "Jumlah masuk atau stok akhir", "number"], ["reason", "Alasan"]], {}, c => {
       let p = c.type === "Restock" ? l.qty + c.qty : c.qty;
+      const previous = l.qty;
       n.unshift([c.type, l.name, p - l.qty, c.reason]), l.qty = p;
+      return {detail:c.type+" · "+previous+" → "+p+" · "+c.reason};
     });
   }
   function s(l) {
@@ -45,6 +47,7 @@ function Stock() {
         ...l,
         qty: c.qty
       }), p.log.unshift(["Alokasi", l.name, c.qty, e.name]), n.unshift(["Alokasi", l.name, -c.qty, p.name]);
+      return {detail:p.name+" · "+c.qty+" "+l.unit+" · Stok "+(l.qty+c.qty)+" → "+l.qty};
     });
   }
   return v.jsxs(v.Fragment, {

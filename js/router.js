@@ -41,6 +41,7 @@ function selectPage(page, eventId, boothId, section) {
     if (!can(state.page)) state.page = state.guest ? 'login' : 'home';
     if (state.page === 'workspace' && isManager()) state.page = 'home';
   }
+  if (!can(state.page)) state.page = 'home';
   const group = sidebarItems().find(([, , items]) => items?.some(([key]) => key === state.page));
   if (group) state.expandedMenu = group[0];
   document.body.classList.remove('open');

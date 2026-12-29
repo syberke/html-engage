@@ -1,3 +1,4 @@
+import { can } from '../core/access.js';
 import { ActionButton } from './ui.js';
 import { changeEventStatus } from './event-table.js';
 import { currentEvent, state } from '../core/state.js';
@@ -9,7 +10,7 @@ function EventActions({
 }) {
   return v.jsxs("div", {
     className: "actions",
-    children: [[["workspace", "Dashboard", "reicon:home-smile"], ["edit", "Edit Event", "edit"], ["participants", "Participants", "users"], ["micro", "Microsite", "world"], ["detail", "Preview", "eye"], ["reports", "Reports", "chart-bar"]].map(([t, o, r]) => v.jsx(ActionButton, {
+    children: [[["workspace", "Dashboard", "reicon:home-smile"], ["edit", "Edit Event", "edit"], ["participants", "Participants", "users"], ["micro", "Microsite", "world"], ["detail", "Preview", "eye"], ["reports", "Reports", "chart-bar"]].filter(([page])=>can(page,e)).map(([t, o, r]) => v.jsx(ActionButton, {
       i: r,
       v: state.page === t ? "contained" : "tonal",
       on: () => navigate(t, e.id),

@@ -2,7 +2,7 @@ import { vxH as h } from './dashboard.js';
 import { langEO as L } from '../i18n/language.js';
 import { state } from '../core/state.js';
 
-function Portrait({ person, index }) {
+export function Portrait({ person, index }) {
   const user = state.data.users.find(u => u.email && u.email === person.email);
   const src = person.avatarUrl || person.photoUrl || person.avatar || user?.avatarUrl || user?.photoUrl;
   const label = person.name + ' · ' + person.role;

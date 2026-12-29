@@ -15,9 +15,10 @@ export const rightsByPage = {
 export const operator = () => state.preview || state.data.users[0];
 export const isSuper = () => !state.preview && !state.guest;
 export const isManager = () => !state.guest && state.preview?.role === 'Admin Event';
+export const isBoothAdmin = () => !state.guest && state.preview?.role === 'Admin Booth';
 export const isStaff = () => !state.guest && !isSuper() && !isManager();
 export const roleName = () => isSuper() ? 'Super Admin' : isManager() ? 'Admin Event' :
-  ['Staff','Admin Booth'].includes(operator().role) ? 'Staff' : 'Staff · ' + operator().role;
+  isBoothAdmin() ? 'Admin Booth' : operator().role === 'Staff' ? 'Staff' : 'Staff · ' + operator().role;
 
 export function previewUsers() {
   const users = new Map();
@@ -64,7 +65,7 @@ export function assignedEvents() {
 }
 
 export function allowedBooths(event = currentEvent()) {
-  const scope = isStaff() && assignment(event)?.scope;
+  const scope = (isStaff() || isBoothAdmin()) && assignment(event)?.scope;
   return event.booths.map((b, id) => ({ id, name: b.name }))
     .filter(b => !scope || scope === 'Semua event' || scope === event.name || b.name === scope);
 }
@@ -72,10 +73,19 @@ export function allowedBooths(event = currentEvent()) {
 export function can(page, event = currentEvent()) {
   if (['portal','login','detail','register','ticket','join','pass','publicquiz'].includes(page)) return true;
   if (state.guest) return false;
+  const module = { quiz:'quiz', session:'quiz', draw:'doorprize', participants:'participants',
+    booths:'booths', eval:'booths', stock:'merchandise', allocate:'merchandise', evaluation:'merchandise',
+    winners:'merchandise', reports:'reports' }[page];
+  if (module && event?.cfg?.enabledModules && !event.cfg.enabledModules.includes(module)) return false;
   if (isSuper()) return true;
-  if (['home','profile','settings','legal','about'].includes(page)) return true;
+  if (['home','profile','settings'].includes(page)) return true;
   if (!event || event.status === 'Archived' || !assignment(event)) return false;
-  if (isManager()) return ['workspace','staff','customroles'].includes(page) || Object.hasOwn(rightsByPage, page);
+  if (isBoothAdmin()) {
+    const right = rightsByPage[page];
+    return ['mybooth','queue','bstock','history','manual','redeem','bsession','bquiz','games'].includes(page)
+      && allowedBooths(event).length > 0 && !!state.data.roles.find(r => r.name === 'Admin Booth')?.rights.includes(right);
+  }
+  if (isManager()) return ['workspace','staff','customroles','boothaccess','logs'].includes(page) || Object.hasOwn(rightsByPage, page);
   const role = event.roles.find(r => r.name === operator().role) ||
     state.data.roles.find(r => r.name === operator().role);
   const right = rightsByPage[page];

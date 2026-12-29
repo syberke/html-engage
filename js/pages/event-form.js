@@ -3,7 +3,7 @@ import { De, v, qK } from '../../vendor/runtime.js';
 import { PageHeader } from '../components/page-header.js';
 import { eventDefaults, readImage } from '../data/demo.js';
 import { localEO } from '../i18n/language.js';
-import { logAction } from '../core/actions.js';
+import { logAction, changes } from '../core/actions.js';
 import { navigate } from '../router.js';
 import { pics } from '../data/images.js';
 import { state, currentEvent, coverImage } from '../core/state.js';
@@ -51,12 +51,17 @@ function EventForm() {
     }
     a(true);
     let T = e ? eventDefaults(state.data.events.length, f.kind) : currentEvent();
+    const detail = e ? f.name : [
+      changes(T,f,Object.keys(f).filter(k=>k in T && typeof f[k] !== 'object' && !/password|token|secret|image/i.test(k)).map(k=>[k,localEO(k)])),
+      ...Object.keys(g).filter(k=>JSON.stringify(g[k]) !== JSON.stringify(T.cfg?.[k])).map(k=>localEO(k)),
+      ...Object.keys(h).filter(k=>h[k])
+    ].filter(Boolean).join(' · ');
     Object.assign(T, f, {
       cfg: g
     });
     for (let y of ["startAt", "endAt", "registrationOpenAt", "registrationCloseAt"]) T[y + "Utc"] = f[y];
     for (let [y, m] of [["hero", "heroImageUrl"], ["logo", "logoUrl"], ["registration", "registrationImageUrl"]]) T[m] = h[y] ? await readImage(h[y]) : u?.[m];
-    e && (T.packages[0].quota = T.capacity, state.data.events.push(T)), logAction(T.name + " tersimpan"), navigate("workspace", T.id);
+    e && (T.packages[0].quota = T.capacity, state.data.events.push(T)), logAction(T.name + " tersimpan",{eventId:T.id,detail:detail || localEO(s)}), navigate("workspace", T.id);
   }
   return v.jsxs(v.Fragment, {
     children: [v.jsxs(PageHeader, {

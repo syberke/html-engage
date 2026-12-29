@@ -37,7 +37,11 @@ function Registration({
     p.used++, t.count++, t.people.unshift(h), state.ticket = h, state.data.tickets.push({
       id: state.eventId,
       p: h
-    }), logAction("Registrasi \xB7 " + h.name), e ? state.closeDialog() : navigate("ticket");
+    }), logAction(h.paid ? 'Invoice diterbitkan' : 'Registrasi peserta', {
+      actor:e ? state.userName : h.name, eventId:t.id,
+      detail:[h.name,t.name,p.name,formatPrice(h.paid)].join(' · '),
+      invoice:h.paid > 0 ? {code:'INV-'+h.code,name:h.name || 'Peserta',event:t.name,pack:p.name,amount:h.paid} : undefined
+    }), e ? state.closeDialog() : navigate("ticket");
   }
   return v.jsx("div", {
     style: {

@@ -15,7 +15,8 @@ function changeEventStatus(e, t) {
   e = state.data.events[e.id] || e;
   if (t === "Archived" && activeEvents().length === 1) return state.notify("Sisakan satu event untuk workspace demo.");
   confirmAction(t + " \xB7 " + e.name, "Status publikasi event akan berubah menjadi " + t + ".", () => {
-    e.status = t, state.filterId = -1, currentEvent().status === "Archived" && (state.eventId = activeEvents()[0].id, state.boothId = 0), logAction(t + " \xB7 " + e.name), navigate("events");
+    const previous = e.status;
+    e.status = t, state.filterId = -1, currentEvent().status === "Archived" && (state.eventId = activeEvents()[0].id, state.boothId = 0), logAction(t + " · " + e.name, {eventId:e.id,detail:previous+' → '+t}), navigate("events");
   });
 }
 

@@ -146,7 +146,7 @@ function Navbar() {
               state.openDialog(state.english ? "Preview role" : "Pratinjau peran", v.jsx(RolePicker, {}));
             },
             children: [icon("users"), state.english ? "Preview role" : "Pratinjau peran"]
-          }), ...[["profile", "My Profile", "user"], ["settings", "Settings", "settings"], ["legal", "Legal & Privacy", "shield-check"], ["about", "About Application", "info-circle"]].map(([n, i, k]) => v.jsxs(io, {
+          }), ...[["profile", "My Profile", "user"], ["settings", "Settings", "settings"], ["legal", "Legal & Privacy", "shield-check"], ["about", "About Application", "info-circle"]].filter(([id]) => can(id)).map(([n, i, k]) => v.jsxs(io, {
             className: "eo-profile-item",
             "aria-current": state.page === n ? "page" : undefined,
             onClick: () => {

@@ -1,3 +1,4 @@
+import { logAction } from '../core/actions.js';
 import { setPreview } from '../core/access.js';
 import { Brand, ActionButton } from '../components/ui.js';
 import { De, v, Wo } from '../../vendor/runtime.js';
@@ -76,7 +77,8 @@ function Login() {
           if (h) {
             if (y.code !== a) return i("Kode belum cocok.");
             if (o.forgot) return l("reset");
-            state.data.accounts.push(o), setPreview(null, true), state.account = o, navigate("portal");
+            state.data.accounts.push(o), setPreview(null, true), state.account = o,
+              logAction("Akun peserta dibuat", {profile:o, actor:o.name, eventId:null, detail:"Portal peserta"}), navigate("portal");
             return;
           }
           if (f) return m ? c({

@@ -23,7 +23,7 @@ export function useDashboardPeriod(initial = 7) {
       className: 'period-toggle', 'aria-haspopup': 'menu', 'aria-expanded': !!anchor,
       title: range, onClick: e => setAnchor(e.currentTarget)
     }, icon('calendar-event'), title, icon('chevron-down')),
-    h(Ff, { open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
+    h(Ff, { slotProps:{paper:{className:'vx-action-menu'}}, open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
       anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
       transformOrigin: { vertical: 'top', horizontal: 'right' }
     }, options.map(([value, label]) => h(io, { key: value, selected: period === value,
@@ -37,7 +37,7 @@ export function useDashboardPeriod(initial = 7) {
           if (e.target.validity.valid && e.target.value) (i ? setTo : setFrom)(e.target.value);
         }
       }))));
-  return { start, end, range, title, control };
+  return { live: !!period, start, end, range, title, control };
 }
 
 export function downloadRows(file, rows) {
@@ -59,13 +59,13 @@ export function CardActions({ name, period, file, rows }) {
       h('table', null, h('thead', null, h('tr', null, head.map((label, i) => h('th', { key: i }, label)))),
         h('tbody', null, data.map((row, index) => h('tr', { key: index },
           row.map((cell, i) => h('td', { key: i }, typeof cell === 'number' ? formatNumber(cell) : cell)))))),
-      !data.length && h('p', null, L('Tidak ada data.', 'No data.'))), 'md');
+      !data.length && h('p', null, L('Tidak ada data.', 'No data.'))), 'sm');
   }
   return h(De.Fragment, null, h('button', {
     className: 'period-trigger', 'aria-label': L('Opsi ', 'Options for ') + name,
     'aria-haspopup': 'menu', 'aria-expanded': !!anchor, onClick: e => setAnchor(e.currentTarget)
   }, icon('dots-vertical')),
-  h(Ff, { open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
+  h(Ff, { slotProps:{paper:{className:'vx-action-menu'}}, open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
     anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
     transformOrigin: { vertical: 'top', horizontal: 'right' }
   }, h(io, { onClick: () => { setAnchor(null); details(); } }, icon('eye'), L('Lihat rincian', 'View details')),

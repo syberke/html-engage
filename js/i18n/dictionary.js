@@ -1,4 +1,15 @@
-const phrasesEO = `Buat Kuis|Add Quiz
+const phrasesEO = `Akses Admin Booth|Admin Booth Access
+Konfigurasi pendaftaran|Registration Configuration
+Identitas dan visual|Branding & Visual
+Konten publik dan peserta|Public / Participant Content
+Bagian informasi tambahan|Additional Information Section
+Jadwal dan kapasitas|Schedule & Capacity
+Kembali ke Event|Back to event
+Akun peserta dibuat|Participant account created
+Invoice diterbitkan|Invoice issued
+Registrasi peserta|Participant registration
+Email SMTP|SMTP Email
+Buat Kuis|Add Quiz
 Tambah Pertanyaan|Add Question
 Tambah Sponsor|Add sponsor
 Tambah Bagian|Add Section

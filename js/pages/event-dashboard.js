@@ -1,3 +1,4 @@
+import { can } from '../core/access.js';
 import { useDashboardPeriod } from '../components/period.js';
 import { snapshot, seriesFor } from '../core/analytics.js';
 import { Wave } from '../components/wave.js';
@@ -33,9 +34,10 @@ function VXNotice({
     L = langEO,
     [message, set] = De.useState(event.dashboardNotice || "");
   function save(text) {
+    const previous = event.dashboardNotice;
     event.dashboardNotice = text;
     state.closeDialog();
-    logAction(L("Pengumuman", "Announcement") + " · " + event.name);
+    logAction(L("Pengumuman", "Announcement") + " · " + event.name,{detail:[previous || "—",text || "—"].join(" → ")});
   }
   return h("div", {
     className: "stack"
@@ -92,7 +94,7 @@ function EventDashboard() {
   return h(De.Fragment, null, h(PageHeader, {
     n: L("Dasbor Event", "Event Dashboard"),
     d: period.range
-  }, period.control, h(ActionButton, {
+  }, period.control, can(main[0]) && h(ActionButton, {
     i: main[1],
     on: () => navigate(main[0])
   }, main[2])), h("div", {
@@ -166,7 +168,7 @@ function EventDashboard() {
     s: "s4"
   }, vxHead(L("Aksi cepat", "Quick actions")), h("div", {
     className: "stack"
-  }, h(ActionButton, {
+  }, can("participants") && h(ActionButton, {
     i: "user-plus",
     on: add
   }, L("Tambah peserta", "Add participant")), h(ActionButton, {
@@ -183,7 +185,7 @@ function EventDashboard() {
     i: "world",
     v: "tonal",
     on: () => navigate("micro")
-  }, "Microsite"), h(ActionButton, {
+  }, "Microsite"), can("reports") && h(ActionButton, {
     i: "chart-bar",
     v: "tonal",
     on: () => navigate("reports")
@@ -208,7 +210,7 @@ function EventDashboard() {
     className: "pad"
   }, h("div", {
     className: "row"
-  }, h("h2", null, L("Pendaftar terbaru", "Recent registrations")), h(ActionButton, {
+  }, h("h2", null, L("Pendaftar terbaru", "Recent registrations")), can("participants") && h(ActionButton, {
     v: "text",
     on: () => navigate("participants")
   }, L("Lihat semua", "View all"))), h("small", null, L("Tabel dan ekspor memuat sampel peserta.", "Table and export contain sample participants."))), h(DataTable, {

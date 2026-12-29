@@ -8,7 +8,7 @@ import { navigate } from '../router.js';
 export function RolePicker() {
   const people = [state.data.users[0], ...previewUsers()];
   return h('div', { className: 'role-list' }, ...people.map((user, index) => {
-    const title = !index ? 'Super Admin' : user.role === 'Admin Event' ? user.role :
+    const title = !index ? 'Super Admin' : ['Admin Event','Admin Booth'].includes(user.role) ? user.role :
       L('Staf', 'Staff') + (user.role === 'Staff' ? '' : ' · ' + user.role);
     return h('button', { key: index, 'aria-pressed': user === operator(),
       onClick: () => {
