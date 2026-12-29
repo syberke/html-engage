@@ -1779,7 +1779,7 @@
     .eo-profile-dropdown {
       width: 220px !important;
       max-width: calc(100vw - 24px) !important;
-      margin-top: 22px !important;
+
       padding: 0 !important;
       border: none !important;
       outline: none !important;
@@ -2737,7 +2737,7 @@
     .eventform .MuiCardContent-root > .MuiBox-root {
       min-width: 0;
     }
-      .eo-theme {margin-top:20px;border:0!important;min-width:146px}
+      .eo-theme {border:0!important;min-width:146px}
     .eo-theme .MuiMenuItem-root {gap:10px;font-size:14px;min-height:36px}
     .eo-profile-item i,.eo-theme i {width:18px;height:18px}
     .eo-profile-dropdown .MuiAvatar-root {flex-shrink:0}
@@ -2878,6 +2878,22 @@ html[data-dark].eo-moving,html[data-dark] .eo-moving{--eo-thumb:rgba(200,202,221
   ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent!important}
   ::-webkit-scrollbar-button,::-webkit-scrollbar-button:single-button,::-webkit-scrollbar-button:double-button{display:none!important;width:0!important;height:0!important;background:none!important}
   ::-webkit-scrollbar-thumb{background:var(--eo-thumb,transparent)!important;border-radius:12px!important;--eo-thumb:inherit}
+}
+/* Keep all four menus aligned to the notification button's centerline.
+   Offset = half the bell button height plus its original 18px margin. */
+:root { --eo-surface-radius: 6px; --eo-menu-offset: calc(19px + 18px); }
+@media (max-width:650px) {
+  :root { --eo-menu-offset: calc(16px + 18px); }
+}
+body .MuiMenu-paper:is(.eo-theme,.eo-notices,.eo-profile-dropdown) {
+  margin-block-start: var(--eo-menu-offset);
+}
+body :is(.MuiPaper-rounded,.MuiCard-root,.MuiMenu-paper,.MuiPopover-paper,
+         .MuiDialog-paper:not(.MuiDialog-paperFullScreen),.MuiAutocomplete-paper,
+         .MuiTooltip-tooltip,.MuiSnackbarContent-root,.MuiAlert-root,
+         header,.pubnav,.hero,.spotlight,.mutebox,.preview,.web,.tip,
+         .metric-tabs button,.auth figure,.thumb) {
+  border-radius: var(--eo-surface-radius) !important;
 }
 </style>
   <body>
@@ -76822,7 +76838,7 @@ document.addEventListener("scroll",({target})=>{
 displayTextEO=localEO;
 function LanguageEO() {
   const [el, set] = De.useState(null);
-  return /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": "Bahasa / Language", onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement("svg", { width: "22", height: "22", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "1.7" }, /* @__PURE__ */ De.default.createElement("path", { d: "M4 5h11M9 3v2m3 0q-1 8-9 11m3-8q2 5 6 6m0 7 4.5-11L21 21m-7-4h5" }))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: el, open: !!el, onClose: () => set(null), anchorOrigin: { vertical: "bottom", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { className: "eo-theme" } } }, ["Bahasa Indonesia", "English"].map((s, i) => /* @__PURE__ */ De.default.createElement(ItemEO, { key: s, selected: !!i === englishEO, onClick: () => {
+  return /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": "Bahasa / Language", onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement("svg", { width: "22", height: "22", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: "1.7" }, /* @__PURE__ */ De.default.createElement("path", { d: "M4 5h11M9 3v2m3 0q-1 8-9 11m3-8q2 5 6 6m0 7 4.5-11L21 21m-7-4h5" }))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: el, open: !!el, onClose: () => set(null), anchorOrigin: { vertical: "center", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { className: "eo-theme" } } }, ["Bahasa Indonesia", "English"].map((s, i) => /* @__PURE__ */ De.default.createElement(ItemEO, { key: s, selected: !!i === englishEO, onClick: () => {
     englishEO = !!i;
     document.documentElement.lang = i ? "en" : "id";
     try {
@@ -76906,7 +76922,7 @@ function NoticeEO({ full = false }) {
     set(null);
     Je("inbox");
   } }, langEO("Lihat Semua Notifikasi", "View All Notifications"))));
-  return full ? /* @__PURE__ */ De.default.createElement(Card, null, panel) : /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": localEO("Notifications"), onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement(Badge, { variant: "dot", color: "error", invisible: !count || !!Rt.mute }, jr("bell"))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: anchor, open: !!anchor, onClose: () => set(null), anchorOrigin: { vertical: "bottom", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { className: "eo-notices", sx: { mt: "18px", border: 0 } }, list: { component: "div", sx: { p: 0 } } } }, panel));
+  return full ? /* @__PURE__ */ De.default.createElement(Card, null, panel) : /* @__PURE__ */ De.default.createElement(De.default.Fragment, null, /* @__PURE__ */ De.default.createElement(Icon, { "aria-label": localEO("Notifications"), onClick: (e) => set(e.currentTarget) }, /* @__PURE__ */ De.default.createElement(Badge, { variant: "dot", color: "error", invisible: !count || !!Rt.mute }, jr("bell"))), /* @__PURE__ */ De.default.createElement(Menu, { anchorEl: anchor, open: !!anchor, onClose: () => set(null), anchorOrigin: { vertical: "center", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, slotProps: { paper: { className: "eo-notices", sx: { border: 0 } }, list: { component: "div", sx: { p: 0 } } } }, panel));
 }
 
 const Card = dt, Ke = ke, Icon = qt, Badge = Gh, Menu = Ff, Field = Dt, Table = ka, Form = Qc, Switch = xu;
@@ -76993,7 +77009,7 @@ function eve() {
                     (0,v.jsx)(LanguageEO,{}),(0,v.jsx)(SearchEO,{}),(0,v.jsx)(qt,{"aria-label":localEO("Tema"),"aria-haspopup":"menu","aria-expanded":!!themeAnchor,
                       onClick:event=>setAnchor(event.currentTarget),children:jr(e==="system"?"device-desktop":e==="dark"?"moon":"sun")}),
                     (0,v.jsx)(Ff,{anchorEl:themeAnchor,open:!!themeAnchor,onClose:()=>setAnchor(null),
-                      anchorOrigin:{vertical:"bottom",horizontal:"right"},transformOrigin:{vertical:"top",horizontal:"right"},
+                      anchorOrigin:{vertical:"center",horizontal:"right"},transformOrigin:{vertical:"top",horizontal:"right"},
                       slotProps:{paper:{className:"eo-theme"}},
                       children:[["light","Light","sun"],["dark","Dark","moon"],["system","Sistem","device-desktop"]].map(([mode,label,icon])=>
                         (0,v.jsxs)(io,{selected:e===mode,onClick:()=>{t(mode);setAnchor(null)},children:[jr(icon),localEO(label)]},mode))}),
@@ -77017,7 +77033,7 @@ function eve() {
                       open: !!o,
                       onClose: () => r(null),
                       anchorOrigin: {
-                        vertical: "bottom",
+                        vertical: "center",
                         horizontal: "right",
                       },
                       transformOrigin: {
