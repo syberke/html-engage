@@ -1,3 +1,5 @@
+import { eventTeam } from './team.js';
+import { langEO } from '../i18n/language.js';
 import { DataTable } from './table.js';
 import { EventActions } from './event-actions.js';
 import { StatusChip, ActionButton, IconButton } from './ui.js';
@@ -23,8 +25,10 @@ function EventTable({
   return v.jsx(DataTable, {
     title: "Event",
     searchable: !t,
-    heads: ["Event", "Tanggal", "Kuota", t ? "Check-in" : "Akses", "Status", "Aksi"],
-    rows: e.map(o => tableCell([o.name, formatDate(o.startAtUtc), o.count, t ? o.att : o.accessMode, o.status, ""], [v.jsxs("div", {
+    heads: ["Event", langEO("Ketua", "Leader"), langEO("Tim", "Team"), "Tanggal", "Kuota", t ? "Check-in" : "Akses", "Status", "Aksi"],
+    rows: e.map(o => {
+      const { leader, team, names } = eventTeam(o);
+      return tableCell([o.name, leader, names, formatDate(o.startAtUtc), o.count, t ? o.att : o.accessMode, o.status, ""], [v.jsxs("div", {
       className: "flex pointer",
       onClick: () => navigate("workspace", o.id),
       children: [v.jsx("img", {
@@ -38,7 +42,7 @@ function EventTable({
           children: [o.kind, " \xB7 ", o.location]
         })]
       })]
-    }), formatDate(o.startAtUtc), v.jsxs("div", {
+    }), leader, team, formatDate(o.startAtUtc), v.jsxs("div", {
       style: {
         minWidth: 96
       },
@@ -84,7 +88,8 @@ function EventTable({
           })]
         }))
       })]
-    })]))
+    })]);
+    })
   });
 }
 

@@ -1,12 +1,10 @@
+import { Change, Tile, SplitBars, usePeriod } from "./metrics.js";
 import { De } from '../../vendor/runtime.js';
-import { InputField } from './input.js';
-import { Panel, IconTile } from './ui.js';
-import { demoDate, palette, formatDate, tones, formatNumber } from '../core/format.js';
-import { eventStatus, state } from '../core/state.js';
-import { langEO } from '../i18n/language.js';
-import { navigate } from '../router.js';
-import { renderChart } from './charts.js';
-import { vxDay, vxH, vxDate, vxHead, vxProgress, vxPct } from './dashboard.js';
+import { Panel } from './ui.js';
+import { demoDate, palette, formatDate, formatNumber } from '../core/format.js';
+import { eventStatus } from "../core/state.js";
+import { langEO as L } from '../i18n/language.js';
+import { vxDay, vxH as h, vxDate, vxHead, vxProgress, vxPct } from './dashboard.js';
 
 // The demo stores aggregate counts only. Allocate them across simulated days,
 // retaining exact totals and placing manual registrations on the demo date.
@@ -37,101 +35,46 @@ function vxHistory(events) {
   return data;
 }
 
-function VXTrend({
-  events,
-  single
-}) {
-  const h = vxH,
-    L = langEO,
-    today = vxDay(demoDate);
-  const [period, setPeriod] = De.useState(single && eventStatus(events[0]) === "Completed" ? "year" : "7"),
-    [from, setFrom] = De.useState(vxDate(today - 13)),
-    [to, setTo] = De.useState(demoDate);
+export function VXTrend({ events, single }) {
+  const { start, end, title, menu, inputs } = usePeriod(
+    single && eventStatus(events[0]) === 'Completed' ? 365 : 7);
   const [metric, select] = De.useState(0);
-  const series = vxHistory(events),
-    start = period === "year" ? vxDay(demoDate.slice(0, 4) + "-01-01") : period === "custom" ? vxDay(from) : today - Number(period) + 1;
-  const last = period === "custom" ? vxDay(to) : today;
-  const bins = new Map(),
-    monthly = last - start > 60;
-  for (let day = start; day <= last; day++) {
-    const key = vxDate(day).slice(0, monthly ? 7 : 10);
-    if (!bins.has(key)) bins.set(key, [0, 0, 0]);
-    series.get(day)?.forEach((v, i) => bins.get(key)[i] += v);
-  }
-  const values = [...bins.values()],
-    labels = [...bins.keys()].map(d => new Date(d + (monthly ? "-01" : "") + "T00:00:00Z").toLocaleDateString(state.english ? "en-GB" : "id-ID", {
-      day: monthly ? undefined : "numeric",
-      month: "short",
-      timeZone: "UTC"
-    }));
-  const names = [L("Registrasi", "Registrations"), L("Masuk", "Check-in"), L("Keluar", "Check-out")],
-    icons = ["user-plus", "login", "logout"];
-  const sums = names.map((_, i) => values.reduce((a, b) => a + b[i], 0));
-  const types = [["1", L("Hari ini", "Today")], ["7", L("7 hari terakhir", "Last 7 days")], ["30", L("30 hari terakhir", "Last 30 days")], ["year", L("Tahun ini", "This year")], ["custom", L("Pilih tanggal", "Custom range")]];
-  const graph = (i, type, height, mini = false) => h("div", {
-    style: {
-      height,
-      minWidth: 0
+  const series = vxHistory(events);
+  const length = end - start + 1;
+  const size = Math.min(length, 8);
+  const names = [L('Registrasi', 'Registrations'), L('Masuk', 'Check-in'), L('Keluar', 'Check-out')];
+  const icons = ['user-plus', 'login', 'logout'];
+  const colors = [palette[0], palette[2], palette[4]];
+  const totals = [0, 0, 0];
+  const previous = [0, 0, 0];
+  const bins = Array.from({ length: size }, (_, i) => {
+    const first = start + Math.floor(i * length / size);
+    const last = start + Math.floor((i + 1) * length / size) - 1;
+    const label = formatDate(vxDate(first)) + (first === last ? '' : ' – ' + formatDate(vxDate(last)));
+    const bucket = { label, current: 0, previous: 0 };
+    for (let day = first; day <= last; day++) {
+      const now = series.get(day) || [0, 0, 0];
+      const past = series.get(day - length) || [0, 0, 0];
+      now.forEach((n, j) => { totals[j] += n; previous[j] += past[j]; });
+      bucket.current += now[metric];
+      bucket.previous += past[metric];
     }
-  }, renderChart(type, [{
-    v: values.map(x => x[i]),
-    n: names[i],
-    c: palette[i]
-  }], labels, mini));
-  return h(Panel, {
-    s: single ? "s8" : "s6"
-  }, vxHead(single ? L("Aktivitas peserta", "Participant activity") : L("Laporan registrasi", "Registration report"), L("Data simulasi", "Simulated data") + " · " + formatDate(demoDate), h("div", null, h(InputField, {
-    size: "small",
-    v: period,
-    on: setPeriod,
-    items: types.map(([id, name]) => ({
-      id,
-      name
-    })),
-    inputProps: {
-      "aria-label": L("Periode", "Period")
-    }
-  }))), period === "custom" && h("div", {
-    className: "vx-days"
-  }, [from, to].map((value, i) => h("input", {
-    key: i,
-    type: "date",
-    value,
-    min: i ? from : demoDate.slice(0, 4) + "-01-01",
-    max: i ? demoDate : to,
-    "aria-label": i ? L("Sampai", "Until") : L("Dari", "From"),
-    onChange: e => {
-      if (e.target.value && e.target.validity.valid) (i ? setTo : setFrom)(e.target.value);
-    }
-  }))), single ? h(De.Fragment, null, h("div", {
-    className: "vx-tabs"
-  }, names.map((name, i) => h("button", {
-    key: i,
-    "aria-pressed": metric === i,
-    onClick: () => select(i)
-  }, h(IconTile, {
-    i: icons[i],
-    c: metric === i ? tones[i] : "secondary"
-  }), name)), h("button", {
-    onClick: () => navigate("reports")
-  }, h(IconTile, {
-    i: "chart-bar",
-    c: "secondary"
-  }), L("Laporan", "Reports"))), graph(metric, metric === 0 && values.length > 1 ? "line" : "bar", 200)) : h(De.Fragment, null, h("div", {
-    className: "vx-body"
-  }, h("div", null, h("h1", null, formatNumber(sums[0])), h("p", null, L("Pendaftar dalam periode ini", "Registrations in this period"))), graph(0, "bar", 135)), h("div", {
-    className: "vx-foot"
-  }, names.map((name, i) => h("div", {
-    key: i
-  }, h("div", {
-    className: "flex"
-  }, h("i", {
-    className: "tabler-" + icons[i],
-    style: {
-      color: palette[i],
-      background: palette[i] + "20"
-    }
-  }), name), h("h2", null, formatNumber(sums[i])), vxProgress(vxPct(sums[i], Math.max(...sums)), palette[i]))))));
+    return bucket;
+  });
+  return h(Panel, { s: single ? 's8' : 's6', cls: 'report-panel' },
+    vxHead(single ? L('Aktivitas peserta', 'Participant activity') : L('Laporan registrasi', 'Registration report'),
+      title + ' · ' + L('Simulasi', 'Simulation') + ' · ' + formatDate(vxDate(end)), menu),
+    inputs,
+    h('div', { className: 'metric-value' }, h('h1', null, formatNumber(totals[metric])),
+      h(Change, { current: totals[metric], previous: previous[metric] })),
+    h('div', { className: 'comparison-label' }, names[metric], h('small', null,
+      L('Sebelumnya', 'Previous') + ' · ' + formatNumber(previous[metric]))),
+    h(SplitBars, { bins }),
+    h('div', { className: 'vx-foot' }, names.map((name, i) =>
+      h('button', { key: name, onClick: () => select(i), 'aria-pressed': metric === i },
+        h('span', { className: 'flex' }, h(Tile, { name: icons[i], color: colors[i] }), name),
+        h('strong', null, formatNumber(totals[i])),
+        vxProgress(vxPct(totals[i], Math.max(...totals)), colors[i])))));
 }
 
-export { vxHistory, VXTrend };
+export { vxHistory };

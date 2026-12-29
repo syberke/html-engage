@@ -1,3 +1,4 @@
+import { Gauge } from '../components/metrics.js';
 import { DataTable } from '../components/table.js';
 import { De, Lt } from '../../vendor/runtime.js';
 import { EventActions } from '../components/event-actions.js';
@@ -138,14 +139,7 @@ function EventDashboard() {
     }
   }, pct + "%"), h(StatusChip, {
     c: "success"
-  }, formatNumber(remaining) + L(" tersisa", " left"))), h("div", {
-    style: {
-      height: 128
-    }
-  }, renderChart("bar", [{
-    v: series.map((_, i) => total - series.slice(i + 1).reduce((a, b) => a + b, 0)),
-    c: palette[2]
-  }], [], true))))), h(VXTrend, {
+  }, formatNumber(remaining) + L(" tersisa", " left"))), h(Gauge, { percent: pct, compact: true })))), h(VXTrend, {
     events: [e],
     single: true,
     key: e.id
@@ -199,12 +193,7 @@ function EventDashboard() {
     s: "s4"
   }, vxHead(L("Status registrasi", "Registration status"), L("Kuota per paket", "Capacity by package")), h("div", {
     className: "flex"
-  }, h("div", {
-    className: "vx-cap",
-    style: {
-      background: "conic-gradient(" + palette[0] + " " + Math.min(pct, 100) + "%,var(--tone) 0)"
-    }
-  }, h("b", null, pct + "%")), h("div", null, h("h2", null, formatNumber(total) + " / " + formatNumber(cap)), h("p", null, L("Kuota terisi", "Seats filled")), h("small", null, L("Terverifikasi (sampel)", "Verified (sample)") + " · " + (people.some(p => p.verified === true) ? formatNumber(people.filter(p => p.verified === true).length) : "—")))), h("div", {
+  }, h(Gauge, { percent: pct, compact: true }), h("div", null, h("h2", null, formatNumber(total) + " / " + formatNumber(cap)), h("p", null, L("Kuota terisi", "Seats filled")), h("small", null, L("Terverifikasi (sampel)", "Verified (sample)") + " · " + (people.some(p => p.verified === true) ? formatNumber(people.filter(p => p.verified === true).length) : "—")))), h("div", {
     className: "vx-list"
   }, e.packages.map((p, i) => h("div", {
     key: i

@@ -1,6 +1,6 @@
-import { De, Q9, q9, G9, Y9, v, NT, uC, lC, dC, Qf, Za, vC, cC, K9, gC } from '../../vendor/runtime.js';
+import { Pagination } from './pagination.js';
+import { De, Q9, q9, G9, Y9, v, NT, uC, lC, dC, Qf, Za, vC, cC, K9 } from '../../vendor/runtime.js';
 import { InputField } from './input.js';
-import { formatNumber } from '../core/format.js';
 import { icon, ActionButton } from './ui.js';
 import { localEO, langEO } from '../i18n/language.js';
 
@@ -112,21 +112,7 @@ function DataTable({
           })]
         })]
       })
-    }), r && v.jsx(gC, {
-      component: "div",
-      count: d.length,
-      rowsPerPageOptions: [5, 10, 25, 50],
-      labelRowsPerPage: langEO("Baris per halaman", "Rows per page:"),
-      labelDisplayedRows: ({
-        from,
-        to,
-        count
-      }) => from + "–" + to + langEO(" dari ", " of ") + formatNumber(count),
-      rowsPerPage: g,
-      page: h,
-      onPageChange: (y, m) => f.setPageIndex(m),
-      onRowsPerPageChange: y => f.setPageSize(+y.target.value)
-    })]
+    }), v.jsx(Pagination, { table: f, count: d.length, page: h, size: g, resize: r })]
   });
 }
 

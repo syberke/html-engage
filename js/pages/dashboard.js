@@ -1,3 +1,4 @@
+import { Capacity } from '../components/capacity.js';
 import { ActionButton, Panel } from '../components/ui.js';
 import { De } from '../../vendor/runtime.js';
 import { EventTable } from '../components/event-table.js';
@@ -7,9 +8,9 @@ import { VXTrend } from '../components/trend.js';
 import { langEO, localEO } from '../i18n/language.js';
 import { navigate } from '../router.js';
 import { renderChart } from '../components/charts.js';
-import { state, activeEvents, eventStatus, coverImage } from '../core/state.js';
+import { state, activeEvents, coverImage } from '../core/state.js';
 import { sumBy, palette, formatNumber, formatDate } from '../core/format.js';
-import { vxH, vxHead, vxLink, vxRow, vxPct, vxTimeline } from '../components/dashboard.js';
+import { vxH, vxHead, vxLink, vxTimeline } from '../components/dashboard.js';
 import { vxLinkToEvent } from './event-dashboard.js';
 
 function Analytics() {
@@ -19,8 +20,6 @@ function Analytics() {
   const total = sumBy(events, "count"),
     att = sumBy(events, "att"),
     cap = sumBy(events, "capacity");
-  const states = ["Published", "Draft", "Completed"],
-    counts = states.map(s => events.filter(e => eventStatus(e) === s).length);
   const kinds = [...new Set(events.map(e => e.kind))],
     sizes = kinds.map(k => events.filter(e => e.kind === k).length);
   const ranked = [...events].sort((a, b) => b.count - a.count);
@@ -41,20 +40,7 @@ function Analytics() {
     cap
   }), h(VXTrend, {
     events
-  }), h(Panel, {
-    s: "s6"
-  }, vxHead(L("Status event", "Event status"), L("Berdasarkan fase event", "By event phase"), vxLink("events", L("Semua event", "All events"))), h("div", {
-    className: "vx-body"
-  }, h("div", null, h("h1", null, events.length), h("p", null, L("Total event", "Total events")), h("div", {
-    className: "vx-list"
-  }, states.map((s, i) => vxRow(["calendar-event", "edit", "circle-check"][i], i, localEO(s), counts[i])))), h("div", {
-    className: "ring"
-  }, renderChart("doughnut", [{
-    v: counts,
-    c: palette[0]
-  }], states), h("div", {
-    className: "center"
-  }, h("h1", null, vxPct(counts[0], events.length) + "%"), h("small", null, localEO("Published")))))), h(Panel, {
+  }), h(Capacity, { events }), h(Panel, {
     s: "s4"
   }, vxHead(L("Kategori event", "Event categories"), L("Jumlah event per kategori", "Events per category")), h("div", {
     style: {
