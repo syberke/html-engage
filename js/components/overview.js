@@ -2,7 +2,7 @@ import { De } from '../../vendor/runtime.js';
 import { Panel } from './ui.js';
 import { demoDate, formatNumber, palette } from '../core/format.js';
 import { langEO as L } from '../i18n/language.js';
-import { renderChart } from './charts.js';
+import { Wave } from './wave.js';
 import { vxH as h, vxPct, vxDay, vxProgress } from './dashboard.js';
 import { vxHistory } from './trend.js';
 import { Tile } from './metrics.js';
@@ -20,7 +20,7 @@ export function VXAdminTop({ events, total, att, cap }) {
         h('h2', null, L('Registrasi harian', 'Daily registrations')),
         h('p', null, L('Rata-rata 7 hari', '7-day average')),
         h('h1', null, formatNumber(Math.round(days.reduce((a,b) => a+b, 0) / 7)))),
-        h('div', { className: 'vx-spark' }, renderChart('line', [{ v: days, c: palette[2] }], [], true)))),
+        h('div', { className: 'vx-spark' }, h(Wave, { values: days, color: palette[2] })))),
     h(Panel, { s: 's3', cls: 'attendance-card' },
       h('h2', null, L('Kehadiran', 'Attendance')),
       h('div', { className: 'metric-value' }, h('h1', null, formatNumber(att)),

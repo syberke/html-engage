@@ -1,4 +1,4 @@
-import { Change, Tile, SplitBars, usePeriod } from "./metrics.js";
+import { Change, Tile, usePeriod } from "./metrics.js";
 import { De } from '../../vendor/runtime.js';
 import { Panel } from './ui.js';
 import { demoDate, palette, formatDate, formatNumber } from '../core/format.js';
@@ -41,7 +41,7 @@ export function VXTrend({ events, single }) {
   const [metric, select] = De.useState(0);
   const series = vxHistory(events);
   const length = end - start + 1;
-  const size = Math.min(length, 8);
+  const size = Math.min(length, 7);
   const names = [L('Registrasi', 'Registrations'), L('Masuk', 'Check-in'), L('Keluar', 'Check-out')];
   const icons = ['user-plus', 'login', 'logout'];
   const colors = [palette[0], palette[2], palette[4]];
@@ -51,26 +51,40 @@ export function VXTrend({ events, single }) {
     const first = start + Math.floor(i * length / size);
     const last = start + Math.floor((i + 1) * length / size) - 1;
     const label = formatDate(vxDate(first)) + (first === last ? '' : ' – ' + formatDate(vxDate(last)));
-    const bucket = { label, current: 0, previous: 0 };
+    const date = new Date(first * 86400000);
+    const short = new Intl.DateTimeFormat(L('id-ID', 'en-GB'), {
+      ...(length <= 7 ? { weekday: 'short' } : length > 90 ? { month: 'short' } : { day: 'numeric', month: 'short' }),
+      timeZone: 'UTC'
+    }).format(date);
+    const bucket = { label, short, current: 0 };
     for (let day = first; day <= last; day++) {
       const now = series.get(day) || [0, 0, 0];
       const past = series.get(day - length) || [0, 0, 0];
       now.forEach((n, j) => { totals[j] += n; previous[j] += past[j]; });
       bucket.current += now[metric];
-      bucket.previous += past[metric];
     }
     return bucket;
   });
+  const max = Math.max(...bins.map(bin => bin.current));
+  const peak = bins.findIndex(bin => bin.current === max);
+  const chartKey = [metric, start, end, totals[metric]].join('-');
   return h(Panel, { s: single ? 's8' : 's6', cls: 'report-panel' },
     vxHead(single ? L('Aktivitas peserta', 'Participant activity') : L('Laporan registrasi', 'Registration report'),
       title + ' · ' + L('Simulasi', 'Simulation') + ' · ' + formatDate(vxDate(end)), menu),
     inputs,
-    h('div', { className: 'metric-value' }, h('h1', null, formatNumber(totals[metric])),
-      h(Change, { current: totals[metric], previous: previous[metric] })),
-    h('div', { className: 'comparison-label' }, names[metric], h('small', null,
-      L('Sebelumnya', 'Previous') + ' · ' + formatNumber(previous[metric]))),
-    h(SplitBars, { bins }),
-    h('div', { className: 'vx-foot' }, names.map((name, i) =>
+    h('div', { className: 'report-summary' },
+      h('div', null,
+        h('div', { className: 'metric-value' }, h('h1', null, formatNumber(totals[metric])),
+          h(Change, { current: totals[metric], previous: previous[metric] })),
+        h('p', null, names[metric] + L(' pada periode sebelumnya', ' in the previous period') + ' · ' + formatNumber(previous[metric]))),
+      h('div', { key: chartKey, className: 'weekly-bars' }, bins.map(({ label, current, short }, i) => {
+        const tooltip = label + ' · ' + formatNumber(current);
+        return h('div', { key: label, title: tooltip, tabIndex: 0, 'aria-label': tooltip },
+          h('div', null, h('b', { className: i === peak ? 'peak' : '',
+            style: { height: current / (max || 1) * 100 + '%', '--delay': i * 58 + 'ms' } })),
+          h('small', null, short));
+      }))),
+    h('div', { className: 'vx-foot', key: start + ':' + end }, names.map((name, i) =>
       h('button', { key: name, onClick: () => select(i), 'aria-pressed': metric === i },
         h('span', { className: 'flex' }, h(Tile, { name: icons[i], color: colors[i] }), name),
         h('strong', null, formatNumber(totals[i])),

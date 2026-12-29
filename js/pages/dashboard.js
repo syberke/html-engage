@@ -7,9 +7,9 @@ import { VXAdminTop } from '../components/overview.js';
 import { VXTrend } from '../components/trend.js';
 import { langEO, localEO } from '../i18n/language.js';
 import { navigate } from '../router.js';
-import { renderChart } from '../components/charts.js';
+import { Categories } from '../components/categories.js';
 import { state, activeEvents, coverImage } from '../core/state.js';
-import { sumBy, palette, formatNumber, formatDate } from '../core/format.js';
+import { sumBy, formatNumber, formatDate } from '../core/format.js';
 import { vxH, vxHead, vxLink, vxTimeline } from '../components/dashboard.js';
 import { vxLinkToEvent } from './event-dashboard.js';
 
@@ -20,8 +20,6 @@ function Analytics() {
   const total = sumBy(events, "count"),
     att = sumBy(events, "att"),
     cap = sumBy(events, "capacity");
-  const kinds = [...new Set(events.map(e => e.kind))],
-    sizes = kinds.map(k => events.filter(e => e.kind === k).length);
   const ranked = [...events].sort((a, b) => b.count - a.count);
   return h(De.Fragment, null, h(PageHeader, {
     global: true,
@@ -40,17 +38,7 @@ function Analytics() {
     cap
   }), h(VXTrend, {
     events
-  }), h(Capacity, { events }), h(Panel, {
-    s: "s4"
-  }, vxHead(L("Kategori event", "Event categories"), L("Jumlah event per kategori", "Events per category")), h("div", {
-    style: {
-      height: 225
-    }
-  }, renderChart("bar", [{
-    v: sizes,
-    c: palette[0],
-    n: "Event"
-  }], kinds))), h(Panel, {
+  }), h(Capacity, { events }), h(Categories, { events }), h(Panel, {
     s: "s4"
   }, vxHead(L("Event terpopuler", "Top events"), L("Berdasarkan jumlah pendaftar", "By registrations")), h("div", {
     className: "vx-list"

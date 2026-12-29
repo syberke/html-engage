@@ -20,23 +20,76 @@ export function Change({ current, previous }) {
 
 export function Gauge({ percent, compact = false }) {
   const label = L('Kuota terisi', 'Seats filled');
+  const [reading, setReading] = De.useState(percent);
+  const container = De.useRef(null);
+  De.useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame;
+    function sweep() {
+      cancelAnimationFrame(frame);
+      if (motion.matches || !percent) return setReading(percent);
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min(1, Math.max(0, (now - start) / 1250));
+        setReading(Math.round(percent * (1 - (1 - progress) ** 3)));
+        if (progress < 1) frame = requestAnimationFrame(tick);
+      }
+      setReading(0);
+      frame = requestAnimationFrame(tick);
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        sweep();
+      }
+    });
+    observer.observe(container.current);
+    motion.addEventListener('change', sweep);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      motion.removeEventListener('change', sweep);
+    };
+  }, [percent]);
   const count = 34;
-  const filled = Math.round(Math.min(100, Math.max(0, percent)) * count / 100);
-  return h('div', { className: 'quota-gauge' + (compact ? ' compact' : '') },
+  const ratio = Math.min(1, Math.max(0, reading / 100));
+  const filled = Math.round(ratio * count);
+  return h('div', { ref: container, className: 'quota-gauge' + (compact ? ' compact' : '') },
     h('svg', { viewBox: '0 0 240 215', role: 'img', 'aria-label': label + ' ' + percent + '%' },
       Array.from({ length: count }, (_, i) => h('rect', {
         key: i, x: 116.3, y: 9, width: 7.4, height: 23, rx: 0.8,
         transform: 'rotate(' + (-135 + 270 * i / (count - 1)) + ' 120 120)',
         fill: i < filled ? '#7367f0' : 'var(--tone)',
         opacity: i < filled ? 0.39 + 0.61 * i / Math.max(1, filled - 1) : 0.65
-      }))),
-    h('div', null, !compact && h('small', null, label), h('strong', null, percent + '%')));
+      })),
+      h('path', { d: 'M120 35 L114 45 L126 45 Z', fill: '#7367f0',
+        transform: 'rotate(' + (-135 + 270 * ratio) + ' 120 120)' })),
+    h('div', { 'aria-hidden': true }, !compact && h('small', null, label), h('strong', null, reading + '%')));
 }
 
-export function usePeriod(initial = 7) {
+export function ChartMenu({ label, value, options, onChange, extra }) {
+  const [anchor, setAnchor] = De.useState(null);
+  function items(list, selected, select) {
+    return list.map(([id, name]) => h(io, { key: id, selected: id === selected,
+      onClick: () => { select(id); setAnchor(null); }
+    }, name));
+  }
+  return h(De.Fragment, null,
+    h('button', {
+      className: 'period-trigger', 'aria-label': label,
+      'aria-haspopup': 'menu', 'aria-expanded': !!anchor, onClick: e => setAnchor(e.currentTarget)
+    }, icon('dots-vertical')),
+    h(Ff, { open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
+      anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
+      transformOrigin: { vertical: 'top', horizontal: 'right' }
+    }, items(options, value, onChange),
+    extra && h('li', { className: 'period-group', role: 'presentation' }, L('Periode', 'Period')),
+    extra && items(extra.options, extra.value, extra.onChange)));
+}
+
+export function usePeriod(initial = 7, scope) {
   const today = vxDay(demoDate);
   const [period, setPeriod] = De.useState(initial);
-  const [anchor, setAnchor] = De.useState(null);
   const [from, setFrom] = De.useState(vxDate(today - 6));
   const [to, setTo] = De.useState(demoDate);
   const options = [[1, L('Hari ini', 'Today')], [7, L('Minggu terakhir', 'Last week')],
@@ -45,17 +98,8 @@ export function usePeriod(initial = 7) {
   const start = period ? today - period + 1 : vxDay(from);
   const end = period ? today : vxDay(to);
   const title = options.find(([days]) => days === period)[1];
-  const menu = h(De.Fragment, null,
-    h('button', {
-      className: 'period-trigger', 'aria-label': L('Pilih periode', 'Select period'),
-      'aria-haspopup': 'menu', 'aria-expanded': !!anchor, onClick: e => setAnchor(e.currentTarget)
-    }, icon('dots-vertical')),
-    h(Ff, { open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
-      anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
-      transformOrigin: { vertical: 'top', horizontal: 'right' }
-    }, options.map(([days, label]) => h(io, { key: days, selected: period === days,
-      onClick: () => { setPeriod(days); setAnchor(null); }
-    }, label))));
+  const periods = { label: L('Pilih periode', 'Select period'), options, value: period, onChange: setPeriod };
+  const menu = h(ChartMenu, scope ? { ...scope, extra: periods } : periods);
   const inputs = !period && h('div', { className: 'vx-days' },
     [from, to].map((value, i) => h('input', {
       key: i, type: 'date', value, min: i ? from : '2000-01-01', max: i ? demoDate : to,
@@ -67,13 +111,3 @@ export function usePeriod(initial = 7) {
   return { start, end, title, menu, inputs };
 }
 
-// Compare like-for-like time buckets. Both series use a common scale.
-export function SplitBars({ bins }) {
-  const max = Math.max(1, ...bins.flatMap(b => [b.current, b.previous]));
-  return h('div', { className: 'comparison' }, bins.map(({ label, current, previous }) => {
-    const title = label + ' · ' + formatNumber(current) + ' / ' + formatNumber(previous);
-    return h('div', { key: label, className: 'bar-pair', tabIndex: 0, title, 'aria-label': title },
-      h('div', null, h('b', { style: { height: current / max * 100 + '%' } })),
-      h('div', null, h('b', { style: { height: previous / max * 100 + '%' } })));
-  }));
-}

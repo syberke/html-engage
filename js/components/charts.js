@@ -64,7 +64,8 @@ function Chart({
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: false,
+          animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false :
+            { duration: 850, easing: 'easeOutQuart', animateRotate: true },
           cutout: s ? "73%" : void 0,
           interaction: {
             mode: "index",
