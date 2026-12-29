@@ -1776,9 +1776,9 @@
     }
 
     /* Profile dropdown container */
-    :root { --eo-menu-radius: 6px; }
+    :root { --eo-menu-radius: var(--eo-surface-radius); }
     .eo-profile-dropdown {
-      width: 220px !important;
+      width: 240px !important;
       max-width: calc(100vw - 24px) !important;
 
       padding: 0 !important;
@@ -1786,7 +1786,8 @@
       outline: none !important;
       border-radius: var(--eo-menu-radius) !important;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12) !important;
-      overflow: hidden !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
     }
 
     .eo-profile-dropdown .MuiMenu-list {
@@ -1829,7 +1830,7 @@
 
     /* Navigation items */
     .eo-profile-items {
-      padding: 5px 8px;
+      padding: 5px 0;
     }
 
     .eo-profile-item {
@@ -1855,7 +1856,7 @@
     [data-dark] .eo-profile-dropdown .eo-profile-item:is(:hover, :active, :focus-visible, .Mui-focusVisible, [aria-current="page"]) {
       background: rgba(255,255,255,.09) !important;
     }
-    .eo-theme .MuiMenu-list { padding: 5px 8px; }
+    .eo-theme .MuiMenu-list { padding: 5px 0; }
     .eo-theme .MuiMenuItem-root,
     .eo-profile-dropdown .eo-profile-item,
     .rail .navlink {
@@ -2019,7 +2020,7 @@
       background: var(--mui-palette-action-hover);
     }
     .navlink.active {
-      background: linear-gradient(100deg, #7367f0, #978bff);
+      background: #7367f0;
       color: white;
       box-shadow: 0 3px 8px #7367f047;
     }
@@ -2076,7 +2077,7 @@
       padding: 11px 19px;
       background: var(--paper);
       box-shadow: 0 3px 14px #2f2b3d10;
-      border-radius: 8px;
+      border-radius:var(--eo-surface-radius);
       min-height: 62px;
     }
     header {
@@ -2099,7 +2100,7 @@
     kbd {
       border: 1px solid var(--line);
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius:var(--eo-surface-radius);
       font: 12px "Public Sans";
     }
     .hamb,
@@ -2181,7 +2182,7 @@
     .thumb {
       width: 54px;
       height: 40px;
-      border-radius: 7px;
+      border-radius:var(--eo-surface-radius);
       object-fit: cover;
     }
     .scroll {
@@ -2215,7 +2216,7 @@
         linear-gradient(95deg, #211d45f7, #261f51ac 48%, #34237611),
         var(--pic) center/cover;
       color: white;
-      border-radius: 10px;
+      border-radius:var(--eo-surface-radius);
     }
     .hero h1 {
       font-size: 34px;
@@ -2259,7 +2260,7 @@
     }
     .auth figure {
       background: var(--bg);
-      border-radius: 20px;
+      border-radius:var(--eo-surface-radius);
       display: grid;
       place-items: center;
     }
@@ -2278,11 +2279,11 @@
     .mutebox {
       background: var(--bg);
       padding: 16px;
-      border-radius: 9px;
+      border-radius:var(--eo-surface-radius);
     }
     .preview {
       border: 1px dashed var(--line);
-      border-radius: 9px;
+      border-radius:var(--eo-surface-radius);
       padding: 15px;
     }
     .rich {
@@ -2299,7 +2300,7 @@
       height: 50px;
       width: 50px;
       object-fit: cover;
-      border-radius: 9px;
+      border-radius:var(--eo-surface-radius);
     }
     footer {
       padding: 24px 0;
@@ -2580,7 +2581,7 @@
     }
     .metric-tabs button {
       border: 1px dashed var(--line);
-      border-radius: 7px;
+      border-radius:var(--eo-surface-radius);
       background: transparent;
       color: var(--ink);
       min-width: 90px;
@@ -2694,7 +2695,7 @@
     .web {
       overflow: hidden;
       width: 100%;
-      border-radius: 10px;
+      border-radius:var(--eo-surface-radius);
     }
     .web .MuiButton-root {
       border-radius: var(--btn);
@@ -2773,21 +2774,39 @@ body .eo-profile-email{font-size:13px}
 body .eo-profile-item{min-height:38px!important}
 body header .MuiAvatar-root,.eo-profile-header .MuiAvatar-root{width:38px;height:38px}
 .rail .navlink{font-size:15px;gap:12px;min-height:43px}
-.rail .navlink.active{background:linear-gradient(90deg,#a399ff,#7367f0);color:white}
+.rail .navlink.active{background:#7367f0;color:white}
 .rail .navlink.subitem{font-size:14px}
 .rail .navscroll{padding:0 12px 24px}
 .rail .acct{display:none}
+.rail>.row{position:relative;z-index:1;flex:none;min-height:70px;padding:14px 12px 14px 18.5px}
+.rail>.row::after{content:"";position:absolute;top:100%;left:0;right:6px;height:40px;background:linear-gradient(to bottom,var(--paper),transparent);pointer-events:none;opacity:0;transition:opacity .15s}
+.rail.has-scroll>.row::after{opacity:1}
+.rail .navscroll{overflow-x:hidden;overscroll-behavior:contain}
+.rail .navlink{margin:2px 0;min-height:40px;padding:9px 13.5px;white-space:nowrap}
+.rail .navlink i,.rail .brand svg{flex-shrink:0}
+.rail .navscroll>small:before{display:none}
+.rail .navlink.current-group:not(.expanded){background:#7367f0;color:white}
 @media(min-width:1101px){
-.collapsed .rail{display:flex;width:78px;transition:width .2s;overflow:hidden}
-.collapsed main{margin-left:78px}
+.rail{overflow:hidden}
+.collapsed .rail{display:flex;width:var(--rail);box-shadow:0 4px 18px #2f2b3d24}
+.collapsed main{margin-left:72px}
 .collapsed .hamb{display:none}
-.collapsed .rail:hover,.collapsed .rail:focus-within{width:260px}
-.collapsed .rail:not(:hover):not(:focus-within) .navlink{font-size:0;gap:0;justify-content:center}
-.collapsed .rail:not(:hover):not(:focus-within) :is(.arrow,.subitem,.navscroll small,.row>:first-child){display:none}
+.collapsed .rail:not(:hover):not(:has(:focus-visible)),.collapsed .rail.folding{
+ width:72px;
+ & .brand>div,&>.row>span,& .arrow,& .subitem,& .tip{display:none}
+ & .navlink{font-size:0;gap:0;justify-content:center}
+ & .navlink.current-group{background:#7367f0;color:white}
+ & .navscroll>small{font-size:0;line-height:0;letter-spacing:0;margin:0 auto;height:44px;width:22px;display:grid;align-content:center}
+ & .navscroll>small:before{display:block;margin:0;width:22px;border-color:var(--mute);opacity:.65}
+}
+}
+@media(min-width:1101px) and (prefers-reduced-motion:no-preference){
+.rail{transition:width .2s ease,box-shadow .2s}
+main{transition:margin-left .2s ease}
 }
 .inbox button,.spotlight button{background:none;cursor:pointer;border:0;color:inherit;font:inherit}
 .inbox>.row,.note{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.newCount{margin-left:auto;color:#7367f0;background:#7367f01c;border-radius:4px;padding:3px 8px;font-size:13px}
+.newCount{margin-left:auto;color:#7367f0;background:#7367f01c;border-radius:var(--eo-surface-radius);padding:3px 8px;font-size:13px}
 .note:hover{background:var(--mui-palette-action-hover)}
 .note>button{display:flex;align-items:start;gap:12px;text-align:left;flex:1;padding:0;font-size:14px}
 .note strong{font-weight:500}
@@ -2797,10 +2816,10 @@ body header .MuiAvatar-root,.eo-profile-header .MuiAvatar-root{width:38px;height
 .note:nth-child(even) .bubble{background:#00bad122;color:#00bad1}
 .statusDot{display:block;background:#9999;margin:0 auto 6px;width:8px;height:8px;border-radius:100%}
 .fresh{background:#7367f0}
-.spotlight{background-size:cover;background-position:center;border-radius:8px;padding:22px;min-height:208px;overflow:hidden}
+.spotlight{background-size:cover;background-position:center;border-radius:var(--eo-surface-radius);padding:22px;min-height:208px;overflow:hidden}
 .spotlight,.spotlight :is(h2,p,button){color:white}
 .spotlight h2{margin-top:22px;max-width:78%;font-size:21px}
-.spotlight>button{background:#392da866;border-radius:5px;padding:5px 10px;margin-top:14px}
+.spotlight>button{background:#392da866;border-radius:var(--eo-surface-radius);padding:5px 10px;margin-top:14px}
 .summaryPanel{display:grid;grid-template-columns:42% 58%;align-items:center}
 .coverEO{height:168px;background:radial-gradient(ellipse at 80% 150%,#ffbcaa 10%,transparent 60%),linear-gradient(120deg,#5041cd,#9e91ff,#49d1ef)}
 .bio{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:0 24px 18px}
@@ -2813,7 +2832,7 @@ header + div > .stack{padding-top:22px}
 .rail .navscroll .navlink:not(.subitem){font-weight:500}
 @media(max-width:760px){.spotlight .row{flex-wrap:wrap}.spotlight h2{max-width:100%}.bio p{overflow-wrap:anywhere}.bio>div{min-width:0}}
 
-body .eo-notices.MuiPaper-root{width:384px;max-width:calc(100vw - 32px);border-radius:6px!important;overflow:hidden;box-shadow:0 4px 18px #0002}
+body .eo-notices.MuiPaper-root{width:384px;max-width:calc(100vw - 32px);border-radius:var(--eo-surface-radius)!important;overflow:hidden;box-shadow:0 4px 18px #0002}
 .eo-notices .MuiMenu-list{padding:0!important}
 .eo-notices .inbox{display:flex;flex-direction:column;max-height:min(550px,calc(100dvh - 112px))}
 .eo-notices .row,.noticeFoot{flex:none;background:var(--paper)}
@@ -2868,7 +2887,7 @@ body .eo-notices.MuiPaper-root{max-height:min(550px,calc(100dvh - 112px))!import
 body .eo-notices .noticeScroll{scrollbar-width:thin;scrollbar-color:#9999a780 transparent}
 [data-dark] .eo-notices .note:hover{background:#ffffff0a}
 [data-dark] .newCount{color:#b0a8ff}
-.inbox .noticeFoot button.MuiButton-root{background:#7367f0;color:white;font:500 13px "Public Sans",sans-serif;border-radius:4px;box-shadow:0 2px 6px #7367f055}
+.inbox .noticeFoot button.MuiButton-root{background:#7367f0;color:white;font:500 13px "Public Sans",sans-serif;border-radius:var(--eo-surface-radius);box-shadow:0 2px 6px #7367f055}
 .inbox .noticeFoot button.MuiButton-root:hover{background:#6559de}
 /* Keep the gutter stable and fade each scroll area independently. */
 @property --eo-thumb {syntax:"<color>";inherits:true;initial-value:transparent}
@@ -2904,6 +2923,56 @@ body :is(.MuiPaper-rounded,.MuiCard-root,.MuiMenu-paper,.MuiPopover-paper,
          header,.pubnav,.hero,.spotlight,.mutebox,.preview,.web,.tip,
          .metric-tabs button,.auth figure,.thumb) {
   border-radius: var(--eo-surface-radius) !important;
+}
+
+/* Keep the same menu inset in normal, hovered, focused and selected states. */
+:root { --eo-menu-inset: 8px; --eo-row-hover: #f2f2f2; }
+html[data-dark] { --eo-row-hover: rgba(255,255,255,.09); }
+body :is(.MuiMenuItem-root,.MuiListItemButton-root,.MuiAutocomplete-option,
+ .MuiButton-root,.MuiToggleButton-root,.MuiOutlinedInput-root,.MuiOutlinedInput-notchedOutline,
+ .MuiPickersPopper-paper,.MuiChip-root,.MuiTab-root,.MuiPaginationItem-root,
+ .newCount,.spotlight>button,.navlink,.eo-profile-logout,.note,.findBody button,.MuiAvatar-rounded,
+ .MuiSnackbarContent-root,.MuiMenu-paper,.MuiDialog-paper:not(.MuiDialog-paperFullScreen),
+ .MuiAutocomplete-paper,.MuiPopover-paper,.MuiCard-root,.MuiTooltip-tooltip) {
+  border-radius:var(--eo-surface-radius)!important;
+}
+body .MuiMenu-paper .MuiMenu-list,
+body .MuiAutocomplete-paper .MuiAutocomplete-listbox,
+body .eo-profile-dropdown .eo-profile-items { padding-inline:0!important; }
+body .MuiMenu-paper .MuiMenuItem-root,
+body .MuiAutocomplete-listbox .MuiAutocomplete-option,
+body .MuiPopover-paper .MuiListItemButton-root {
+  margin-inline:var(--eo-menu-inset)!important;
+  width:auto!important;
+  max-width:calc(100% - 2 * var(--eo-menu-inset));
+  box-sizing:border-box;
+  padding-inline:16px!important;
+  min-height:38px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+body :is(.MuiMenuItem-root,.MuiListItemButton-root,.MuiAutocomplete-option):not(.Mui-selected,[aria-selected=true],.Mui-disabled):is(:hover,.Mui-focusVisible,.Mui-focused,:active),
+body .rail .navlink:not(.active,.current-group):hover,
+body .eo-notices .note:hover { background:var(--eo-row-hover)!important; }
+body .rail .navscroll { padding-inline:var(--eo-menu-inset); }
+body .rail .navlink:not(.subitem){ padding-inline:17.5px; }
+body .eo-notices .note { margin-inline:var(--eo-menu-inset); padding-inline:10px; }
+body .findBody.resultsEO { padding:12px var(--eo-menu-inset); }
+body .findBody button { padding-inline:12px; }
+body .findBody { grid-template-columns:repeat(2,minmax(0,1fr)); padding:24px 16px; gap:22px 16px; }
+body .findBody>* { min-width:0; }
+body .MuiDialog-container.MuiDialog-scrollPaper {align-items:center;padding:clamp(12px,3vw,32px);height:100dvh}
+body .MuiDialog-paperScrollPaper:not(.MuiDialog-paperFullScreen):has(.MuiDialogContent-root) {
+  display:flex; flex-direction:column; overflow:hidden;
+}
+body .MuiDialog-paper :is(.MuiDialogTitle-root,.MuiDialogActions-root){flex-shrink:0}
+body .MuiDialog-paper .MuiDialogContent-root {min-height:0;overflow:auto;overscroll-behavior:contain}
+body .MuiDialog-paper .MuiDialogActions-root {flex-wrap:wrap;gap:8px;padding:14px 22px;border-top:1px solid var(--line)}
+body .MuiDialogActions-root>:not(:first-of-type){margin-inline-start:0}
+@media(max-width:600px){
+ body .findBody {grid-template-columns:minmax(0,1fr);padding:16px 8px;gap:16px}
+ body .MuiDialog-paper .MuiDialogActions-root{padding:12px 14px}
+ body .MuiDialog-paper .MuiDialogTitle-root{overflow-wrap:anywhere}
 }
 </style>
   <body>
@@ -75568,7 +75637,7 @@ Merchandise peserta`,
               scrollTo(0, 0));
           }
           var DA = [
-              ["home","layout-dashboard",null,"Analytics"],
+              ["home","layout-dashboard",null,"Dashboard"],
               ["EVENT MANAGEMENT"],
               [
                 "Event",
@@ -75672,6 +75741,18 @@ Merchandise peserta`,
                 ([e]) => Et === e && !["profile", "booths"].includes(e),
               );
           function Zbe() {
+            const [compact,setCompact]=De.useState(document.body.classList.contains("collapsed"));
+            const mobile=De.useSyncExternalStore(subscribeRail,railMobile);
+            function toggleRail(){
+              bQ();
+              if(!mobile){
+                const closed=document.body.classList.contains("collapsed");
+                setCompact(closed);
+                const rail=document.querySelector(".rail");
+                if(closed && rail.matches(":hover")) rail.classList.add("folding");
+                try{localStorage.setItem("engage-compact",String(closed))}catch{}
+              }
+            }
             let [e, t] = (0, De.useState)(fb);
             (0, De.useEffect)(() => {
               t(fb);
@@ -75697,20 +75778,23 @@ Merchandise peserta`,
                 }),
                 (0, v.jsxs)("aside", {
                   className: "rail",
+                  onPointerLeave: ev=>ev.currentTarget.classList.remove("folding"),
+                  onKeyDown: ev=>ev.currentTarget.classList.remove("folding"),
                   children: [
                     (0, v.jsxs)("div", {
                       className: "row",
                       children: [
                         (0, v.jsx)(_A, {}),
                         (0, v.jsx)(Po, {
-                          n: "circle-dot",
-                          on: bQ,
-                          t: "Ringkas menu",
+                          n: mobile?"x":compact?"circle":"circle-dot",
+                          on: toggleRail,
+                          t: mobile?langEO("Tutup","Close"):compact?langEO("Sematkan menu","Pin sidebar"):langEO("Ringkas menu","Collapse sidebar"),
                         }),
                       ],
                     }),
                     (0, v.jsxs)("div", {
                       className: "navscroll",
+                      onScroll: ev=>ev.currentTarget.parentElement.classList.toggle("has-scroll",ev.currentTarget.scrollTop>0),
                       children: [
                         gl() &&
                           (0, v.jsx)("div", {
@@ -75727,7 +75811,7 @@ Merchandise peserta`,
                                       (0, v.jsxs)("button", {
                                         className:
                                           "navlink " +
-                                          (e === r ? "expanded" : ""),
+                                          (e === r ? "expanded" : "") + (i.some(([key])=>key===Et)?" current-group":""),
                                         onClick: () => {
                                           ((fb = e === r ? "" : r), t(fb));
                                         },
@@ -75768,6 +75852,14 @@ Merchandise peserta`,
                 }),
               ],
             });
+          }
+          try{if(localStorage.getItem("engage-compact")==="true") document.body.classList.add("collapsed")}catch{}
+          const railMedia=matchMedia("(max-width:1100px)");
+          const railMobile=()=>railMedia.matches;
+          function subscribeRail(fn){
+            const change=()=>{document.body.classList.remove("open");fn()};
+            railMedia.addEventListener("change",change);
+            return ()=>railMedia.removeEventListener("change",change)
           }
           function bQ() {
             document.body.classList.toggle(
@@ -76325,7 +76417,7 @@ for (const pair of [...phrasesEO, ...[["Nama kuis wajib diisi.", "Quiz name is r
 ["Draft disimpan", "Draft saved"],
 ["Versi baru diterbitkan di demo", "New version published in the demo"],
 ["Pilih acara", "Select event", "Pilih event"],
-["Dasbor", "Dashboard"],
+["Dashboard", "Dashboard"],
 ["Ringkasan aktivitas acara · 28 Desember 2026", "Event activity overview · December 28, 2026", "Ringkasan aktivitas event · 28 Desember 2026"],
 ["Di lokasi", "On site"],
 ["Berlangsung", "Live"],
@@ -76941,7 +77033,7 @@ function Analytics() {
   const total = (k) => events.reduce((a2, x) => a2 + (+x[k] || 0), 0), n = total("count"), a = total("att"), cap = total("capacity");
   const pct = (x, y) => Math.round(100 * x / (y || 1)) + "%";
   const Selector = xQ;
-  return /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Analytics")), /* @__PURE__ */ De.default.createElement(Selector, { global: true })), /* @__PURE__ */ De.default.createElement("div", { className: "grid analytics" }, ev && /* @__PURE__ */ De.default.createElement("section", { className: "s6 spotlight", style: { backgroundImage: 'linear-gradient(95deg,#6958ed 10%,#6958edf5 42%,#6958ed20),url("' + Iu(ev) + '")' } }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("b", null, localEO("Event Analytics")), /* @__PURE__ */ De.default.createElement("div", null, events.map((x, i) => /* @__PURE__ */ De.default.createElement("button", { key: x.id, "aria-label": x.name, onClick: () => set(i), style: { opacity: x === ev ? 1 : 0.45 } }, "\u25CF")))), /* @__PURE__ */ De.default.createElement("h2", null, ev.name), /* @__PURE__ */ De.default.createElement("p", null, ev.kind, " \xB7 ", ev.location), /* @__PURE__ */ De.default.createElement("button", { onClick: () => Je("workspace", ev.id) }, wr(ev.count), langEO(" peserta ↗"," participants ↗"))), [localEO("Registrasi"), "Check-in"].map((title, i) => /* @__PURE__ */ De.default.createElement(Card, { s: "s3", key: title }, /* @__PURE__ */ De.default.createElement("h3", null, title), /* @__PURE__ */ De.default.createElement("h1", null, wr(i ? a : n)), /* @__PURE__ */ De.default.createElement("small", null, i ? pct(a, n) + langEO(" hadir"," present") : pct(n, cap) + langEO(" kuota terisi"," capacity used")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 82 } }, Sm(i ? "bar" : "line", [{ n: title, c: i ? "#28c76f" : "#ff9f43", v: events.map((x) => x[i ? "att" : "count"]) }], events.map((x) => x.name), true)))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Partisipasi per Event")), /* @__PURE__ */ De.default.createElement("small", null, localEO("Registrasi dan kehadiran")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 200 } }, Sm("bar", [{ n: localEO("Registrasi"), c: "#7367f0", v: events.map((x) => x.count) }, { n: localEO("Hadir"), c: "#00bad1", v: events.map((x) => x.att) }], events.map((x) => x.name.slice(0, 14))))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Ringkasan Kehadiran")), /* @__PURE__ */ De.default.createElement("div", { className: "summaryPanel" }, /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("h1", null, pct(a, n)), /* @__PURE__ */ De.default.createElement("p", null, wr(a), langEO(" hadir"," present")), /* @__PURE__ */ De.default.createElement("p", null, wr(n - a), langEO(" belum hadir"," absent")), /* @__PURE__ */ De.default.createElement("p", null, wr(total("out")), langEO(" sudah keluar"," checked out"))), /* @__PURE__ */ De.default.createElement("div", { style: { height: 190, minWidth: 0 } }, Sm("doughnut", [{ v: [a, n - a], c: "#7367f0" }], [localEO("Hadir"), localEO("Belum hadir")]))))), /* @__PURE__ */ De.default.createElement(Card, { flat: true }, /* @__PURE__ */ De.default.createElement(Table, { title: localEO("Performa Event"), heads: ["Event", localEO("Kapasitas"), localEO("Registrasi"), "Check-in", localEO("Kehadiran")], rows: events.map((x) => ii([x.name, x.capacity, x.count, x.att, pct(x.att, x.count)])) })));
+  return /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Dashboard")), /* @__PURE__ */ De.default.createElement(Selector, { global: true })), /* @__PURE__ */ De.default.createElement("div", { className: "grid analytics" }, ev && /* @__PURE__ */ De.default.createElement("section", { className: "s6 spotlight", style: { backgroundImage: 'linear-gradient(95deg,#6958ed 10%,#6958edf5 42%,#6958ed20),url("' + Iu(ev) + '")' } }, /* @__PURE__ */ De.default.createElement("div", { className: "row" }, /* @__PURE__ */ De.default.createElement("b", null, localEO("Event Analytics")), /* @__PURE__ */ De.default.createElement("div", null, events.map((x, i) => /* @__PURE__ */ De.default.createElement("button", { key: x.id, "aria-label": x.name, onClick: () => set(i), style: { opacity: x === ev ? 1 : 0.45 } }, "\u25CF")))), /* @__PURE__ */ De.default.createElement("h2", null, ev.name), /* @__PURE__ */ De.default.createElement("p", null, ev.kind, " \xB7 ", ev.location), /* @__PURE__ */ De.default.createElement("button", { onClick: () => Je("workspace", ev.id) }, wr(ev.count), langEO(" peserta ↗"," participants ↗"))), [localEO("Registrasi"), "Check-in"].map((title, i) => /* @__PURE__ */ De.default.createElement(Card, { s: "s3", key: title }, /* @__PURE__ */ De.default.createElement("h3", null, title), /* @__PURE__ */ De.default.createElement("h1", null, wr(i ? a : n)), /* @__PURE__ */ De.default.createElement("small", null, i ? pct(a, n) + langEO(" hadir"," present") : pct(n, cap) + langEO(" kuota terisi"," capacity used")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 82 } }, Sm(i ? "bar" : "line", [{ n: title, c: i ? "#28c76f" : "#ff9f43", v: events.map((x) => x[i ? "att" : "count"]) }], events.map((x) => x.name), true)))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Partisipasi per Event")), /* @__PURE__ */ De.default.createElement("small", null, localEO("Registrasi dan kehadiran")), /* @__PURE__ */ De.default.createElement("div", { style: { height: 200 } }, Sm("bar", [{ n: localEO("Registrasi"), c: "#7367f0", v: events.map((x) => x.count) }, { n: localEO("Hadir"), c: "#00bad1", v: events.map((x) => x.att) }], events.map((x) => x.name.slice(0, 14))))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Ringkasan Kehadiran")), /* @__PURE__ */ De.default.createElement("div", { className: "summaryPanel" }, /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("h1", null, pct(a, n)), /* @__PURE__ */ De.default.createElement("p", null, wr(a), langEO(" hadir"," present")), /* @__PURE__ */ De.default.createElement("p", null, wr(n - a), langEO(" belum hadir"," absent")), /* @__PURE__ */ De.default.createElement("p", null, wr(total("out")), langEO(" sudah keluar"," checked out"))), /* @__PURE__ */ De.default.createElement("div", { style: { height: 190, minWidth: 0 } }, Sm("doughnut", [{ v: [a, n - a], c: "#7367f0" }], [localEO("Hadir"), localEO("Belum hadir")]))))), /* @__PURE__ */ De.default.createElement(Card, { flat: true }, /* @__PURE__ */ De.default.createElement(Table, { title: localEO("Performa Event"), heads: ["Event", localEO("Kapasitas"), localEO("Registrasi"), "Check-in", localEO("Kehadiran")], rows: events.map((x) => ii([x.name, x.capacity, x.count, x.att, pct(x.att, x.count)])) })));
 }
 function Account() {
   const u = Rt.users[0], profile = Et === "profile", [tab, set] = De.useState(Et === "legal" ? 2 : 0);
