@@ -2861,19 +2861,22 @@ body .eo-notices .noticeScroll{scrollbar-width:thin;scrollbar-color:#9999a780 tr
 .inbox .noticeFoot button.MuiButton-root{background:#7367f0;color:white;font:500 13px "Public Sans",sans-serif;border-radius:4px;box-shadow:0 2px 6px #7367f055}
 .inbox .noticeFoot button.MuiButton-root:hover{background:#6559de}
 /* Keep the gutter stable and fade each scroll area independently. */
-@property --eo-thumb {syntax:"<color>";inherits:false;initial-value:transparent}
+@property --eo-thumb {syntax:"<color>";inherits:true;initial-value:transparent}
 html,body,body * {
   --eo-thumb:transparent;
   scrollbar-color:var(--eo-thumb) transparent!important;
   scrollbar-width:thin!important;
 }
-html.eo-moving,body.eo-moving,body .eo-moving{--eo-thumb:rgba(135,139,155,.43)}
+html.eo-moving,body.eo-moving,body .eo-moving{--eo-thumb:rgba(117,122,145,.36)}
+@media(prefers-reduced-motion:no-preference){
+  .eo-scroll-fade{transition-property:--eo-thumb!important;transition-duration:240ms!important;transition-timing-function:ease-out!important}
+}
 html[data-dark].eo-moving,html[data-dark] .eo-moving{--eo-thumb:rgba(200,202,221,.32)}
 @supports selector(::-webkit-scrollbar){
   html,body,body *{scrollbar-color:auto!important;scrollbar-width:auto!important}
   ::-webkit-scrollbar{width:6px!important;height:6px!important;background:transparent!important}
   ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent!important}
-  ::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+  ::-webkit-scrollbar-button,::-webkit-scrollbar-button:single-button,::-webkit-scrollbar-button:double-button{display:none!important;width:0!important;height:0!important;background:none!important}
   ::-webkit-scrollbar-thumb{background:var(--eo-thumb,transparent)!important;border-radius:12px!important;--eo-thumb:inherit}
 }
 </style>
@@ -69385,6 +69388,11 @@ To suppress this warning, you need to explicitly provide the \`palette.${t}Chann
             (0, sb.useEffect)(() => {
               if (e.type !== "datetime-local" || !t.current) return;
               let r = fK(t.current, {
+                locale: document.documentElement.lang==="id" ? {
+                  weekdays:{shorthand:"Min Sen Sel Rab Kam Jum Sab".split(" "),longhand:"Minggu Senin Selasa Rabu Kamis Jumat Sabtu".split(" ")},
+                  months:{shorthand:"Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(" "),longhand:"Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split(" ")},
+                  scrollTitle:"Gulir untuk menambah",toggleTitle:"Klik untuk beralih",yearAriaLabel:"Tahun",monthAriaLabel:"Bulan",hourAriaLabel:"Jam",minuteAriaLabel:"Menit",ariaDateFormat:"j F Y",ordinal:()=>""
+                } : "default",
                 enableTime: !0,
                 time_24hr: !0,
                 disableMobile: !0,
@@ -69393,7 +69401,7 @@ To suppress this warning, you need to explicitly provide the \`palette.${t}Chann
                 onChange: (n, i) => o.current({ target: { value: i } }),
               });
               return () => r.destroy();
-            }, [e.type]),
+            }, [e.type,document.documentElement.lang]),
             e.type === "datetime-local"
               ? (0, pA.jsx)(Lt, {
                   ...e,
@@ -75519,7 +75527,7 @@ Merchandise peserta`,
                 ? "Completed"
                 : e.status;
           function Mr(e) {
-            (Rt.logs.unshift(e),(Rt.noteTimes??={})[Rt.logs.length]=new Date().toLocaleString(englishEO ? "en-US" : "id-ID"), vb(), _i(e), OQ());
+            (Rt.logs.unshift(e),(Rt.noteTimes??={})[Rt.logs.length]=Date.now(), vb(), _i(e), OQ());
           }
           function Je(e, t, o = "") {
             (aa(),
@@ -76698,11 +76706,34 @@ for (const pair of [...phrasesEO, ...[["Nama kuis wajib diisi.", "Quiz name is r
 ["Kelola akses", "Manage access"],
 ["Acara sudah tampil di portal peserta", "The event is live on the participant portal"],
 ["Tandai sudah dibaca", "Mark as read"],
-["Tandai belum dibaca", "Mark as unread"]]]) {
-  const id = pair[0].replace(/\bEvent\b/g,"Acara").replace(/\bevent\b/g,"acara").replace(/\bBooth\b/g,"Stan").replace(/\bbooth\b/g,"stan")
+["Tandai belum dibaca", "Mark as unread"],
+["Tidak ada pilihan","No options"],["Memuat…","Loading…"],["Pilih tanggal","Select date"],
+["Penanda","Marker"],["Kolom khusus","Custom Field"],["Tahun","Year"],["Bulan","Month"],
+["Jam","Hour"],["Menit","Minute"],["Gulir untuk menambah","Scroll to increment"],["Klik untuk beralih","Click to toggle"],
+["Cari acara…","Search events…","Cari event…"],["Jadwal diperbarui","Schedule updated"],
+["Agenda acara berhasil disimpan","Event agenda saved","Agenda event berhasil disimpan"],
+["Alokasi cendera mata telah diperbarui","Merchandise allocation was updated","Alokasi merchandise telah diperbarui"]]]) {
+  const id = pair[0]
+    .replace(/\bEVENT\b/g,"ACARA").replace(/live performance/g,"pertunjukan langsung").replace(/pengalaman pertunjukan langsung/g,"pertunjukan langsung")
+    .replace(/\bworkshop\b/g,"lokakarya").replace(/offline/g,"luring").replace(/online/g,"daring")
+    .replace(/Verified — tiket acara dan check-in wajib/,"Terverifikasi — wajib memiliki tiket dan mencatat kehadiran")
+    .replace(/General —/,"Umum —").replace(/Link logo/,"Tautan logo").replace(/venue/g,"lokasi")
+    .replace(/check-in ·/,"masuk ·").replace(/telah check-out/,"sudah keluar")
+    .replace(/\bEdit\b/g,"Sunting").replace(/\bReset\b/g,"Atur ulang").replace(/ke login/,"ke halaman masuk")
+    .replace(/\bEmail\b/g,"Surel").replace(/\bemail\b/g,"surel").replace(/Feedback/g,"Umpan balik").replace(/feedback/g,"umpan balik")
+    .replace(/\bsection\b/g,"bagian").replace(/Upload/g,"Unggah").replace(/Form kosong/,"Formulir kosong")
+    .replace(/Alokasi stok Tumbler/,"Alokasi stok botol minum").replace(/Log Aktivitas/,"Catatan Aktivitas").replace(/acara Mendatang/,"Acara Mendatang")
+    .replace(/\bEvent\b/g,"Acara").replace(/\bevent\b/g,"acara").replace(/\bBooth\b/g,"Stan").replace(/\bbooth\b/g,"stan")
     .replace(/\bQuiz\b/g,"Kuis").replace(/\bquiz\b/g,"kuis").replace(/\bmerchandise\b/gi,"cendera mata")
     .replace(/\bmicrosite\b/gi,"situs acara").replace(/\bdraft\b/gi,"draf");
   for (const key of [...pair,id]) translationsEO.set(key,[id,pair[1]]);
+}
+// Resolve older menu aliases before rendering so labels stay stable on re-render.
+for (const [key,[id,en]] of translationsEO) {
+  translationsEO.set(key,[translationsEO.get(id)?.[0] ?? id,translationsEO.get(en)?.[1] ?? en]);
+}
+function stampEO(value) {
+  return typeof value==="number" ? new Date(value).toLocaleString(langEO("id-ID","en-US")) : value;
 }
 function localEO(value) {
   if (typeof value !== "string" || !value.trim()) return value;
@@ -76710,6 +76741,10 @@ function localEO(value) {
   function word(x) {
     const pair = translationsEO.get(x);
     if (pair) return t(...pair);
+    if (/^.+(?:\.\.\.|…)$/.test(x)) return word(x.replace(/(?:\.\.\.|…)$/,""))+"…";
+    if (/^.+\s*\*$/.test(x)) return word(x.slice(0,-1).trimEnd())+" *";
+    if (/^.+:$/.test(x) && !x.includes("://")) return word(x.slice(0,-1))+":";
+    if (/^.+ default$/.test(x) && englishEO) return x;
     if (/^.+ default$/.test(x)) return t("Bawaan "+word(x.slice(0,-8)),x);
     if (/^\d+ \/ 500 · minimal 50 karakter$/.test(x)) return t(x,x.replace("minimal 50 karakter","minimum 50 characters"));
     if (/^[0-9–]+ poin$/.test(x)) return t(x,x.replace("poin","points"));
@@ -76746,7 +76781,7 @@ function localEO(value) {
 const sourceEO = new WeakMap(), attrsEO = ["placeholder","title","aria-label","alt","data-placeholder"];
 function paintEO(node,key) {
   const current = key ? node.getAttribute(key) : node.data;
-  if (!current?.trim()) return;
+  if (!current?.trim() || node.parentElement?.closest("[translate=no]")) return;
   if (!key && (node.parentElement?.closest("[translate=no]") || Rt?.events?.some(event => event.name === current.trim()))) return;
   let saved = sourceEO.get(node);
   const raw = saved?.[key]?.display === current ? saved[key].raw : current;
@@ -76775,9 +76810,14 @@ const hideScrollEO = new WeakMap();
 document.addEventListener("scroll",({target})=>{
   const el=target===document?document.documentElement:target;
   if(!el.classList) return;
+  el.classList.remove("eo-scroll-fade");
   el.classList.add("eo-moving");
   clearTimeout(hideScrollEO.get(el));
-  hideScrollEO.set(el,setTimeout(()=>el.classList.remove("eo-moving"),700));
+  hideScrollEO.set(el,setTimeout(()=>{
+    el.classList.add("eo-scroll-fade");
+    el.classList.remove("eo-moving");
+    hideScrollEO.set(el,setTimeout(()=>el.classList.remove("eo-scroll-fade"),270));
+  },550));
 },{capture:true,passive:true});
 displayTextEO=localEO;
 function LanguageEO() {
@@ -76859,7 +76899,7 @@ function NoticeEO({ full = false }) {
       (Rt.readNotes ??= []).push(id);
       save();
     }
-  } }, /* @__PURE__ */ De.default.createElement("span", { className: "bubble" }, d?.[6] === "photo" ? /* @__PURE__ */ De.default.createElement("img", { src: pics[3], width: "40", height: "40", alt: "" }) : d?.[6]?.length === 2 ? d[6] : jr(d?.[6] || "activity")), /* @__PURE__ */ De.default.createElement("span", null, /* @__PURE__ */ De.default.createElement("strong", null, d ? langEO(d[0], d[1]) : name), /* @__PURE__ */ De.default.createElement("small", null, d ? langEO(d[2], d[3]) : langEO("Aktivitas akun", "Account activity")), /* @__PURE__ */ De.default.createElement("time", null, Rt.noteTimes?.[id] || (d ? langEO(d[4], d[5]) : "PTC Engage")))), /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("span", { className: "statusDot " + (unread(id) ? "fresh" : "") }), /* @__PURE__ */ De.default.createElement("button", { "aria-label": langEO("Hapus notifikasi", "Dismiss notification"), onClick: () => {
+  } }, /* @__PURE__ */ De.default.createElement("span", { className: "bubble" }, d?.[6] === "photo" ? /* @__PURE__ */ De.default.createElement("img", { src: pics[3], width: "40", height: "40", alt: "" }) : d?.[6]?.length === 2 ? d[6] : jr(d?.[6] || "activity")), /* @__PURE__ */ De.default.createElement("span", null, /* @__PURE__ */ De.default.createElement("strong", null, d ? langEO(d[0], d[1]) : name), /* @__PURE__ */ De.default.createElement("small", null, d ? langEO(d[2], d[3]) : langEO("Aktivitas akun", "Account activity")), /* @__PURE__ */ De.default.createElement("time", null, stampEO(Rt.noteTimes?.[id]) || (d ? langEO(d[4], d[5]) : "PTC Engage")))), /* @__PURE__ */ De.default.createElement("div", null, /* @__PURE__ */ De.default.createElement("span", { className: "statusDot " + (unread(id) ? "fresh" : "") }), /* @__PURE__ */ De.default.createElement("button", { "aria-label": langEO("Hapus notifikasi", "Dismiss notification"), onClick: () => {
     (Rt.hiddenNotes ??= []).push(id);
     save();
   } }, jr("x")))))), !full && /* @__PURE__ */ De.default.createElement("div", { className: "noticeFoot" }, /* @__PURE__ */ De.default.createElement(Ke, { fullWidth: true, on: () => {
@@ -76908,11 +76948,11 @@ function DocumentEO({ kind }) {
     (Rt.drafts ??= {})[kind] = doc;
     Mr("Draft disimpan");
   } }, localEO("Simpan draft")), /* @__PURE__ */ De.default.createElement(Ke, { disabled: !doc.pdf && !doc.text?.trim(), on: () => {
-    (Rt.documents ??= {})[kind] = [{ ...doc, date: (/* @__PURE__ */ new Date()).toLocaleString(englishEO ? "en-US" : "id-ID") }, ...versions];
+    (Rt.documents ??= {})[kind] = [{ ...doc, date: Date.now() }, ...versions];
     if (Rt.drafts) delete Rt.drafts[kind];
     Rt.policy = ["terms", "privacy"].map((k) => Rt.documents[k]?.[0]).filter(Boolean).map((x) => x.pdf ? x.file : x.text.replaceAll("**", "")).join("\n\n");
     Mr("Versi baru diterbitkan di demo");
-  } }, localEO("Publish"))))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Preview")), preview, /* @__PURE__ */ De.default.createElement("h3", null, localEO("Riwayat versi")), versions.length ? versions.map((x, i) => /* @__PURE__ */ De.default.createElement(Ke, { key: i, v: "text", on: () => edit(x) }, "v", versions.length - i, " \xB7 ", x.date)) : localEO("Belum diterbitkan"))));
+  } }, localEO("Publish"))))), /* @__PURE__ */ De.default.createElement(Card, { s: "s6" }, /* @__PURE__ */ De.default.createElement("div", { className: "stack" }, /* @__PURE__ */ De.default.createElement("h2", null, localEO("Preview")), preview, /* @__PURE__ */ De.default.createElement("h3", null, localEO("Riwayat versi")), versions.length ? versions.map((x, i) => /* @__PURE__ */ De.default.createElement(Ke, { key: i, v: "text", on: () => edit(x) }, "v", versions.length - i, " \xB7 ", stampEO(x.date))) : localEO("Belum diterbitkan"))));
 }
 function PublicPolicy() {
   return Rt.documents ? /* @__PURE__ */ De.default.createElement("div", null, ["terms", "privacy"].map((k) => {
@@ -77065,11 +77105,13 @@ function eve() {
               children: (0, v.jsx)(Hh, {
                 size: "small",
                 disableClearable: !0,
+                noOptionsText: localEO("No options"),
+                openText: localEO("Open"), closeText: localEO("Close"),
                 options: e ? [{ id: -1, name: localEO("Semua event") }, ...Kc()] : Kc(),
                 getOptionLabel: (t) => t.name,
                 isOptionEqualToValue: (t, o) => t.id === o.id,
                 value: e
-                  ? Rt.events[Tm] || { id: -1, name: "Semua event" }
+                  ? Rt.events[Tm] || { id: -1, name: localEO("Semua event") }
                   : Mt(),
                 onChange: (t, o) => {
                   e ? ((Tm = o.id), vb()) : Je(Et, o.id);
