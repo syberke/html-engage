@@ -4,7 +4,7 @@ import { formatNumber } from '../core/format.js';
 import { langEO as L } from '../i18n/language.js';
 
 // Animate the curve between the daily values, keeping every actual point fixed.
-export function Wave({ values, color }) {
+export function Wave({ values, color, label }) {
   const gradient = De.useId().replace(/[^a-z0-9]/gi, '');
   const [still, setStill] = De.useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   De.useEffect(() => {
@@ -13,6 +13,7 @@ export function Wave({ values, color }) {
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
+  if (values.length === 1) values = [values[0], values[0]];
   const min = Math.min(...values);
   const range = Math.max(...values) - min;
   const y = values.map(n => 68 - (n - min) * 48 / (range || 1));
@@ -33,8 +34,8 @@ export function Wave({ values, color }) {
       stroke: fill ? 'none' : color, strokeWidth: 2.6, vectorEffect: 'non-scaling-stroke' },
       !still && range > 0 && h('animate', { attributeName: 'd', values: paths.join(';'), dur: '4s', repeatCount: 'indefinite' }));
   }
-  return h('svg', { viewBox: '0 0 300 90', width: '100%', height: '100%', preserveAspectRatio: 'none',
-    role: 'img', 'aria-label': L('Registrasi 7 hari', '7-day registrations') + ': ' + values.map(formatNumber).join(', ') },
+  return h('svg', { className: 'flow-wave', viewBox: '0 0 300 90', width: '100%', height: '100%', preserveAspectRatio: 'none',
+    role: 'img', 'aria-label': (label || L('Registrasi', 'Registrations')) + ': ' + values.map(formatNumber).join(', ') },
     h('defs', null, h('linearGradient', { id: gradient, x1: '0%', x2: '0%', y1: '0%', y2: '100%' },
       h('stop', { offset: '0%', stopColor: color, stopOpacity: .36 }),
       h('stop', { offset: '100%', stopColor: color, stopOpacity: .015 }))),

@@ -1,8 +1,9 @@
-import { Change, Tile, usePeriod } from "./metrics.js";
+import { CardActions } from './period.js';
+import { Change, Tile } from "./metrics.js";
 import { De } from '../../vendor/runtime.js';
 import { Panel } from './ui.js';
 import { demoDate, palette, formatDate, formatNumber } from '../core/format.js';
-import { eventStatus } from "../core/state.js";
+
 import { langEO as L } from '../i18n/language.js';
 import { vxDay, vxH as h, vxDate, vxHead, vxProgress, vxPct } from './dashboard.js';
 
@@ -35,9 +36,9 @@ function vxHistory(events) {
   return data;
 }
 
-export function VXTrend({ events, single }) {
-  const { start, end, title, menu, inputs } = usePeriod(
-    single && eventStatus(events[0]) === 'Completed' ? 365 : 7);
+export function VXTrend({ events, single, period }) {
+  const { start, end } = period;
+  const name = single ? L('Aktivitas peserta', 'Participant activity') : L('Laporan registrasi', 'Registration report');
   const [metric, select] = De.useState(0);
   const series = vxHistory(events);
   const length = end - start + 1;
@@ -69,9 +70,10 @@ export function VXTrend({ events, single }) {
   const peak = bins.findIndex(bin => bin.current === max);
   const chartKey = [metric, start, end, totals[metric]].join('-');
   return h(Panel, { s: single ? 's8' : 's6', cls: 'report-panel' },
-    vxHead(single ? L('Aktivitas peserta', 'Participant activity') : L('Laporan registrasi', 'Registration report'),
-      title + ' · ' + L('Simulasi', 'Simulation') + ' · ' + formatDate(vxDate(end)), menu),
-    inputs,
+    vxHead(name, period.range + ' · ' + L('Simulasi', 'Simulation'),
+      h(CardActions, { name, period, file: 'registrations',
+        rows: [[L('Tanggal', 'Date'), ...names], ...[...series].filter(([d]) => d >= start && d <= end)
+          .sort(([a], [b]) => a - b).map(([d, values]) => [vxDate(d), ...values])] })),
     h('div', { className: 'report-summary' },
       h('div', null,
         h('div', { className: 'metric-value' }, h('h1', null, formatNumber(totals[metric])),

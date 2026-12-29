@@ -1,3 +1,4 @@
+import { setPreview } from '../core/access.js';
 import { Brand, ActionButton } from '../components/ui.js';
 import { De, v, Wo } from '../../vendor/runtime.js';
 import { InputField } from '../components/input.js';
@@ -69,13 +70,13 @@ function Login() {
             m = g.find(x => x.email === y.email);
           if (p) {
             if (!m || m.pass !== y.pass) return i("Email atau kata sandi salah.");
-            m === g[0] ? (state.account = null, state.userName = state.data.users[0].name, navigate("home")) : (state.account = m, navigate("portal"));
+            m === g[0] ? (setPreview(null), navigate("home")) : (setPreview(null, true), state.account = m, navigate("portal"));
             return;
           }
           if (h) {
             if (y.code !== a) return i("Kode belum cocok.");
             if (o.forgot) return l("reset");
-            state.data.accounts.push(o), state.account = o, navigate("portal");
+            state.data.accounts.push(o), setPreview(null, true), state.account = o, navigate("portal");
             return;
           }
           if (f) return m ? c({

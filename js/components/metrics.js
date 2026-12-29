@@ -1,7 +1,7 @@
 import { De, Ff, io } from '../../vendor/runtime.js';
 import { icon } from './ui.js';
-import { vxH as h, vxDate, vxDay } from './dashboard.js';
-import { demoDate, formatNumber } from '../core/format.js';
+import { vxH as h } from './dashboard.js';
+import { formatNumber } from '../core/format.js';
 import { langEO as L } from '../i18n/language.js';
 
 export function Tile({ name, color }) {
@@ -67,7 +67,7 @@ export function Gauge({ percent, compact = false }) {
     h('div', { 'aria-hidden': true }, !compact && h('small', null, label), h('strong', null, reading + '%')));
 }
 
-export function ChartMenu({ label, value, options, onChange, extra }) {
+export function ChartMenu({ label, value, options, onChange }) {
   const [anchor, setAnchor] = De.useState(null);
   function items(list, selected, select) {
     return list.map(([id, name]) => h(io, { key: id, selected: id === selected,
@@ -82,32 +82,5 @@ export function ChartMenu({ label, value, options, onChange, extra }) {
     h(Ff, { open: !!anchor, anchorEl: anchor, onClose: () => setAnchor(null),
       anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
       transformOrigin: { vertical: 'top', horizontal: 'right' }
-    }, items(options, value, onChange),
-    extra && h('li', { className: 'period-group', role: 'presentation' }, L('Periode', 'Period')),
-    extra && items(extra.options, extra.value, extra.onChange)));
+    }, items(options, value, onChange)));
 }
-
-export function usePeriod(initial = 7, scope) {
-  const today = vxDay(demoDate);
-  const [period, setPeriod] = De.useState(initial);
-  const [from, setFrom] = De.useState(vxDate(today - 6));
-  const [to, setTo] = De.useState(demoDate);
-  const options = [[1, L('Hari ini', 'Today')], [7, L('Minggu terakhir', 'Last week')],
-    [30, L('Bulan terakhir', 'Last month')], [365, L('Tahun terakhir', 'Last year')],
-    [0, L('Pilih tanggal', 'Choose dates')]];
-  const start = period ? today - period + 1 : vxDay(from);
-  const end = period ? today : vxDay(to);
-  const title = options.find(([days]) => days === period)[1];
-  const periods = { label: L('Pilih periode', 'Select period'), options, value: period, onChange: setPeriod };
-  const menu = h(ChartMenu, scope ? { ...scope, extra: periods } : periods);
-  const inputs = !period && h('div', { className: 'vx-days' },
-    [from, to].map((value, i) => h('input', {
-      key: i, type: 'date', value, min: i ? from : '2000-01-01', max: i ? demoDate : to,
-      'aria-label': i ? L('Sampai', 'Until') : L('Dari', 'From'),
-      onChange: e => {
-        if (e.target.validity.valid && e.target.value) (i ? setTo : setFrom)(e.target.value);
-      }
-    })));
-  return { start, end, title, menu, inputs };
-}
-

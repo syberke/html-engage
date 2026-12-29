@@ -1,4 +1,5 @@
-import { menuItems, adminMenu } from './core/menu.js';
+import { can, assignedEvents, restorePreview, isManager, isSuper, allowedBooths } from './core/access.js';
+import { menuItems, sidebarItems } from './core/menu.js';
 import { state, currentEvent, currentBooth } from './core/state.js';
 
 // Vercel serves index.html for single-segment page URLs.
@@ -29,7 +30,18 @@ function selectPage(page, eventId, boothId, section) {
   if (page === 'pass' && !currentBooth()?.queue.includes(state.pass)) state.page = 'detail';
   if (page === 'join' && !currentBooth()) state.page = 'detail';
 
-  const group = adminMenu.find(([, , items]) => items?.some(([key]) => key === state.page));
+  if (!publicPages.includes(state.page) && state.page !== 'login' && !isSuper()) {
+    const assigned = assignedEvents();
+    if (!assigned.includes(currentEvent())) {
+      state.eventId = assigned[0]?.id ?? 0;
+      state.boothId = 0;
+    }
+    const booths = allowedBooths();
+    if (!booths.some(b => b.id === state.boothId)) state.boothId = booths[0]?.id ?? 0;
+    if (!can(state.page)) state.page = state.guest ? 'login' : 'home';
+    if (state.page === 'workspace' && isManager()) state.page = 'home';
+  }
+  const group = sidebarItems().find(([, , items]) => items?.some(([key]) => key === state.page));
   if (group) state.expandedMenu = group[0];
   document.body.classList.remove('open');
   state.renderPage?.(version => version + 1);
@@ -67,6 +79,7 @@ function restoreRoute() {
 }
 
 function initRouter() {
+  restorePreview();
   restoreRoute();
   window.addEventListener('popstate', restoreRoute);
 }

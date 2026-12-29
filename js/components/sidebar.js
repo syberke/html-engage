@@ -1,9 +1,10 @@
-import { De, v, pu } from '../../vendor/runtime.js';
+import { RolePicker } from './role-picker.js';
+import { roleName } from '../core/access.js';
+import { De, v } from '../../vendor/runtime.js';
 import { icon, Brand, IconButton, AppIcon } from './ui.js';
-import { isBoothPage, boothMenu, adminMenu } from '../core/menu.js';
+import { isBoothPage, sidebarItems } from '../core/menu.js';
 import { localEO, langEO } from '../i18n/language.js';
 import { navigate } from '../router.js';
-import { pics } from '../data/images.js';
 import { state, currentBooth } from '../core/state.js';
 
 function Sidebar() {
@@ -51,7 +52,7 @@ function Sidebar() {
         children: [isBoothPage() && v.jsx("div", {
           className: "tip",
           children: currentBooth()?.name || "Admin Booth"
-        }), (isBoothPage() ? boothMenu : adminMenu).map(([r, n, i, a]) => n ? i ? v.jsxs(De.default.Fragment, {
+        }), sidebarItems().map(([r, n, i, a]) => n ? i ? v.jsxs(De.default.Fragment, {
           children: [v.jsxs("button", {
             className: "navlink " + (e === r ? "expanded" : "") + (i.some(([key]) => key === state.page) ? " current-group" : ""),
             onClick: () => {
@@ -68,18 +69,17 @@ function Sidebar() {
         }, r) : o([r, a], n) : v.jsx("small", {
           children: localEO(r)
         }, r))]
-      }), v.jsxs("div", {
-        className: "acct flex pointer",
-        onClick: () => navigate("profile"),
-        children: [v.jsx(pu, {
-          src: pics[3]
-        }), v.jsxs("div", {
-          children: [v.jsx("h3", {
-            children: state.userName
+      }), v.jsxs("button", {
+        className: "role-switch flex",
+        title: langEO("Pratinjau peran", "Preview role"),
+        onClick: () => state.openDialog(langEO("Pratinjau peran", "Preview role"), v.jsx(RolePicker, {})),
+        children: [icon("users"), v.jsxs("span", {
+          children: [v.jsx("b", {
+            children: roleName()
           }), v.jsx("small", {
-            children: isBoothPage() ? "Admin Booth" : "Super Admin"
+            children: langEO("Pratinjau peran", "Preview role")
           })]
-        }), icon("dots-vertical")]
+        }), icon("chevron-down")]
       })]
     })]
   });

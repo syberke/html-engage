@@ -55,8 +55,8 @@ function ParticipantPortal() {
         },
         children: state.account?.name || "Masuk"
       }), v.jsx(ActionButton, {
-        i: "layout-dashboard",
-        on: () => navigate("home"),
+        i: "reicon:home-smile",
+        on: () => navigate(state.guest ? "login" : "home"),
         children: "Admin"
       })]
     }), state.page === "portal" ? v.jsxs(v.Fragment, {

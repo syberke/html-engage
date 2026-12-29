@@ -1,7 +1,8 @@
+import { can, isSuper } from './access.js';
 import { state } from './state.js';
 
 const adminMenu = [
-  ["home","layout-dashboard",null,"Dashboard"],
+  ["home","reicon:home-smile",null,"Dashboard"],
   ["EVENT MANAGEMENT"],
   [
     "Event",
@@ -53,14 +54,8 @@ const adminMenu = [
   ],
   ["reports", "chart-bar", null, "Reports"],
   ["ADMINISTRATION"],
-  [
-    "User Management",
-    "users",
-    [
-      ["users", "Users"],
-      ["roles", "Roles & Permissions"],
-    ],
-  ],
+  ["users", "user", null, "Users"],
+  ["roles", "lock", null, "Roles & Permissions"],
   ["logs", "history", null, "Activity Logs"],
   [
     "Settings",
@@ -106,3 +101,23 @@ const menuItems = [...flattenMenu(adminMenu), ...flattenMenu(boothMenu)];
 const isBoothPage = () => flattenMenu(boothMenu).some(([e]) => state.page === e && !["profile", "booths"].includes(e));
 
 export { menuItems, adminMenu, isBoothPage, boothMenu };
+
+export function sidebarItems() {
+  if (isSuper() && isBoothPage()) return [adminMenu[0], ...boothMenu];
+  const items = [];
+  let section;
+  for (const row of adminMenu) {
+    const [key, glyph, children] = row;
+    if (!glyph) { section = row; continue; }
+    const links = children?.filter(([id]) => can(id) && (isSuper() || id !== 'workspace'));
+    if (children ? !links.length : !can(key)) continue;
+    if (section) items.push(section);
+    section = null;
+    items.push(children ? [key, glyph, links] : row);
+  }
+  if (!isSuper()) {
+    const links = flattenMenu(boothMenu).filter(([key]) => !['booths','profile','mybooth'].includes(key) && can(key));
+    if (links.length) items.splice(1, 0, ['Booth', 'building-store', links]);
+  }
+  return items;
+}

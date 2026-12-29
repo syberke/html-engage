@@ -163,7 +163,7 @@ Merchandise peserta`,
       }, {
         name: "Raka Pratama",
         email: "raka@example.com",
-        role: "Admin Booth"
+        role: "Staff"
       }],
       roles: [{
         name: "Koordinator",
@@ -206,9 +206,9 @@ Merchandise peserta`,
       email: "admin@ptc.demo",
       role: "Super Admin"
     }, ...e[0].staff],
-    roles: ["Super Admin", "Admin Event", "Admin Booth"].map((t, o) => ({
+    roles: ["Super Admin", "Admin Event", "Staff", "Admin Booth"].map((t, o) => ({
       name: t,
-      rights: o === 0 ? permissions : o === 1 ? permissions.slice(0, 8) : permissions.slice(6, 11)
+      rights: o === 0 ? permissions : o === 1 ? permissions.filter(key => !["Users", "Audit"].includes(key)) : o === 2 ? ["Participants", "Attendance", "Virtual Queue"] : permissions.slice(6, 11)
     })),
     logs: ["Publikasi event Mandalika", "Alokasi stok Tumbler", "Konfigurasi antrean Experience Zone"],
     about: "PTC Engage mempertemukan peserta, komunitas, dan penyelenggara dalam satu pengalaman event.",

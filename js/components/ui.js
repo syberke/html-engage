@@ -3,7 +3,13 @@ import { v, wt, Pa, qt, Lr, pu, fo, mo } from '../../vendor/runtime.js';
 const AppIcon = ({
   n: e,
   c: t = ""
-}) => ["x", "shield-check"].includes(e) ? (0, v.jsx)("svg", {
+}) => e === "reicon:home-smile" ? v.jsxs("svg", {
+  className: "home-smile " + t, width: 22, height: 22, viewBox: "0 0 24 24",
+  fill: "none", stroke: "currentColor", strokeWidth: 1.85, strokeLinecap: "round",
+  strokeLinejoin: "round", "aria-hidden": true,
+  children: [v.jsx("path", { d: "M2 10.5 12 2l10 8.5M4 9v12h16V9" }),
+    v.jsx("path", { d: "M8.4 13.5a3.9 3.9 0 0 0 7.2 0" })]
+}) : ["x", "shield-check"].includes(e) ? (0, v.jsx)("svg", {
   width: 18,
   height: 18,
   viewBox: "0 0 24 24",

@@ -9,7 +9,7 @@ function EventActions({
 }) {
   return v.jsxs("div", {
     className: "actions",
-    children: [[["workspace", "Dashboard", "layout-dashboard"], ["edit", "Edit Event", "edit"], ["participants", "Participants", "users"], ["micro", "Microsite", "world"], ["detail", "Preview", "eye"], ["reports", "Reports", "chart-bar"]].map(([t, o, r]) => v.jsx(ActionButton, {
+    children: [[["workspace", "Dashboard", "reicon:home-smile"], ["edit", "Edit Event", "edit"], ["participants", "Participants", "users"], ["micro", "Microsite", "world"], ["detail", "Preview", "eye"], ["reports", "Reports", "chart-bar"]].map(([t, o, r]) => v.jsx(ActionButton, {
       i: r,
       v: state.page === t ? "contained" : "tonal",
       on: () => navigate(t, e.id),

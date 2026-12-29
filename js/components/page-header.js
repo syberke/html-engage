@@ -1,5 +1,6 @@
 import { PanelHeader } from './ui.js';
-import { activeEvents, state, currentEvent } from '../core/state.js';
+import { assignedEvents as activeEvents } from '../core/access.js';
+import { state, currentEvent } from '../core/state.js';
 import { localEO } from '../i18n/language.js';
 import { menuItems } from '../core/menu.js';
 import { navigate } from '../router.js';

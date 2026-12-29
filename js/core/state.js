@@ -2,6 +2,7 @@ import { demoDate } from './format.js';
 import { pics } from '../data/images.js';
 
 const state = {
+  preview: null, guest: false,
   data: null,
   page: "home",
   eventId: 0,
@@ -26,7 +27,7 @@ const state = {
   database: null
 };
 
-const permissions = ["Event Information", "Participants", "Packages", "Attendance", "Reports", "Agenda", "Booths", "Virtual Queue", "Merchandise", "Quiz", "Prize Draw", "Users", "Audit"];
+const permissions = ["Event Information", "Participants", "Packages", "Attendance", "Reports", "Agenda", "Booths", "Virtual Queue", "Merchandise", "Quiz", "Prize Draw", "Users", "Audit", "Microsite"];
 
 const currentEvent = () => state.data.events[state.eventId];
 

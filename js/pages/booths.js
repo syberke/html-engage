@@ -1,3 +1,4 @@
+import { can } from '../core/access.js';
 import { ActionButton, Panel, PanelHeader, IconButton } from '../components/ui.js';
 import { PageHeader } from '../components/page-header.js';
 import { createBooth } from '../data/demo.js';
@@ -42,7 +43,7 @@ function Booths() {
           className: "stack",
           children: [v.jsx("div", {
             className: "row",
-            children: [["Game", o.games.length], ["Antrean", o.queue.length], ["Selesai", o.queue.filter(n => n.status === "Selesai").length], ["Hadiah", o.gifts.length]].map(([n, i]) => v.jsxs("div", {
+            children: [["Game", o.games.length], ["Antrean", o.queue.length], ["Selesai", o.queue.filter(n => n.status === "Selesai").length], ["Hadiah", o.gifts.length]].filter(([key]) => can(key)).map(([n, i]) => v.jsxs("div", {
               children: [v.jsx("small", {
                 children: n
               }), v.jsx("h2", {
@@ -61,7 +62,7 @@ function Booths() {
             }, i);
           }), v.jsx("div", {
             className: "actions",
-            children: [["mybooth", "Admin Booth"], ["queue", "Virtual Queue"], ["join", "Daftar game"]].map(([n, i]) => v.jsx(ActionButton, {
+            children: [["mybooth", "Admin Booth"], ["queue", "Virtual Queue"], ["join", "Daftar game"]].filter(([key]) => can(key)).map(([n, i]) => v.jsx(ActionButton, {
               v: n === "mybooth" ? "contained" : "tonal",
               on: () => {
                 state.boothId = r, navigate(n);

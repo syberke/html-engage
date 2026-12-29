@@ -25,7 +25,9 @@ function start() {
       read.onerror = mount;
       read.onsuccess = () => {
         if (read.result) {
+          const staffRole = state.data.roles.find(role => role.name === 'Staff');
           state.data = read.result;
+          if (!state.data.roles.some(role => role.name === 'Staff')) state.data.roles.push(staffRole);
           state.eventId = activeEvents()[0]?.id || 0;
           state.userName = state.data.users[0].name;
         }

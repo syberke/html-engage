@@ -1,3 +1,4 @@
+import { operator, roleName, isSuper, assignedEvents, isStaff } from '../core/access.js';
 import { Card, Ke, Form, Switch } from '../components/controls.js';
 import { De } from '../../vendor/runtime.js';
 import { LegalEO } from './legal.js';
@@ -10,7 +11,7 @@ import { saveData } from '../data/storage.js';
 import { state, activeEvents } from '../core/state.js';
 
 function Account() {
-  const u = state.data.users[0],
+  const u = operator(),
     profile = state.page === "profile",
     [tab, set] = De.useState(state.page === "legal" ? 2 : 0);
   const tabs = profile ? [localEO("Profile"), "Event", localEO("Tim")] : [localEO("Account"), localEO("Notifications"), localEO("Legal & Privacy")];
@@ -25,7 +26,7 @@ function Account() {
   }, De.default.createElement("img", {
     src: pics[3],
     width: "102"
-  }), De.default.createElement("div", null, De.default.createElement("h2", null, u.name), De.default.createElement("p", null, isBoothPage() ? "Admin Booth" : "Super Admin", " \xB7 ", u.email)), De.default.createElement(Ke, {
+  }), De.default.createElement("div", null, De.default.createElement("h2", null, u.name), De.default.createElement("p", null, roleName(), " \xB7 ", u.email)), De.default.createElement(Ke, {
     i: "settings",
     on: () => navigate("settings")
   }, localEO("Settings")))) : De.default.createElement("h2", null, localEO("Account Settings")), De.default.createElement("div", {
@@ -38,16 +39,16 @@ function Account() {
     className: "grid"
   }, De.default.createElement(Card, {
     s: "s4"
-  }, De.default.createElement("small", null, localEO("ABOUT")), De.default.createElement("h2", null, u.name), De.default.createElement("p", null, u.email), De.default.createElement("p", null, activeEvents().length, langEO(" event aktif", " active events"))), De.default.createElement(Card, {
+  }, De.default.createElement("small", null, localEO("ABOUT")), De.default.createElement("h2", null, u.name), De.default.createElement("p", null, u.email), De.default.createElement("p", null, assignedEvents().length, langEO(" event aktif", " active events"))), De.default.createElement(Card, {
     s: "s8"
-  }, De.default.createElement("h2", null, localEO("Activity Timeline")), state.data.logs.slice(0, 8).map((x, i) => De.default.createElement("div", {
+  }, De.default.createElement("h2", null, isSuper() ? localEO("Activity Timeline") : localEO("Event")), (isSuper() ? state.data.logs : assignedEvents().map(e => e.name)).slice(0, 8).map((x, i) => De.default.createElement("div", {
     key: i,
     className: "timeline"
-  }, x)))) : De.default.createElement(Card, null, tab === 1 ? activeEvents().map(x => De.default.createElement(Ke, {
+  }, x)))) : De.default.createElement(Card, null, tab === 1 ? assignedEvents().map(x => De.default.createElement(Ke, {
     key: x.id,
     v: "text",
-    on: () => navigate("workspace", x.id)
-  }, x.name)) : state.data.users.map(x => De.default.createElement("p", {
+    on: () => navigate(isStaff() ? "home" : "workspace", x.id)
+  }, x.name)) : (isSuper() ? state.data.users : [u]).map(x => De.default.createElement("p", {
     key: x.email
   }, x.name, " \xB7 ", x.email))) : tab === 0 ? De.default.createElement(Card, null, De.default.createElement("div", {
     className: "stack"
@@ -58,17 +59,18 @@ function Account() {
     },
     src: pics[3]
   }), De.default.createElement(Form, {
-    defs: [["name", localEO("Nama akun")], ["email", "Email", "email"], ["phone", localEO("Telepon")], ["city", localEO("Kota")]],
+    defs: [["name", localEO("Nama akun")], ...(isSuper() ? [["email", "Email", "email"]] : []), ["phone", localEO("Telepon")], ["city", localEO("Kota")]],
     initial: u,
     on: x => {
+      if (!isSuper()) x.email = u.email;
       Object.assign(u, x);
       state.userName = u.name;
       logAction("Profil disimpan");
     }
   }))) : tab === 1 ? De.default.createElement(Card, null, De.default.createElement("label", null, De.default.createElement(Switch, {
-    checked: !state.data.mute,
+    checked: !u.mute,
     onChange: (e, v) => {
-      state.data.mute = !v;
+      u.mute = !v; if (isSuper()) state.data.mute = !v;
       saveData();
       state.refresh();
     }

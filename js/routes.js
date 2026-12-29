@@ -1,3 +1,5 @@
+import { StaffDashboard } from './pages/staff-dashboard.js';
+import { isManager, isSuper, assignedEvents, can } from './core/access.js';
 import { About } from './pages/about.js';
 import { Account } from './pages/account.js';
 import { ActivityLog } from './pages/activity-log.js';
@@ -27,12 +29,15 @@ import { navigate } from './router.js';
 import { v } from '../vendor/runtime.js';
 
 function AdminPage() {
+  if (!isSuper() && (state.page === 'home' || !can(state.page))) {
+    return v.jsx(isManager() && assignedEvents().length ? EventDashboard : StaffDashboard, {});
+  }
   if (isBoothPage() && !currentBooth()) return v.jsxs(v.Fragment, {
     children: [v.jsx(PageHeader, {}), v.jsxs(Panel, {
       children: [v.jsx("p", {
         children: "Belum ada booth untuk event ini."
       }), v.jsx(ActionButton, {
-        on: () => navigate("booths"),
+        on: () => navigate(can("booths") ? "booths" : "home"),
         children: localEO("Kelola Booth")
       })]
     })]

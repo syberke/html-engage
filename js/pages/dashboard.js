@@ -1,3 +1,7 @@
+import { useDashboardPeriod } from '../components/period.js';
+import { snapshot } from '../core/analytics.js';
+import { vxDay } from '../components/dashboard.js';
+import { demoDate } from '../core/format.js';
 import { Capacity } from '../components/capacity.js';
 import { ActionButton, Panel } from '../components/ui.js';
 import { De } from '../../vendor/runtime.js';
@@ -16,15 +20,22 @@ import { vxLinkToEvent } from './event-dashboard.js';
 function Analytics() {
   const h = vxH,
     L = langEO,
-    events = state.filterId < 0 ? activeEvents() : [state.data.events[state.filterId]].filter(Boolean);
+    period = useDashboardPeriod(),
+    source = state.filterId < 0 ? activeEvents() : [state.data.events[state.filterId]].filter(Boolean);
+  const events = source.map(e => snapshot(e, period)).filter(e => e.relevant || state.filterId >= 0);
+  const logs = state.data.logs.map((message, i) => {
+    const time = state.data.noteTimes?.[state.data.logs.length - i];
+    const day = time ? vxDay(new Date(time).toISOString()) : vxDay(demoDate);
+    return { message, day, time };
+  }).filter(log => log.day >= period.start && log.day <= period.end);
   const total = sumBy(events, "count"),
     att = sumBy(events, "att"),
     cap = sumBy(events, "capacity");
-  const ranked = [...events].sort((a, b) => b.count - a.count);
+  const ranked = [...events].sort((a, b) => b.newCount - a.newCount);
   return h(De.Fragment, null, h(PageHeader, {
     global: true,
-    n: "Dashboard"
-  }, h(EventSelector, {
+    n: "Dashboard", d: period.range
+  }, period.control, h(EventSelector, {
     global: true
   }), h(ActionButton, {
     i: "plus",
@@ -35,12 +46,12 @@ function Analytics() {
     events,
     total,
     att,
-    cap
+    cap, period, source
   }), h(VXTrend, {
-    events
-  }), h(Capacity, { events }), h(Categories, { events }), h(Panel, {
+    events: source, period
+  }), h(Capacity, { events, period }), h(Categories, { events }), h(Panel, {
     s: "s4"
-  }, vxHead(L("Event terpopuler", "Top events"), L("Berdasarkan jumlah pendaftar", "By registrations")), h("div", {
+  }, vxHead(L("Event terpopuler", "Top events"), L("Pendaftar baru dalam periode ini", "New registrations in this period")), h("div", {
     className: "vx-list"
   }, ranked.slice(0, 5).map(e => h("div", {
     className: "flex",
@@ -62,9 +73,10 @@ function Analytics() {
       textOverflow: "ellipsis"
     },
     title: e.name
-  }, e.name), h("small", null, formatNumber(e.count) + " / " + formatNumber(e.capacity))), vxLinkToEvent(e))))), h(Panel, {
+  }, e.name), h("small", null, formatNumber(e.newCount) + " / " + formatNumber(e.capacity))), vxLinkToEvent(e))))), h(Panel, {
     s: "s4"
-  }, vxHead(L("Aktivitas admin", "Admin activity"), L("Seluruh platform", "Platform-wide"), vxLink("logs", L("Log aktivitas", "Activity logs"))), vxTimeline(state.data.logs.slice(0, 5).map((s, i) => [localEO(s), state.data.noteTimes?.[state.data.logs.length - i] ? formatDate(state.data.noteTimes[state.data.logs.length - i]) : ""]))), h(Panel, {
+  }, vxHead(L("Aktivitas admin", "Admin activity"), L("Seluruh platform", "Platform-wide"), vxLink("logs", L("Log aktivitas", "Activity logs"))), logs.length ? vxTimeline(logs.slice(0, 5).map(log => [localEO(log.message), log.time ? formatDate(log.time) : ""])) :
+    h('p', null, L('Tidak ada aktivitas.', 'No activity.'))), h(Panel, {
     flat: true
   }, h("div", {
     className: "pad"

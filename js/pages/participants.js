@@ -1,3 +1,4 @@
+import { can } from '../core/access.js';
 import { ActionButton, Panel, IconTile, PanelHeader, StatusChip, IconButton } from '../components/ui.js';
 import { DataTable } from '../components/table.js';
 import { De, v, Hh, Lt } from '../../vendor/runtime.js';
@@ -23,7 +24,7 @@ function Participants() {
   }
   return v.jsxs(v.Fragment, {
     children: [v.jsx(PageHeader, {
-      children: v.jsx(ActionButton, {
+      children: can("participants") && v.jsx(ActionButton, {
         on: () => state.openDialog("Registrasi manual", v.jsx(Registration, {
           admin: true
         }), "md"),
@@ -108,7 +109,7 @@ function Participants() {
                   children: l
                 }, c))
               }))
-            }), v.jsx(ActionButton, {
+            }), can("check") && v.jsx(ActionButton, {
               v: "tonal",
               disabled: s.status === "Keluar",
               on: () => a(s),

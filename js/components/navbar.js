@@ -1,3 +1,5 @@
+import { RolePicker } from './role-picker.js';
+import { operator, roleName, setPreview, can } from '../core/access.js';
 import { De, hR, v, qt, Ff, io, Gh, pu } from '../../vendor/runtime.js';
 import { IconButton, icon } from './ui.js';
 import { LanguageEO } from './language.js';
@@ -67,7 +69,7 @@ function Navbar() {
           },
           children: [icon(iconName), localEO(label)]
         }, mode))
-      }), (0, v.jsx)(NoticeEO, {}), v.jsx(qt, {
+      }), can("inbox") && v.jsx(NoticeEO, {}), v.jsx(qt, {
         "aria-label": "Profil",
         "aria-haspopup": "menu",
         "aria-expanded": !!o,
@@ -130,14 +132,21 @@ function Navbar() {
               children: state.userName
             }), v.jsx("div", {
               className: "eo-profile-email",
-              children: state.data.users[0].email
+              children: roleName() + " · " + operator().email
             })]
           })]
         }), v.jsx("div", {
           className: "eo-profile-divider"
         }), v.jsx("div", {
           className: "eo-profile-items",
-          children: [["profile", "My Profile", "user"], ["settings", "Settings", "settings"], ["legal", "Legal & Privacy", "shield-check"], ["about", "About Application", "info-circle"]].map(([n, i, k]) => v.jsxs(io, {
+          children: [v.jsxs(io, {
+            className: "eo-profile-item",
+            onClick: () => {
+              r(null);
+              state.openDialog(state.english ? "Preview role" : "Pratinjau peran", v.jsx(RolePicker, {}));
+            },
+            children: [icon("users"), state.english ? "Preview role" : "Pratinjau peran"]
+          }), ...[["profile", "My Profile", "user"], ["settings", "Settings", "settings"], ["legal", "Legal & Privacy", "shield-check"], ["about", "About Application", "info-circle"]].map(([n, i, k]) => v.jsxs(io, {
             className: "eo-profile-item",
             "aria-current": state.page === n ? "page" : undefined,
             onClick: () => {
@@ -145,13 +154,14 @@ function Navbar() {
               navigate(n);
             },
             children: [icon(k), localEO(i)]
-          }, n))
+          }, n))]
         }), v.jsx("div", {
           className: "eo-profile-footer",
           children: v.jsxs("button", {
             className: "eo-profile-logout",
             onClick: () => {
               r(null);
+              setPreview(null, true);
               state.loginMode = "login";
               navigate("login");
             },

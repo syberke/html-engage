@@ -1,3 +1,6 @@
+import { useDashboardPeriod } from '../components/period.js';
+import { snapshot, seriesFor } from '../core/analytics.js';
+import { Wave } from '../components/wave.js';
 import { Gauge } from '../components/metrics.js';
 import { DataTable } from '../components/table.js';
 import { De, Lt } from '../../vendor/runtime.js';
@@ -13,7 +16,7 @@ import { navigate } from '../router.js';
 import { renderChart, tableCell } from '../components/charts.js';
 import { state, currentEvent, eventStatus, coverImage } from '../core/state.js';
 import { vxH, vxDay, vxPct, vxHead, vxLink, vxProgress, vxTimeline } from '../components/dashboard.js';
-import { vxHistory, VXTrend } from '../components/trend.js';
+import { VXTrend } from '../components/trend.js';
 
 function vxLinkToEvent(e) {
   return vxH(IconButton, {
@@ -60,7 +63,9 @@ function VXNotice({
 function EventDashboard() {
   const h = vxH,
     L = langEO,
-    e = currentEvent(),
+    source = currentEvent(),
+    period = useDashboardPeriod(eventStatus(source) === "Completed" ? 365 : 7),
+    e = snapshot(source, period),
     total = e.count,
     att = e.att,
     cap = e.capacity,
@@ -69,11 +74,7 @@ function EventDashboard() {
     done = eventStatus(e) === "Completed",
     live = e.status === "Published" && days <= 0 && !done;
   const phase = e.status === "Draft" ? localEO("Draft") : done ? localEO("Completed") : live ? L("Berlangsung", "Live") : L(days + " hari lagi", days + " days left");
-  const history = vxHistory([e]),
-    end = Math.min(vxDay(demoDate), vxDay(e.startAtUtc));
-  const series = Array.from({
-    length: 7
-  }, (_, i) => history.get(end - 6 + i)?.[0] || 0);
+  const series = seriesFor([source], period);
   const registered = L("Terdaftar", "Registered"),
     check = L("Masuk", "Check-in"),
     out = L("Keluar", "Check-out"),
@@ -90,8 +91,8 @@ function EventDashboard() {
   }), "md");
   return h(De.Fragment, null, h(PageHeader, {
     n: L("Dasbor Event", "Event Dashboard"),
-    d: ""
-  }, h(ActionButton, {
+    d: period.range
+  }, period.control, h(ActionButton, {
     i: main[1],
     on: () => navigate(main[0])
   }, main[2])), h("div", {
@@ -109,12 +110,9 @@ function EventDashboard() {
     className: "full vx-crm"
   }, h(Panel, {
     s: ""
-  }, h("h2", null, registered), h("small", null, L("Total peserta", "Total participants")), h("div", {
+  }, h("h2", null, registered), h("small", null, L("Pendaftar baru", "New registrations")), h("div", {
     className: "vx-mini"
-  }, renderChart("line", [{
-    v: series,
-    c: palette[0]
-  }], [], true)), h("h1", null, formatNumber(total))), h(Panel, {
+  }, h(Wave, { key: period.range, values: series, label: period.range, color: palette[0] })), h("h1", null, formatNumber(e.newCount))), h(Panel, {
     s: ""
   }, h("h2", null, check), h("small", null, L("Kehadiran", "Attendance")), h("div", {
     className: "vx-mini"
@@ -140,7 +138,7 @@ function EventDashboard() {
   }, pct + "%"), h(StatusChip, {
     c: "success"
   }, formatNumber(remaining) + L(" tersisa", " left"))), h(Gauge, { percent: pct, compact: true })))), h(VXTrend, {
-    events: [e],
+    events: [source], period,
     single: true,
     key: e.id
   }), h(Panel, {
@@ -179,7 +177,7 @@ function EventDashboard() {
     i: "bell",
     v: "tonal",
     on: () => state.openDialog(L("Pengumuman", "Announcement"), h(VXNotice, {
-      event: e
+      event: source
     }))
   }, L("Pengumuman", "Announcement")), h(ActionButton, {
     i: "world",

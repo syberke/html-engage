@@ -1,5 +1,6 @@
+import { can, assignedEvents, isStaff } from '../core/access.js';
 import { Icon } from './controls.js';
-import { activeEvents } from '../core/state.js';
+
 import { icon } from './ui.js';
 import { io, mc, De } from '../../vendor/runtime.js';
 import { localEO, langEO } from '../i18n/language.js';
@@ -28,15 +29,15 @@ function SearchEO() {
     return () => window.removeEventListener("eo-search", start);
   }, []);
   const shortcuts = [["home", "events", "participants", "reports"], ["check", "booths", "users", "roles"], ["profile", "settings", "legal", "logs"], ["create", "micro", "quiz", "attendance"]];
-  const glyphs = ["graph", "calendar-event", "users", "chart-bar", "qrcode", "building-store", "user", "lock", "user-circle", "settings", "file-text", "history", "forms", "layout", "clipboard", "clipboard-list"];
-  const rows = Array.from(new Map([...menuItems].reverse()).entries()).map(([id, title]) => ({
+  const glyphs = ["reicon:home-smile", "calendar-event", "users", "chart-bar", "qrcode", "building-store", "user", "lock", "user-circle", "settings", "file-text", "history", "forms", "layout", "clipboard", "clipboard-list"];
+  const rows = Array.from(new Map([...menuItems.filter(([key]) => can(key))].reverse()).entries()).map(([id, title]) => ({
     id,
     title: localEO(title),
     raw: title,
     icon: glyphs[shortcuts.flat().indexOf(id)] || "arrow-up-right"
   }));
-  const filtered = [...rows, ...activeEvents().map(x => ({
-    id: "workspace",
+  const filtered = [...rows, ...assignedEvents().map(x => ({
+    id: isStaff() ? "home" : "workspace",
     title: x.name,
     n: x.id,
     icon: "calendar-event"

@@ -189,3 +189,59 @@ body main table:has(.team-stack) th .MuiTableSortLabel-icon {position:absolute;l
   @keyframes metric-fill {from {transform:scaleX(0)} to {transform:scaleX(1)}}
 }
 @media(prefers-reduced-motion:no-preference){.category-bars:not(.visible) b {animation-play-state:paused}}
+
+/* Reveal the stroke and its fill together, then let the SVG curve keep moving. */
+.flow-wave {display:block;overflow:visible}
+@media(prefers-reduced-motion:no-preference) {
+  .flow-wave {animation:draw-wave 1.65s cubic-bezier(.35,0,.25,1) both}
+  @keyframes draw-wave {
+    from {clip-path:inset(0 100% 0 0)}
+    to {clip-path:inset(0 0 0 0)}
+  }
+}
+.dashboard-period,.dashboard-period .vx-days {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.period-toggle {
+  background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:6px;
+  font:inherit;font-size:14px;display:flex;align-items:center;gap:9px;min-height:39px;padding:7px 12px
+}
+.period-toggle:hover,.period-toggle[aria-expanded=true] {border-color:var(--p)}
+.period-toggle i:last-child {width:16px;height:16px}
+.metric-detail {overflow:auto;max-height:60vh}
+.metric-detail table {width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.metric-detail :is(td,th) {padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.metric-detail :is(td,th):first-child {text-align:left;white-space:normal}
+.role-list {display:grid;gap:6px}
+.role-list button,.task-grid button {
+  border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);
+  display:flex;align-items:center;gap:14px;text-align:left;font:inherit;padding:14px
+}
+.role-list button:hover,.task-grid button:hover,.role-list button[aria-pressed=true] {
+  border-color:var(--p);background:var(--tone);color:var(--p)
+}
+.role-list span {flex:1;overflow-wrap:anywhere}
+.role-list small {display:block;margin-top:3px}
+.task-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.rail .home-smile {width:21px;height:21px;flex:none}
+.head:has(.dashboard-period),.head .actions:has(.dashboard-period) {flex-wrap:wrap}
+.head .actions:has(.dashboard-period) {min-width:0;max-width:100%}
+@media(max-width:680px) {
+  .dashboard-period,.period-toggle {width:100%}
+  .period-toggle i:last-child {margin-left:auto}
+  .dashboard-period .vx-days {width:100%}
+  .dashboard-period .vx-days input {flex:1;min-width:120px}
+}
+.rail .role-switch {
+  flex:none;margin:8px 12px 14px;padding:11px 13px;gap:12px;
+  border:0;background:var(--tone);border-radius:var(--eo-surface-radius);
+  text-align:left;font:inherit;color:var(--ink)
+}
+.role-switch>span {flex:1;min-width:0}
+.role-switch :is(b,small) {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.role-switch b {font-size:14px}
+.role-switch small {margin-top:2px;font-size:12px}
+.role-switch>i:first-child {color:var(--p)}
+.rail .role-switch:hover {background:color-mix(in srgb,var(--p) 18%,transparent)}
+@media(min-width:1101px) {
+  .collapsed .rail:not(:hover):not(:has(:focus-visible)) .role-switch :is(span,i:last-child),
+  .collapsed .rail.folding .role-switch :is(span,i:last-child) {display:none}
+}
