@@ -1,3 +1,4 @@
+import { Packages } from './pages/packages.js';
 import { Users } from './pages/users.js';
 import { Roles } from './pages/roles.js';
 import { BoothDashboard } from './pages/booth-dashboard.js';
@@ -81,7 +82,7 @@ function AdminPage() {
     allocate: Stock,
     evaluation: Stock,
     history: Stock,
-    packages: Records,
+    packages: Packages,
     staff: Records,
     customroles: Roles,
     eventaccess: Records,

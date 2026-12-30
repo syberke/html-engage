@@ -1,0 +1,71 @@
+.roster .head {margin:0}
+.roster .head .scope {min-width:min(320px,100%)}
+.roster .head+.list-stats {margin-top:0}
+.roster-avatar {display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:var(--tone);color:var(--p);font-size:14px;font-weight:600}
+.roster .vx-table tbody tr:nth-child(3n+2) .roster-avatar {background:#28c76f20;color:#17975a}
+.roster .vx-table tbody tr:nth-child(3n+3) .roster-avatar {background:#00bad120;color:#009cb4}
+.roster .user-cell small {display:block;font-size:13px;margin-top:2px}
+.roster .user-cell strong {font-size:15px;font-weight:550}
+.roster .dt-actions .row-tools .MuiIconButton-root:has(.tabler-login) {color:#19a963}
+.roster .dt-actions .row-tools .MuiIconButton-root:not(:disabled):has(.tabler-logout) {color:#f18f31}
+.stat-inner .metric-share,.metric-change {display:inline-flex;align-items:center;border-radius:4px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:color-mix(in srgb,var(--accent) 76%,var(--ink));padding:2px 6px;font-size:13px;font-weight:550;margin-right:6px}
+.stat-inner .metric-change {display:flex;width:fit-content;gap:3px;margin-bottom:4px;flex-wrap:wrap}
+.metric-change.gain {color:#14995b;background:#28c76f18}
+.metric-change.loss {color:#ed4451;background:#ff4c5118}
+.metric-change i.iconify {width:14px;height:14px}
+.stat-inner .metric-change small {color:inherit;font-size:11px}
+.roster .benefit-summary {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:260px}
+.package-meter {min-width:94px;font-variant-numeric:tabular-nums}
+.package-meter progress {display:block;appearance:none;width:100%;height:5px;margin-top:6px;background:var(--tone);border:none;border-radius:6px;overflow:hidden}
+.package-meter progress::-webkit-progress-bar {background:var(--tone)}
+.package-meter progress::-webkit-progress-value {background:var(--p);border-radius:6px}
+.package-meter progress::-moz-progress-bar {background:var(--p)}
+.roster-edit,.roster-info {display:grid;gap:22px;min-width:0}
+.roster-ident {display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.roster-ident .roster-avatar {width:58px;height:58px;border-radius:9px;font-size:20px}
+.roster-ident .MuiChip-root {margin-left:auto}
+.roster-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0}
+.roster-facts dt {font-size:13px;color:var(--mute);margin-bottom:4px}
+.roster-facts dd {font-size:15px;font-weight:500;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.roster-facts>div:last-child:nth-child(odd) {grid-column:1/-1}
+.roster-edit form.stack,.roster-registration form.stack {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+:is(.roster-edit,.roster-registration) form.stack>:not(.MuiFormControl-root),.package-edit form.stack>.MuiFormControl-root:is(:first-child,:nth-child(4)),.roster-edit form.stack>.MuiFormControl-root:has(textarea) {grid-column:1/-1}
+.roster-registration .MuiCard-root {box-shadow:none;background:transparent}
+.roster-registration .MuiCardContent-root {padding:0!important}
+.roster-registration .MuiStepLabel-label {font-size:13px;font-weight:500}
+.roster-registration .MuiDivider-root {margin-block:16px}
+.roster-registration form.stack:has(input[name=otp]) {grid-template-columns:1fr}
+.roster-edit .actions,.roster-info .actions,.roster-registration form.stack>.actions {justify-content:center;flex-wrap:wrap}
+.roster-registration .stack {gap:15px}
+.roster-info>.MuiButton-root {justify-self:center}
+.smtp-layout .smtp-test .account-fields {grid-template-columns:minmax(0,1fr);gap:14px}
+.smtp-layout .smtp-test>.MuiButton-root {justify-self:stretch}
+.smtp-ports {display:grid;align-content:center;gap:6px;color:var(--mute);font-size:13px}
+.smtp-ports strong {font-size:14px;color:var(--ink)}
+.smtp-layout .smtp-test {gap:15px}
+.smtp-test>small {margin-top:-10px}
+.smtp-test .permission-tabs {gap:4px;flex-wrap:wrap}
+.smtp-test .permission-tabs button {font-size:13px;padding:7px 9px}
+.smtp-layout input[type=number] {appearance:textfield}
+.smtp-layout input::-webkit-inner-spin-button {appearance:none}
+.smtp-layout .provider-grid img {object-fit:contain}
+.smtp-layout .provider-grid b {background:white}
+.filter-fields>.MuiFormControl-root {min-width:0}
+@media(max-width:680px){
+ .roster-edit form.stack,.roster-registration form.stack,.roster-facts {grid-template-columns:1fr;gap:14px}
+ .roster .row-tools {gap:0}
+ .roster .vx-table td.dt-actions .MuiIconButton-root {padding:4px}
+ .roster .user-cell {gap:6px}
+ .roster .user-cell .roster-avatar {display:none}
+ .roster .user-cell strong {font-size:14px}
+ .roster .head .scope {min-width:0;width:100%}
+ .stat-inner .metric-share {font-size:12px}
+}
+body .data-tools .page-size {width:78px;flex:none}
+body .data-tools .page-size .MuiInputBase-root,body .filter-fields .MuiInputBase-root {margin:0;min-height:38px}
+body .data-tools .page-size .MuiSelect-select,body .filter-fields .MuiSelect-select {font-size:14px}
+body .vx-check {appearance:none;border:1.5px solid color-mix(in srgb,var(--ink) 42%,transparent);border-radius:4px;background:var(--paper);display:inline-grid;place-items:center}
+body .vx-check:is(:checked,:indeterminate) {background:var(--p);border-color:var(--p);box-shadow:0 2px 5px #7367f03d}
+body .vx-check:checked:after {content:"";width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+body .vx-check:indeterminate:after {content:"";width:9px;height:2px;background:white}
+body .vx-check:disabled {opacity:.55;cursor:default}

@@ -53,15 +53,18 @@ mengarahkan pengguna ke portal atau detail event.
 
 ## Pengiriman email uji
 
-Atur variabel lingkungan berikut pada proyek Vercel lalu lakukan deploy ulang. Jangan menyimpan nilai rahasia di repo, JavaScript klien atau data demo.
+Pilih penyedia dan isi alamat pengirim di /smtp. Google, Microsoft 365, SendGrid dan Postmark dapat diuji dengan kredensial sendiri. Mode ini hanya mengirim ke alamat pengirim. Kunci dikirim ke fungsi Vercel untuk satu pengujian lalu dikosongkan di formulir. Tombol simpan hanya menyimpan preferensi nonrahasia secara lokal. Jangan memasukkan kredensial ke repositori atau data demo.
+
+Mode Vercel memakai variabel lingkungan berikut. Untuk menggunakan host kustom dengan kredensial sekali pakai, atur SMTP_HOST dan SMTP_TEST_TOKEN serta SMTP_PORT bila memakai port selain 465 atau 587.
 
 | Variabel | Fungsi |
 | --- | --- |
-| SMTP_HOST | Nama host penyedia yang sama dengan pilihan di halaman SMTP. Host kustom hanya bisa diuji jika sama dengan nilai ini. |
-| SMTP_USER | Nama pengguna SMTP. Untuk SendGrid gunakan `apikey`. |
-| SMTP_PASS | Kredensial SMTP penyedia. Untuk OAuth2 gunakan SMTP_ACCESS_TOKEN sebagai gantinya. |
-| SMTP_FROM | Alamat pengirim terverifikasi, harus sama dengan formulir. |
-| SMTP_TEST_TO | Satu alamat penerima uji yang ditentukan server. |
-| SMTP_TEST_TOKEN | Token acak khusus akses pengiriman uji. Masukkan pada formulir kirim uji. Jangan gunakan kata sandi SMTP sebagai token. |
+| SMTP_HOST | Host penyedia yang sama dengan pilihan di halaman SMTP |
+| SMTP_PORT | Port tambahan yang diizinkan pada host kustom |
+| SMTP_USER | Nama pengguna SMTP. Untuk SendGrid gunakan apikey |
+| SMTP_PASS | Kata sandi atau kunci SMTP. Untuk OAuth2 gunakan SMTP_ACCESS_TOKEN sebagai gantinya |
+| SMTP_FROM | Alamat pengirim terverifikasi yang harus sama dengan formulir |
+| SMTP_TEST_TO | Alamat penerima untuk mode Vercel |
+| SMTP_TEST_TOKEN | Token akses pengujian server, berbeda dari kata sandi SMTP |
 
-Tombol kirim menggunakan subjek dan isi tetap, serta hanya mengirim ke penerima di atas. Status berhasil berarti server SMTP menerima pesan. Periksa kotak masuk untuk memastikan pengantaran.
+Port 465 menggunakan TLS sejak koneksi dibuka. Port lain mewajibkan STARTTLS. Subjek dan isi uji tetap. Status diterima berarti penyedia menerima pesan untuk diproses. Periksa kotak masuk untuk memastikan pengantaran.

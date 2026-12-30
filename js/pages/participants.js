@@ -1,130 +1,55 @@
-import { allowed } from '../core/access.js';
-import { can } from '../core/access.js';
-import { ActionButton, Panel, IconTile, PanelHeader, StatusChip, IconButton } from '../components/ui.js';
+import { De,Hh,Lt } from '../../vendor/runtime.js';
+import { vxH as h } from '../components/dashboard.js';
+import { ActionButton,Panel,PanelHeader,StatusChip,IconButton } from '../components/ui.js';
 import { DataTable } from '../components/table.js';
-import { De, v, Hh, Lt } from '../../vendor/runtime.js';
-import { InputField } from '../components/input.js';
+import { Filters,Stats } from '../components/list-tools.js';
 import { PageHeader } from '../components/page-header.js';
-import { Registration } from './registration.js';
-import { Ticket } from './ticket.js';
-import { currentEvent, state } from '../core/state.js';
-import { localEO } from '../i18n/language.js';
+import { initials,showParticipant,showTicket,editParticipant,addParticipant } from '../components/participant-dialog.js';
+import { currentEvent,state } from '../core/state.js';
+import { allowed } from '../core/access.js';
+import { localEO,langEO as L } from '../i18n/language.js';
 import { logAction } from '../core/actions.js';
-import { tableCell } from '../components/charts.js';
-import { tones, formatNumber, statusColor, formatPrice } from '../core/format.js';
+import { statusColor,formatPrice } from '../core/format.js';
 
-function Participants() {
-  let e = currentEvent(),
-    [t, o] = De.useState("Semua"),
-    [r, n] = De.useState(""),
-    i = e.people.filter(s => t === "Semua" || s.status === t);
-  function a(s) {
+export function Participants(){
+  const event=currentEvent();
+  const [status,setStatus]=De.useState(''),[pack,setPack]=De.useState(''),[fee,setFee]=De.useState('');
+  const [ticket,scan]=De.useState('');
+  const process=allowed('process','check');
+  function check(person){
     if(!allowed('process','check'))return;
-    if (!s) return state.notify("Nomor tiket tidak ditemukan.");
-    if (s.status === "Keluar") return state.notify("Peserta telah check-out.");
-    const previous = s.status;
-    s.status === "Hadir" ? (s.status = "Keluar", e.out++) : (s.status = "Hadir", e.att++), n(""), logAction(s.name+' · '+s.status,{detail:[e.name,s.code,previous+' → '+s.status].join(' · ')});
+    if(!person)return state.notify('Nomor tiket tidak ditemukan.');
+    if(person.status==='Keluar')return state.notify('Peserta telah check-out.');
+    const previous=person.status;
+    if(previous==='Hadir'){person.status='Keluar';event.out++}
+    else{person.status='Hadir';event.att++}
+    scan('');
+    logAction(person.name+' · '+person.status,{detail:[event.name,person.code,previous+' → '+person.status].join(' · ')});
   }
-  return v.jsxs(v.Fragment, {
-    children: [v.jsx(PageHeader, {
-      children: allowed('create','participants') && v.jsx(ActionButton, {
-        on: () => state.openDialog("Registrasi manual", v.jsx(Registration, {
-          admin: true
-        }), "md"),
-        i: "user-plus",
-        children: "Tambah peserta"
-      })
-    }), v.jsxs("div", {
-      className: "stack",
-      children: [v.jsx(Panel, {
-        children: v.jsx("div", {
-          className: "actions",
-          children: [["Terdaftar", e.count], ["Check-in", e.att], ["Di lokasi", e.att - e.out], ["Check-out", e.out]].map(([s, l], c) => v.jsxs("div", {
-            className: "grow flex",
-            children: [v.jsx(IconTile, {
-              i: ["users", "qrcode", "map-pin", "logout"][c],
-              c: tones[c]
-            }), v.jsxs("div", {
-              children: [v.jsx("h2", {
-                children: formatNumber(l)
-              }), v.jsx("small", {
-                children: s
-              })]
-            })]
-          }, s))
-        })
-      }), state.page === "check" && allowed('process') && v.jsxs(Panel, {
-        children: [v.jsx(PanelHeader, {
-          n: "Pemindai tiket",
-          d: "Masukkan hasil pindai atau pilih nomor tiket contoh."
-        }), v.jsxs("div", {
-          className: "actions",
-          children: [v.jsx("div", {
-            className: "grow",
-            children: v.jsx(Hh, {
-              freeSolo: true,
-              options: e.people.map(s => s.code),
-              inputValue: r,
-              onInputChange: (s, l) => n(l),
-              renderInput: s => v.jsx(Lt, {
-                ...s,
-                placeholder: "PTC-1-1001"
-              })
-            })
-          }), v.jsx(ActionButton, {
-            on: () => a(e.people.find(s => s.code === r)),
-            i: "scan",
-            children: "Proses tiket"
-          })]
-        })]
-      }), v.jsx(Panel, {
-        flat: true,
-        children: v.jsx(DataTable, {
-          title: localEO("Peserta"),
-          controls: v.jsx("div", {
-            children: v.jsx(InputField, {
-              items: ["Semua", "Terdaftar", "Hadir", "Keluar"],
-              v: t,
-              on: o
-            })
-          }),
-          heads: ["Peserta", "Nomor tiket", "Paket", "Status", "Aksi"],
-          rows: i.map(s => tableCell([s.name + " " + s.email, s.code, s.pack, s.status, ""], [v.jsxs("div", {
-            children: [v.jsx("b", {
-              children: s.name
-            }), v.jsx("small", {
-              children: s.email
-            })]
-          }), v.jsx("a", {
-            onClick: () => state.openDialog("Tiket peserta", v.jsx(Ticket, {
-              p: s
-            })),
-            children: s.code
-          }), s.pack, v.jsx(StatusChip, {
-            c: statusColor(s.status),
-            children: s.status
-          }), v.jsxs(v.Fragment, {
-            children: [v.jsx(IconButton, {
-              n: "eye",
-              on: () => state.openDialog("Data peserta", v.jsx("div", {
-                className: "stack",
-                children: [s.name, s.phone, s.email, s.pack, formatPrice(s.paid), ...e.cfg.registrationFields.map(l => l.label + " \xB7 " + (s["field_" + l.key] || "\u2014"))].map((l, c) => v.jsx("p", {
-                  children: l
-                }, c))
-              }))
-            }), allowed('process','check') && v.jsx(ActionButton, {
-              v: "tonal",
-              disabled: s.status === "Keluar",
-              on: () => a(s),
-              children: s.status === "Terdaftar" ? "Check-in" : "Check-out"
-            })]
-          })]))
-        })
-      }), v.jsx("small", {
-        children: "Tabel menampilkan sampel peserta dari total registrasi simulasi."
-      })]
-    })]
-  });
+  const fields=[[L('Semua status','All statuses'),status,setStatus,['Terdaftar','Hadir','Keluar']],
+    [L('Semua paket','All packages'),pack,setPack,event.packages.map(x=>x.name)],
+    [L('Semua biaya','All fees'),fee,setFee,[['free',L('Gratis','Free')],['paid',L('Berbayar','Paid')]]]];
+  const rows=event.people.filter(p=>(!status||p.status===status)&&(!pack||p.pack===pack)&&(!fee||(p.paid>0?'paid':'free')===fee))
+    .map(p=>({key:p.code,searchText:p.phone,raw:[p.name+' · '+p.email,p.code,p.pack,formatPrice(p.paid),p.status,''],
+      ui:[h('button',{className:'user-cell',onClick:()=>showParticipant(p)},initials(p),h('span',null,h('strong',null,p.name),h('small',null,p.email))),
+        h('button',{className:'link-button',onClick:()=>showTicket(p)},p.code),p.pack,localEO(formatPrice(p.paid)),
+        h(StatusChip,{c:statusColor(p.status)},localEO(p.status)),
+        h('div',{className:'row-tools'},h(IconButton,{n:'eye',t:L('Detail peserta','Participant details'),on:()=>showParticipant(p)}),
+          allowed('edit','participants')&&h(IconButton,{n:'edit',t:L('Ubah peserta','Edit participant'),on:()=>editParticipant(p)}),
+          process && h(IconButton,{n:p.status==='Terdaftar'?'login':'logout',t:p.status==='Terdaftar'?'Check-in':'Check-out',disabled:p.status==='Keluar',on:()=>check(p)}))]}));
+  return h('div',{className:'directory roster'},h(PageHeader,{}),
+    h(Stats,{totals:[event.capacity,event.count,event.att,event.att],items:[
+      [L('Terdaftar','Registered'),event.count,L('dari kuota','of capacity'),'users','#7367f0'],
+      ['Check-in',event.att,L('dari pendaftar','of registrations'),'user-check','#28c76f'],
+      [L('Di lokasi','On site'),event.att-event.out,L('dari check-in','of check-ins'),'map-pin','#00bad1'],
+      ['Check-out',event.out,L('dari check-in','of check-ins'),'logout','#ff9f43']]}),
+    state.page==='check'&&process&&h(Panel,null,h(PanelHeader,{n:'Pemindai tiket',d:'Masukkan hasil pindai atau pilih nomor tiket contoh.'}),
+      h('div',{className:'actions'},h('div',{className:'grow'},h(Hh,{freeSolo:true,options:event.people.map(p=>p.code),inputValue:ticket,
+        onInputChange:(_,v)=>scan(v),renderInput:props=>h(Lt,{...props,placeholder:'PTC-1-1001'})})),
+        h(ActionButton,{i:'scan',on:()=>check(event.people.find(p=>p.code===ticket.trim()))},L('Proses tiket','Process ticket')))),
+    h(Panel,{flat:true},h(Filters,{fields,reset:()=>fields.forEach(([, ,set])=>set(''))}),
+      h(DataTable,{title:localEO('Peserta'),rows,extraSearch:[status,pack,fee],
+        controls:allowed('create','participants')&&h(ActionButton,{i:'user-plus',on:addParticipant},L('Tambah peserta','Add participant')),
+        heads:['Peserta','Nomor tiket','Paket',L('Biaya','Fee'),'Status','Aksi']})),
+    h('small',null,L('Tabel menampilkan sampel peserta dari total registrasi simulasi.','The table shows a sample of simulated registrations.')));
 }
-
-export { Participants };

@@ -113,7 +113,7 @@ export function Users({initialRole='',embedded=false}){
         h(IconButton,{n:'edit',t:L('Ubah','Edit'),on:()=>edit(p)}),
         !isOwner(p)&&h(IconButton,{n:p.suspended?'user-check':'cancel',t:p.suspended?L('Aktifkan','Activate'):L('Nonaktifkan','Suspend'),on:()=>toggle(p)}))]}));
   return h('div',{className:'directory'},
-    !embedded && h(Stats,{items:[
+    !embedded && h(Stats,{totals:[all.length,all.length,all.length,all.length],items:[
       [L('Total pengguna','Total users'),all.length,L('Seluruh akun admin dan staf','Admin and staff accounts'),'users','#7367f0'],
       [L('Pengguna aktif','Active users'),enabled,L('Memiliki akses','Access enabled'),'user-check','#28c76f'],
       [L('Administrator','Administrators'),all.filter(p=>p.role.includes('Admin')).length,L('Platform, acara, dan stan','Platform, event and booth'),'shield-check','#00bad1'],

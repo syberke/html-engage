@@ -95,7 +95,7 @@ export function can(page, event = currentEvent()) {
 }
 export const actionsByPage = {
   edit:['edit'], micro:['edit','publish'], packages:['create','edit','delete','export'],
-  participants:['create','export'], attendance:['export'], check:['process','export'],
+  participants:['create','edit','export'], attendance:['export'], check:['process','export'],
   reports:['export'], custom:['create','edit','delete','export'], booths:['create','edit'], eval:[],
   games:['create','edit'], queue:['process','export'], mybooth:['process','export'],
   stock:['create','edit','export'], allocate:['process','export'], evaluation:['export'],

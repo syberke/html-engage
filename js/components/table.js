@@ -1,3 +1,4 @@
+import { InputField } from './input.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from './dashboard.js';
 import { Pagination } from './pagination.js';
@@ -67,8 +68,9 @@ export function DataTable({heads,rows,init=5,searchable=true,controls,title='Dat
   };
   return h('div',{className:'vx-data'},
     searchable && h('div',{className:'data-tools'},
-      h('select',{'aria-label':L('Baris per halaman','Rows per page'),value:size,onChange:e=>{setSize(+e.target.value);setPage(0)}},
-        [...new Set([5,10,25,50,init])].sort((a,b)=>a-b).map(n=>h('option',{key:n},n))),
+      h(InputField,{className:'page-size',v:size,items:[...new Set([5,10,25,50,init])].sort((a,b)=>a-b),
+        SelectProps:{inputProps:{'aria-label':L('Baris per halaman','Rows per page')}},
+        on:value=>{setSize(+value);setPage(0)}}),
       toolbar,h('label',{className:'data-search'},icon('search'),
         h('input',{type:'search',value:search,'aria-label':L('Cari ','Search ')+localEO(title),
           placeholder:L('Cari ','Search ')+localEO(title).toLowerCase()+'…',onChange:e=>setSearch(e.target.value)})),

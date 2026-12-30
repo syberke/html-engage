@@ -23,11 +23,11 @@ export function Events(){
   const controls=!archive && h(ActionButton,{i:'plus',on:()=>navigate('create')},localEO('Create Event'));
   const cap=sumBy(source,'capacity'),total=sumBy(source,'count');
   return h('div',{className:'directory'},
-    h(Stats,{items:[
+    h(Stats,{totals:[state.data.events.length,source.length,cap,total],items:[
       [archive?L('Arsip acara','Archived events'):L('Total acara','Total events'),source.length,
         distinct(x=>x.kind).length+L(' kategori',' categories'),'calendar-event','#7367f0'],
       [L('Diterbitkan','Published'),source.filter(x=>x.status==='Published').length,
-        source.filter(x=>x.status==='Draft').length+L(' draf',' drafts'),'world','#28c76f'],
+        L('dari seluruh acara','of listed events')+' · '+source.filter(x=>x.status==='Draft').length+L(' draf',' drafts'),'world','#28c76f'],
       [L('Pendaftar','Registrations'),total,formatNumber(cap)+L(' kapasitas',' capacity'),'users','#00bad1'],
       [L('Kehadiran','Attendance'),sumBy(source,'att'),L('Peserta check-in','Checked in'),'qrcode','#ff9f43']
     ]}),
