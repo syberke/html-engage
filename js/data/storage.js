@@ -1,3 +1,4 @@
+import {addSamples} from "./samples.js";
 import { createDemoData } from './demo.js';
 import { mount } from '../app.js';
 import { state, activeEvents } from '../core/state.js';
@@ -22,6 +23,7 @@ function mountPreview() {
     }
     data.boothDemoInitialized = true;
   }
+  if(!data.sampleVersion){addSamples(data,createDemoData());saveData()}
   mount();
 }
 

@@ -11,7 +11,7 @@ import { activeSMTP,seal,unlock } from '../core/smtp-profile.js';
 import { StatusChip } from '../components/ui.js';
 
 function initial(){
-  const saved=state.data.smtp||{};
+  const saved=state.data.smtp||{sender:'demo@example.org',name:'PTC Engage Demo',replyTo:'help@example.org'};
   const provider=Object.keys(providers).find(k=>providers[k].host===saved.host)||(saved.host?'custom':'google');
   return {provider,host:saved.host||providers[provider].host,port:saved.port||587,
     sender:saved.sender||'',name:saved.name||'PTC Engage',replyTo:saved.replyTo||''};
