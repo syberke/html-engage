@@ -23,7 +23,7 @@ export const roleName = () => isSuper() ? 'Super Admin' : isManager() ? 'Admin E
 export function previewUsers() {
   const users = new Map();
   for (const person of [...state.data.users.slice(1), ...activeEvents().flatMap(e => e.staff)]) {
-    if (person.role !== 'Super Admin' && person.email)
+    if (person.role !== 'Super Admin' && person.email && !person.suspended && !state.data.users.some(u=>u.email===person.email && u.suspended))
       users.set(JSON.stringify([person.email, person.role]), person);
   }
   return [...users.values()];
@@ -78,7 +78,7 @@ export function allowedBooths(event = currentEvent()) {
 
 export function can(page, event = currentEvent()) {
   if (['portal','login','detail','register','ticket','join','pass','publicquiz'].includes(page)) return true;
-  if (state.guest) return false;
+  if (state.guest || state.preview?.suspended) return false;
   const module = { quiz:'quiz', session:'quiz', draw:'doorprize', participants:'participants',
     booths:'booths', eval:'booths', stock:'merchandise', allocate:'merchandise', evaluation:'merchandise',
     winners:'merchandise', reports:'reports' }[page];
@@ -86,19 +86,44 @@ export function can(page, event = currentEvent()) {
   if (isSuper()) return true;
   if (['home','profile','settings','security','preferences','inbox'].includes(page)) return true;
   if (!event || event.status === 'Archived' || !assignment(event)) return false;
-  if (isBoothAdmin()) {
-    const right = rightsByPage[page];
-    return ['mybooth','queue','bstock','history','manual','redeem','bsession','bquiz','games'].includes(page)
-      && allowedBooths(event).length > 0 && !!state.data.roles.find(r => r.name === 'Admin Booth')?.rights.includes(right);
-  }
-  if (isManager()) return ['workspace','staff','customroles','boothaccess','logs'].includes(page) || Object.hasOwn(rightsByPage, page);
-  const role = event.roles.find(r => r.name === operator().role) ||
-    state.data.roles.find(r => r.name === operator().role);
-  const right = rightsByPage[page];
-  if (!right || !role?.rights?.includes(right)) return false;
-  const scope = assignment(event).scope;
-  if (scope && scope !== event.name && scope !== 'Semua event')
-    return ['mybooth','queue','bstock','history','manual','redeem','bsession','bquiz','games'].includes(page)
-      && allowedBooths(event).length > 0;
+  const role = event.roles?.find(r=>r.name===operator().role) || state.data.roles.find(r=>r.name===operator().role);
+  if(!grants(role,page).includes('view'))return false;
+  const scope=assignment(event).scope;
+  if(isBoothAdmin() || (isStaff() && scope && scope!==event.name && scope!=='Semua event'))
+    return boothPages.includes(page) && allowedBooths(event).length>0;
   return true;
+}
+export const actionsByPage = {
+  edit:['edit'], micro:['edit','publish'], packages:['create','edit','delete','export'],
+  participants:['create','export'], attendance:['export'], check:['process','export'],
+  reports:['export'], custom:['create','edit','delete','export'], booths:['create','edit'], eval:[],
+  games:['create','edit'], queue:['process','export'], mybooth:['process','export'],
+  stock:['create','edit','export'], allocate:['process','export'], evaluation:['export'],
+  bstock:['create','edit','export'], history:['export'], manual:['create','process','delete','export'],
+  redeem:['export'], winners:['process','delete','export'], draw:['process','export'],
+  quiz:['edit'], bquiz:['edit'], session:['process'], bsession:['process'],
+  staff:['create','edit','delete','export'], boothaccess:['create','edit','delete','export'],
+  customroles:['create','edit','delete','export'], logs:['export'], workspace:['publish','export']
+};
+export const boothPages=['mybooth','queue','bstock','history','manual','redeem','bsession','bquiz','games'];
+
+export function rolePages(role){
+  if(role.name==='Admin Booth')return boothPages;
+  if(role.name==='Admin Event'||role.name==='Super Admin')return Object.keys(actionsByPage);
+  return Object.keys(rightsByPage);
+}
+
+export function grants(role,page){
+  if(!role || !rolePages(role).includes(page))return [];
+  if(role.grants)return role.grants[page] || [];
+  return ['Super Admin','Admin Event'].includes(role.name) || role.rights?.includes(rightsByPage[page])
+    ? ['view',...actionsByPage[page]] : [];
+}
+
+export function allowed(action,page=state.page,event=currentEvent()){
+  if(isSuper())return actionsByPage[page] ? ['view',...actionsByPage[page]].includes(action) : true;
+  if(page==='home' && isManager())page='workspace';
+  if(!can(page,event))return false;
+  const role=event?.roles?.find(r=>r.name===operator().role) || state.data.roles.find(r=>r.name===operator().role);
+  return grants(role,page).includes(action);
 }

@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { BoothSelector } from '../components/booth-selector.js';
 import { DataTable } from '../components/table.js';
 import { De, v, Wo } from '../../vendor/runtime.js';
@@ -22,6 +23,7 @@ function QuizSession() {
     p = e.scores ??= [],
     [u, d] = De.useState(t.defaultQuestionDurationSeconds);
   function f(h) {
+    if(!allowed('process'))return;
     let g = i + +(h === c.correctAnswerIndex);
     a(g), n(r + 1), d(t.defaultQuestionDurationSeconds), r + 1 === o.length && (p.push({
       name: s,
@@ -50,7 +52,7 @@ function QuizSession() {
             v: s,
             on: l
           }), v.jsxs(ActionButton, {
-            disabled: !s.trim(),
+            disabled: !allowed('process') || !s.trim(),
             on: () => {
               if (t.mode === "Verified") {
                 let h = currentEvent().people.find(g => g.code.toLowerCase() === s.trim().toLowerCase());

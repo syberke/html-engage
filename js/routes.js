@@ -1,3 +1,5 @@
+import { Users } from './pages/users.js';
+import { Roles } from './pages/roles.js';
 import { BoothDashboard } from './pages/booth-dashboard.js';
 import { isBoothAdmin } from './core/access.js';
 import { StaffDashboard } from './pages/staff-dashboard.js';
@@ -32,7 +34,7 @@ function AdminPage() {
   if (!can(state.page)) return v.jsx(Panel, { children: localEO("Access denied") });
   if (isBoothAdmin() && state.page === 'home') return v.jsx(BoothDashboard, {});
   if (!isSuper() && state.page === 'home') {
-    return v.jsx(isManager() && assignedEvents().length ? EventDashboard : StaffDashboard, {});
+    return v.jsx(isManager() && assignedEvents().length && can("workspace") ? EventDashboard : StaffDashboard, {});
   }
   if (isBoothPage() && !currentBooth()) return v.jsxs(v.Fragment, {
     children: [v.jsx(PageHeader, {}), v.jsxs(Panel, {
@@ -81,11 +83,11 @@ function AdminPage() {
     history: Stock,
     packages: Records,
     staff: Records,
-    customroles: Records,
+    customroles: Roles,
     eventaccess: Records,
     boothaccess: Records,
-    users: Records,
-    roles: Records,
+    users: Users,
+    roles: Roles,
     custom: Records
   };
   const Page = pages[state.page] || Analytics;

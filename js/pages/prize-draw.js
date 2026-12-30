@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { DataTable } from '../components/table.js';
 import { De, v } from '../../vendor/runtime.js';
 import { IconTile, Panel, ActionButton } from '../components/ui.js';
@@ -14,6 +15,7 @@ function PrizeDraw() {
     [r, n] = De.useState("Hadir"),
     [i, a] = De.useState(1);
   function s() {
+    if(!allowed('process'))return;
     let l = e.people.filter(p => (r === "Semua" || p.status === "Hadir") && !e.draws.some(u => u.code === p.code));
     if (i > l.length || i < 1 || !Number.isInteger(+i)) return state.notify("Periksa jumlah pemenang dan peserta yang memenuhi syarat.");
     let c = Array.from({
@@ -56,7 +58,7 @@ function PrizeDraw() {
             v: i,
             on: a
           }), v.jsx(ActionButton, {
-            disabled: !t,
+            disabled: !allowed('process') || !t,
             i: "trophy",
             on: s,
             children: localEO("Mulai undian")

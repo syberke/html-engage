@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { langEO, localEO } from '../i18n/language.js';
 import { isSuper } from '../core/access.js';
 import { ActionButton, Panel, StatusChip, IconButton } from '../components/ui.js';
@@ -55,6 +56,7 @@ function Records() {
       (c.role === 'Super Admin' || (!isSuper() && c.role === 'Admin Event')));
   }
   function s(c) {
+    if(!allowed(c?'edit':'create'))return;
     editRecord((c ? langEO('Ubah ','Edit ') : langEO('Tambah ','Add ')) + localEO(a), i, c ? {
       ...c,
       ...Object.fromEntries((c.rights || []).map(p => [p, true]))
@@ -98,7 +100,7 @@ function Records() {
     children: [v.jsx(PageHeader, {
       global: ["users", "roles"].includes(o),
       n: a,
-      children: v.jsx(ActionButton, {
+      children: allowed('create') && v.jsx(ActionButton, {
         i: "plus",
         on: () => s(),
         children: "Tambah"
@@ -119,12 +121,13 @@ function Records() {
         }) : p === "price" ? formatPrice(c[p]) : p === "quota" ? (c.used || 0) + " / " + c[p] : String(c[p] ?? "\u2014")), v.jsxs(v.Fragment, {
           children: [v.jsx(IconButton, {
             n: "edit",
-            disabled: locked(c),
+            disabled: !allowed('edit') || locked(c),
             on: () => s(c)
           }), v.jsx(IconButton, {
             n: "trash",
-            disabled: locked(c) || (o === 'users' && state.data.events.some(event => event.staff.some(person => person.email === c.email))) || (n && (['Staff','Admin Booth'].includes(c.name) || [...state.data.users, ...state.data.events.flatMap(event => event.staff)].some(user => user.role === c.name))) || !!c.used || o === "packages" && r.length === 1,
+            disabled: !allowed('delete') || locked(c) || (o === 'users' && state.data.events.some(event => event.staff.some(person => person.email === c.email))) || (n && (['Staff','Admin Booth'].includes(c.name) || [...state.data.users, ...state.data.events.flatMap(event => event.staff)].some(user => user.role === c.name))) || !!c.used || o === "packages" && r.length === 1,
             on: () => confirmAction("Hapus data?", c.name, () => {
+              if(!allowed('delete'))return;
               r.splice(r.indexOf(c), 1), logAction("Hapus " + a, { detail:c.name });
             })
           })]

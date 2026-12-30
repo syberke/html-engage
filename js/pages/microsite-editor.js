@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { ActionButton, Panel, icon, IconButton } from '../components/ui.js';
 import { De, v, Oy, My, xu, Qa, ZK, eQ } from '../../vendor/runtime.js';
 import { InputField } from '../components/input.js';
@@ -50,20 +51,22 @@ function MicrositeEditor() {
     }), l(null);
   }
   function y() {
+    if(!allowed('publish'))return;
     e.versions ??= [], e.versions.unshift(structuredClone(e.micro)), e.micro = structuredClone(t), e.draftSite = null, logAction("Microsite dipublikasikan ke portal demo");
   }
   return v.jsxs(v.Fragment, {
     children: [v.jsxs(PageHeader, {
       children: [v.jsx(ActionButton, {
         v: "tonal",
-        i: "device-floppy",
+        i: "device-floppy",disabled:!allowed('edit'),
         on: () => {
+          if(!allowed('edit'))return;
           e.draftSite = t, logAction("Draft microsite disimpan");
         },
         children: localEO("Simpan draft")
       }), v.jsx(ActionButton, {
         i: "world",
-        on: y,
+        on: y,disabled:!allowed('publish'),
         children: localEO("Publish")
       })]
     }), v.jsxs("div", {

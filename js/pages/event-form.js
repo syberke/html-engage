@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { ActionButton, Panel, icon } from '../components/ui.js';
 import { De, v, qK } from '../../vendor/runtime.js';
 import { PageHeader } from '../components/page-header.js';
@@ -41,6 +42,7 @@ function EventForm() {
     assets: h,
     experienceConfig: g
   }) {
+    if(!e && !allowed('edit'))return;
     if (state.data.events.some(y => y.slug === f.slug && (e || y.id !== state.eventId))) {
       n("Slug sudah dipakai event lain."), scrollTo(0, 0);
       return;
@@ -79,7 +81,7 @@ function EventForm() {
         on: () => navigate("events"),
         children: localEO("All Events")
       }), v.jsx(ActionButton, {
-        i: "device-floppy",
+        i: "device-floppy",disabled:!e && !allowed('edit'),
         on: () => document.querySelector(".eventform form").requestSubmit(),
         children: localEO("Simpan")
       })]
@@ -101,7 +103,7 @@ function EventForm() {
           }, f))
         })
       }), v.jsx("div", {
-        className: "s9 eventform",
+        className: "s9 eventform", inert: !e && !allowed('edit') ? true : undefined,
         children: v.jsx(qK, {
           event: u,
           experienceConfig: p?.cfg,

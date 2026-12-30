@@ -40,7 +40,7 @@ function Sidebar() {
       ...links.filter(([id]) => ['events','create'].includes(id)).map(link => o(link)),
       v.jsxs('button', { className: 'navlink subitem' + (workspace ? ' expanded' : ''),
         'aria-expanded': workspace, onClick: () => toggleWorkspace(!workspace),
-        children: langEO('Ruang kerja acara','Event Workspace') }, 'workspace-toggle'),
+        children: [icon('circle'),langEO('Ruang kerja acara','Event Workspace'),v.jsx(AppIcon,{n:'chevron-right',c:'arrow'})] }, 'workspace-toggle'),
       workspace && v.jsx('div', { className: 'workspace-links', children: nested.map(link => o(link)) }, 'subnav'),
       ...links.filter(([id]) => id === 'micro').map(link => o(link))
     ];
@@ -51,7 +51,7 @@ function Sidebar() {
       if (r === 'custom') state.moduleKey = section;
       navigate(r, state.eventId, r === 'edit' ? section : '');
     },
-    children: [i && icon(i), localEO(n)]
+    children: [icon(i || "circle"), localEO(n)]
   }, r + (section || ""));
   return v.jsxs(v.Fragment, {
     children: [v.jsx("div", {

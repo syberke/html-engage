@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { can } from '../core/access.js';
 import { ActionButton, Panel, PanelHeader, IconButton } from '../components/ui.js';
 import { PageHeader } from '../components/page-header.js';
@@ -11,6 +12,7 @@ import { v, hy, Wo } from '../../vendor/runtime.js';
 function Booths() {
   let e = currentEvent();
   function t(o) {
+    if(!allowed(o?'edit':'create'))return;
     editRecord(o ? "Edit Booth" : "Tambah Booth", [["name", "Nama booth"], ["location", "Lokasi"], ["capacity", "Kapasitas antrean", "number"]], o || {
       capacity: 50
     }, r => {
@@ -24,6 +26,7 @@ function Booths() {
   return v.jsxs(v.Fragment, {
     children: [v.jsx(PageHeader, {
       children: v.jsx(ActionButton, {
+        disabled: !allowed('create'),
         i: "plus",
         on: () => t(),
         children: "Tambah Booth"
@@ -36,6 +39,7 @@ function Booths() {
           n: o.name,
           d: o.location || e.location,
           children: v.jsx(IconButton, {
+            disabled: !allowed('edit'),
             n: "edit",
             on: () => t(o)
           })

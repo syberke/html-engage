@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { can } from '../core/access.js';
 import { ActionButton, Panel, IconTile, PanelHeader, StatusChip, IconButton } from '../components/ui.js';
 import { DataTable } from '../components/table.js';
@@ -18,6 +19,7 @@ function Participants() {
     [r, n] = De.useState(""),
     i = e.people.filter(s => t === "Semua" || s.status === t);
   function a(s) {
+    if(!allowed('process','check'))return;
     if (!s) return state.notify("Nomor tiket tidak ditemukan.");
     if (s.status === "Keluar") return state.notify("Peserta telah check-out.");
     const previous = s.status;
@@ -25,7 +27,7 @@ function Participants() {
   }
   return v.jsxs(v.Fragment, {
     children: [v.jsx(PageHeader, {
-      children: can("participants") && v.jsx(ActionButton, {
+      children: allowed('create','participants') && v.jsx(ActionButton, {
         on: () => state.openDialog("Registrasi manual", v.jsx(Registration, {
           admin: true
         }), "md"),
@@ -51,7 +53,7 @@ function Participants() {
             })]
           }, s))
         })
-      }), state.page === "check" && v.jsxs(Panel, {
+      }), state.page === "check" && allowed('process') && v.jsxs(Panel, {
         children: [v.jsx(PanelHeader, {
           n: "Pemindai tiket",
           d: "Masukkan hasil pindai atau pilih nomor tiket contoh."
@@ -110,7 +112,7 @@ function Participants() {
                   children: l
                 }, c))
               }))
-            }), can("check") && v.jsx(ActionButton, {
+            }), allowed('process','check') && v.jsx(ActionButton, {
               v: "tonal",
               disabled: s.status === "Keluar",
               on: () => a(s),

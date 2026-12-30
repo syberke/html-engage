@@ -1,3 +1,5 @@
+import { EventCard } from './event-card.js';
+import { eventStatus } from '../core/state.js';
 import { eventTeam } from './team.js';
 import { langEO } from '../i18n/language.js';
 import { DataTable } from './table.js';
@@ -22,15 +24,17 @@ function changeEventStatus(e, t) {
 
 function EventTable({
   list: e,
-  mini: t
+  mini: t, cards,toolbar,controls,extraSearch
 }) {
   return v.jsx(DataTable, {
     title: "Event",
-    searchable: !t,
+    searchable: !t,toolbar,controls,extraSearch,
+    card: cards ? row=>v.jsx(EventCard,{e:row.event,admin:true}):null,
     heads: ["Event", langEO("Ketua", "Leader"), langEO("Tim", "Team"), "Tanggal", "Kuota", t ? "Check-in" : "Akses", "Status", "Aksi"],
     rows: e.map(o => {
       const { leader, team, names } = eventTeam(o);
-      return tableCell([o.name, leader, names, formatDate(o.startAtUtc), o.count, t ? o.att : o.accessMode, o.status, ""], [v.jsxs("div", {
+      const status=t?o.status:eventStatus(o);
+      return {key:o.id,event:o,searchText:[o.kind,o.location].join(" "),...tableCell([o.name, leader, names, formatDate(o.startAtUtc), o.count, t ? o.att : o.accessMode, status, ""], [v.jsxs("div", {
       className: "flex pointer",
       onClick: () => navigate("workspace", o.id),
       children: [v.jsx("img", {
@@ -56,8 +60,8 @@ function EventTable({
         variant: "determinate"
       })]
     }), t ? formatNumber(o.att) : o.accessMode, v.jsx(StatusChip, {
-      c: statusColor(o.status),
-      children: o.status
+      c: statusColor(status),
+      children: status
     }), o.status === "Archived" ? v.jsx(ActionButton, {
       v: "tonal",
       on: () => changeEventStatus(o, "Draft"),
@@ -90,7 +94,7 @@ function EventTable({
           })]
         }))
       })]
-    })]);
+    })])};
     })
   });
 }

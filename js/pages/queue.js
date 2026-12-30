@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { ActionButton, Panel, IconTile, StatusChip, IconButton } from '../components/ui.js';
 import { BoothSelector } from '../components/booth-selector.js';
 import { DataTable } from '../components/table.js';
@@ -51,6 +52,7 @@ function Queue() {
   return v.jsxs(v.Fragment, {
     children: [v.jsxs(PageHeader, {
       children: [v.jsx(BoothSelector, {}), v.jsx(ActionButton, {
+        disabled: !allowed('process'),
         i: "plus",
         on: () => navigate("join"),
         children: localEO("Daftar antrean")
@@ -128,7 +130,7 @@ function Queue() {
                 children: a.review
               })),
               children: [a.rating, " \u2605"]
-            }) : "\u2014", l < 3 ? v.jsxs("div", {
+            }) : "\u2014", !allowed('process') ? '—' : l < 3 ? v.jsxs("div", {
               className: "actions",
               children: [l === 2 && v.jsxs(v.Fragment, {
                 children: [v.jsx(PrizeCard, {

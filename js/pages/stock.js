@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { ActionButton, Panel, IconTile, StatusChip, IconButton, PanelHeader } from '../components/ui.js';
 import { BoothSelector } from '../components/booth-selector.js';
 import { DataTable } from '../components/table.js';
@@ -16,6 +17,7 @@ function Stock() {
     r = t ? o.stock : e.stock,
     n = t ? o.log : e.moves;
   function i() {
+    if(!allowed('create'))return;
     editRecord("Tambah merchandise", [["name", "Nama"], ["sku", "SKU"], ["category", "Kategori"], ["unit", "Satuan"], ["qty", "Stok awal", "number"]], {
       unit: "pcs"
     }, l => {
@@ -24,6 +26,7 @@ function Stock() {
     });
   }
   function a(l) {
+    if(!allowed('edit'))return;
     editRecord("Sesuaikan stok \xB7 " + l.name, [["type", "Jenis", ["Restock", "Correction", "PhysicalCount"]], ["qty", "Jumlah masuk atau stok akhir", "number"], ["reason", "Alasan"]], {}, c => {
       let p = c.type === "Restock" ? l.qty + c.qty : c.qty;
       const previous = l.qty;
@@ -32,6 +35,7 @@ function Stock() {
     });
   }
   function s(l) {
+    if(!allowed('process','allocate'))return;
     if (!o) return state.notify("Buat booth terlebih dulu.");
     editRecord("Alokasi \xB7 " + l.name, [["booth", "Booth", e.booths.map((c, p) => ({
       id: p,
@@ -52,7 +56,7 @@ function Stock() {
   }
   return v.jsxs(v.Fragment, {
     children: [v.jsxs(PageHeader, {
-      children: [t && v.jsx(BoothSelector, {}), ["stock", "bstock"].includes(state.page) && v.jsx(ActionButton, {
+      children: [t && v.jsx(BoothSelector, {}), allowed('create') && v.jsx(ActionButton, {
         i: "plus",
         on: i,
         children: "Tambah barang"
@@ -76,11 +80,11 @@ function Stock() {
             children: l.qty
           }), l.unit, v.jsxs("div", {
             className: "actions",
-            children: [!t && v.jsx(ActionButton, {
+            children: [!t && allowed('process','allocate') && v.jsx(ActionButton, {
               v: "tonal",
               on: () => s(l),
               children: "Alokasi"
-            }), v.jsx(IconButton, {
+             }), allowed('edit') && v.jsx(IconButton, {
               n: "adjustments",
               on: () => a(l)
             })]

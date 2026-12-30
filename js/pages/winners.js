@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { ActionButton, Panel, StatusChip, IconButton } from '../components/ui.js';
 import { BoothSelector } from '../components/booth-selector.js';
 import { DataTable } from '../components/table.js';
@@ -21,7 +22,7 @@ function Winners() {
     }) => state.page !== "redeem" || !r.state || r.state === "delivered");
   return v.jsxs(v.Fragment, {
     children: [v.jsxs(PageHeader, {
-      children: [t && v.jsx(BoothSelector, {}), state.page === "manual" && v.jsx(ActionButton, {
+      children: [t && v.jsx(BoothSelector, {}), state.page === "manual" && allowed('create') && v.jsx(ActionButton, {
         i: "gift",
         on: () => state.openDialog("Catat hadiah manual", v.jsx(PrizeForm, {})),
         children: localEO("Catat hadiah")
@@ -43,13 +44,14 @@ function Winners() {
           }), i === "awarded" ? v.jsxs(v.Fragment, {
             children: [v.jsx(ActionButton, {
               v: "tonal",
+              disabled: !allowed('process'),
               on: () => state.openDialog("Konfirmasi penyerahan", v.jsx(PrizeRow, {
                 x: r,
                 b: n
               })),
               children: "Serahkan"
             }), v.jsx(IconButton, {
-              n: "x",
+              n: "x", disabled: !allowed('delete'),
               on: () => editRecord("Batalkan hadiah", [["reason", "Alasan pembatalan"]], {}, s => {
                 r.state = "cancelled", n.stock.find(l => l.name === r.item).qty += r.qty, n.log.unshift(["Pembatalan", r.item, r.qty, s.reason]);
               })

@@ -1,0 +1,156 @@
+/* Public Sans is bundled with Engage. */
+.directory,.user-detail,.permission-form,.rail .navscroll,.vx-data {font-family:"Public Sans",sans-serif;font-size:15px;line-height:1.48}
+body .rail .navscroll .navlink {font-size:15px;font-weight:400}
+body .rail .navscroll .navlink.subitem,body .rail .navscroll .workspace-links .navlink.subitem {font-size:14px;padding:9px 14px 9px 18px;gap:12px}
+body .rail .navscroll .navlink.subitem>i.tabler-circle {width:10px;height:10px;margin:0 5px}
+body .rail .navscroll .navlink.subitem.active>i.tabler-circle {mask-image:radial-gradient(circle,#000 67%,transparent 70%);border-radius:50%;transform:scale(.78)}
+.rail .navscroll .workspace-links {margin-left:17px;border:none}
+.rail .navscroll .subitem[aria-expanded]::after {display:none}
+.directory {display:grid;gap:24px;grid-template-columns:minmax(0,1fr);--heading:color-mix(in srgb,var(--ink) 80%,#706b91)}
+.list-stats,.role-cards,.data-cards,.filter-fields,.user-detail {display:grid;gap:22px;min-width:0}
+.list-stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+.list-stats>.full,.role-cards>.full {grid-column:auto;min-width:0}
+body .directory .stat-box .MuiCardContent-root {padding:20px}
+.stat-inner {display:flex;justify-content:space-between;gap:8px;color:var(--heading)}
+.stat-inner strong {display:block;font-size:26px;font-weight:550;line-height:1.3;margin:4px 0}
+.stat-inner small {font-size:13px;line-height:1.35;display:block}
+.stat-icon {display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:7px;flex:none;width:42px;height:42px}
+.stat-icon i {width:25px;height:25px}
+.list-filters {padding:21px 24px 24px;border-bottom:1px solid var(--line)}
+.list-filters h2,.role-cards h2 {color:var(--heading)}
+.filter-fields {grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));margin-top:18px}
+.filter-fields select,.data-tools select,.data-search,.permission-form input:not([type=checkbox]) {
+  font:inherit;font-size:14px;color:var(--ink);background:var(--paper);height:38px;border-radius:6px;
+  border:1px solid color-mix(in srgb,var(--ink) 21%,transparent);padding:7px 11px;max-width:100%;min-width:0
+}
+:is(.filter-fields select,.data-tools select,.data-search,.permission-form input:not([type=checkbox])):focus-within {border-color:var(--p);outline:1px solid var(--p)}
+.data-tools,.data-search,.selected-bar,.view-switch,.user-cell,.role-cell,.row-tools,.card-select,.permission-tabs,.role-tags {display:flex;align-items:center;gap:10px}
+.data-tools {padding:18px 22px;flex-wrap:wrap;gap:12px}
+.data-tools select {width:76px}
+.data-tools>.MuiButton-root {white-space:nowrap}
+.data-search {margin-left:auto;width:min(240px,100%);color:var(--mute);gap:7px}
+.data-search i.iconify {height:18px;width:18px}
+.data-search input {background:none;outline:none;width:100%;min-width:0;font:inherit;color:var(--ink);border:0}
+.selected-bar {padding:10px 22px;background:var(--tone);font-size:14px;flex-wrap:wrap}
+.selected-bar button:last-child,.link-button,.list-filters button {color:var(--p);border:0;background:none;padding:0;font-size:14px;font-weight:500}
+.selected-bar button:last-child {margin-left:auto}
+.view-switch {border:1px solid var(--line);padding:3px;gap:2px;border-radius:7px}
+.view-switch button,.dt-expand,.role-tags button,.permission-tabs button {border:none;background:none;border-radius:5px;color:var(--mute);padding:5px 9px}
+.view-switch button[aria-pressed=true],.role-tags button,.permission-tabs button[aria-pressed=true] {color:var(--p);background:var(--tone)}
+.data-scroll,.permission-scroll {overflow-x:auto;max-width:100%}
+.vx-data {min-width:0;container-type:inline-size;color:var(--ink)}
+.vx-table,.permission-grid {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.vx-table :is(td,th),.permission-grid :is(td,th) {border-top:1px solid var(--line);vertical-align:middle;padding:13px 11px;line-height:1.45}
+.vx-table th,.permission-grid th {background:color-mix(in srgb,var(--bg) 75%,var(--paper));font-size:12px;letter-spacing:.55px;text-transform:uppercase;font-weight:550}
+.vx-table th button {border:0;padding:0;display:flex;align-items:center;gap:4px;color:inherit;letter-spacing:inherit;background:none;text-transform:inherit;font:inherit;text-align:left}
+.vx-table th button i.iconify {width:13px;height:13px;opacity:.55}
+.vx-table tr:is(.picked,:hover) td {background:color-mix(in srgb,var(--p) 5%,transparent)}
+.vx-table .dt-select {width:42px;padding-left:20px;padding-right:5px}
+.vx-check {width:17px;height:17px;accent-color:var(--p);margin:0;vertical-align:middle;cursor:pointer;flex:none}
+.vx-table .dt-actions {white-space:nowrap;text-align:right;padding-right:18px}
+.vx-table td.dt-actions .MuiIconButton-root {padding:6px}
+.dt-actions .actions {flex-wrap:wrap;justify-content:flex-end}
+.vx-table .dt-primary b,.vx-table .dt-primary strong {font-weight:550;font-size:14.5px}
+.vx-table .dt-primary small,.user-cell small {display:block;font-size:12.5px}
+.vx-table td {overflow-wrap:anywhere}
+.vx-table .dt-primary .wrap {max-width:260px}
+.vx-table .thumb {width:45px;height:36px;object-fit:cover}
+.user-cell {border:0;background:none;color:inherit;text-align:left;padding:0;gap:12px;overflow-wrap:anywhere}
+.user-cell:hover strong {color:var(--p)}
+.user-cell .team-face {width:40px;height:40px;border:0;flex:none}
+.role-cell {gap:7px}
+.role-cell i {color:var(--p)}
+.row-tools {justify-content:end;gap:1px}
+.empty-data {text-align:center;padding:28px}
+.vx-data .table-footer {border-top:1px solid var(--line);padding:16px 20px}
+.vx-data .table-footer small {font-size:14px}
+.vx-data .table-footer nav button {font-size:14px}
+.dt-expand {display:none}
+.data-cards {padding:0 22px 22px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+.data-card {position:relative;min-width:0}
+.data-card>.MuiCard-root {height:100%;border:1px solid var(--line);box-shadow:none}
+.data-card img.cover {height:146px;object-fit:cover;width:100%}
+.data-card>.vx-check {position:absolute;left:15px;top:15px;z-index:1;outline:4px solid white;border-radius:3px}
+.card-select {padding:0 22px 16px;font-size:14px}
+.role-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+.role-cards h2 {margin:13px 0 1px}
+.role-cards .row {min-height:34px;color:var(--mute);font-size:14px}
+.add-role {background:var(--tone);border:1px dashed color-mix(in srgb,var(--p) 55%,transparent);border-radius:var(--eo-surface-radius);color:var(--p);display:flex;justify-content:center;align-items:center;gap:12px;font-size:16px;font-weight:550;min-height:124px}
+.add-role i.iconify {width:38px;height:38px}
+.role-tags,.permission-tabs {flex-wrap:wrap;gap:6px}
+.role-tags button {font-size:12px}
+.permission-tabs button {font-size:14px;font-weight:500;padding:8px 14px}
+.permission-tabs button[aria-pressed=true] {background:var(--p);color:white;box-shadow:0 2px 5px #7367f043}
+.permission-form {display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.permission-form>label {display:grid;gap:5px;font-size:13px}
+.permission-form .row {flex-wrap:wrap}
+.permission-form .row input {max-width:190px}
+.permission-scroll {max-height:43dvh}
+.permission-grid :is(td,th) {padding:10px 8px;text-align:center;white-space:nowrap}
+.permission-grid th {position:sticky;top:0;z-index:1;text-transform:none;font-weight:550;font-size:13px;letter-spacing:0}
+.permission-grid :is(td,th):first-child {text-align:left;width:30%;white-space:normal;min-width:150px}
+.permission-grid label {display:flex;align-items:center;gap:8px}
+.permission-grid th label {justify-content:center}
+.permission-form .actions {justify-content:center}
+.user-detail {grid-template-columns:minmax(220px,1fr) minmax(0,1.7fr)}
+.user-summary {display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.user-summary .team-face {width:90px;height:90px;border-radius:9px}
+.user-summary dl {width:100%;text-align:left;font-size:14px;border-block:1px solid var(--line);padding-block:10px}
+.user-summary dl div {display:flex;gap:10px;justify-content:space-between;margin:8px 0}
+.user-summary dt {color:var(--mute)}
+.user-summary dd {margin:0;overflow-wrap:anywhere;text-align:right}
+.user-summary .actions {flex-wrap:wrap;justify-content:center}
+.detail-panel {min-width:0}
+.detail-panel .account-tabs {margin-bottom:16px}
+[data-dark] :is(.role-tags button,.link-button,.add-role,.view-switch button[aria-pressed=true],.list-filters button) {color:#b7afff}
+@media(max-width:1220px){
+  .list-stats,.role-cards {gap:14px}
+  body .directory .stat-box .MuiCardContent-root {padding:16px}
+}
+@media(max-width:960px){
+  .list-stats,.role-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .directory {gap:16px}
+}
+@media(max-width:680px){
+  .user-detail,.role-cards,.filter-fields {grid-template-columns:minmax(0,1fr)}
+  .list-filters,.data-tools {padding:16px}
+  .filter-fields {gap:10px}
+  .list-stats {gap:10px}
+  .stat-inner {position:relative;display:block;font-size:14px}
+  .stat-icon {position:absolute;right:0;top:22px;width:28px;height:28px}
+  .stat-icon i.iconify {width:19px;height:19px}
+  .stat-inner small {font-size:12px}
+  .stat-inner strong {font-size:22px}
+  .stat-inner span:first-child {font-size:13px}
+  .permission-tabs button {font-size:13px;padding:7px 10px}
+}
+@container (max-width:780px){
+  .vx-table.collapsible tr {display:grid;grid-template-columns:40px minmax(0,1fr) auto;border-top:1px solid var(--line);align-items:center}
+  .vx-table.collapsible :is(td,th) {border:0;padding:12px 6px;min-width:0}
+  .vx-table.collapsible .dt-select {padding-left:14px}
+  .vx-table.collapsible .dt-actions {padding-right:10px;white-space:normal;max-width:155px}
+  .vx-table.collapsible .dt-detail {display:none}
+  .vx-table.collapsible .expanded-row .dt-detail {display:flex;grid-column:1/-1;justify-content:space-between;gap:14px;padding:8px 16px;align-items:center}
+  .vx-table.collapsible .expanded-row .dt-detail:before {content:attr(data-label);font-weight:550}
+  .vx-table.collapsible .dt-primary {display:flex;align-items:center;gap:4px}
+  .dt-primary .dt-expand {display:inline-flex;padding:2px;color:var(--p)}
+  .dt-actions {grid-row:1;grid-column:3}
+  .vx-table.collapsible tr.picked {background:var(--tone)}
+  .vx-table.collapsible tr.picked td {background:none}
+  .vx-table .dt-primary .flex,.user-cell,.user-cell>span:not(.team-face) {min-width:0}
+  body main table.collapsible:has(.team-stack) .wrap {min-width:0}
+  .vx-data .table-footer {justify-content:center;padding:14px 10px;gap:12px}
+  .vx-data .table-footer small {width:100%;text-align:center}
+}
+@container (max-width:520px){
+  .data-search {order:-1;width:100%}
+  .vx-table .dt-primary .thumb,.vx-table .dt-primary .team-face,.vx-table .dt-primary small {display:none}
+  .vx-table.collapsible td.dt-actions .MuiIconButton-root {padding:4px}
+  .vx-table.collapsible .dt-actions {max-width:110px}
+  .vx-table .dt-actions button.MuiButton-root {font-size:12px!important;white-space:normal;padding:6px}
+  .data-tools {gap:8px}
+  .data-tools select {width:58px}
+  .data-tools .MuiButton-root {padding:6px 10px;font-size:13px!important}
+  .vx-table .dt-select {padding-left:9px}
+  .vx-table td {padding-inline:6px}
+}

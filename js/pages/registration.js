@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { De, v, rC, JT, tC, Qa, Wo } from '../../vendor/runtime.js';
 import { DynamicForm } from '../components/form.js';
 import { InputField } from '../components/input.js';
@@ -23,6 +24,7 @@ function Registration({
     c(String(Math.floor(Math.random() * 9e5 + 1e5))), r(1);
   }
   function f() {
+    if(e && !allowed('create','participants'))return;
     if (t.count >= t.capacity || p.used >= p.quota) return state.notify("Kuota habis");
     let h = {
       ...n,

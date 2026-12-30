@@ -1,3 +1,5 @@
+import { DataTable } from './table.js';
+import { allowed } from '../core/access.js';
 import { De, Ff, io } from '../../vendor/runtime.js';
 import { icon } from './ui.js';
 import { vxH as h, vxDate, vxDay } from './dashboard.js';
@@ -56,10 +58,7 @@ export function CardActions({ name, period, file, rows }) {
   function details() {
     state.openDialog(name, h('div', { className: 'metric-detail' },
       h('p', null, period.range),
-      h('table', null, h('thead', null, h('tr', null, head.map((label, i) => h('th', { key: i }, label)))),
-        h('tbody', null, data.map((row, index) => h('tr', { key: index },
-          row.map((cell, i) => h('td', { key: i }, typeof cell === 'number' ? formatNumber(cell) : cell)))))),
-      !data.length && h('p', null, L('Tidak ada data.', 'No data.'))), 'sm');
+      h(DataTable,{heads:head,title:name,searchable:false,rows:data.map(row=>({raw:row,ui:row.map(cell=>typeof cell==='number'?formatNumber(cell):cell)}))})), 'sm');
   }
   return h(De.Fragment, null, h('button', {
     className: 'period-trigger', 'aria-label': L('Opsi ', 'Options for ') + name,
@@ -69,7 +68,7 @@ export function CardActions({ name, period, file, rows }) {
     anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
     transformOrigin: { vertical: 'top', horizontal: 'right' }
   }, h(io, { onClick: () => { setAnchor(null); details(); } }, icon('eye'), L('Lihat rincian', 'View details')),
-  h(io, { onClick: () => {
+  allowed("export") && h(io, { onClick: () => {
     setAnchor(null);
     downloadRows(file + '-' + vxDate(period.start) + '_' + vxDate(period.end), rows);
   } }, icon('download'), L('Unduh CSV', 'Download CSV'))));

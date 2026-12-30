@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { ActionButton, Panel, PanelHeader, IconButton, StatusChip } from '../components/ui.js';
 import { BoothSelector } from '../components/booth-selector.js';
 import { PageHeader } from '../components/page-header.js';
@@ -10,6 +11,7 @@ import { v } from '../../vendor/runtime.js';
 function Games() {
   let e = currentBooth();
   function t(o) {
+    if(!allowed(o?'edit':'create'))return;
     editRecord("Konfigurasi Game", [["name", "Nama game"], ["mode", "Jenis hadiah", ["Poin", "Tanpa hadiah", "Made to Stock"]], ["capacity", "Pemain per sesi", "number"], ["duration", "Durasi (menit)", "number"], ["max", "Skor maksimum", "number", true], ["prize", "Hadiah", e.stock.map(r => r.name), true], ["min", "Batas skor hadiah", "number", true]], o || {
       mode: "Poin",
       max: 100,
@@ -25,6 +27,7 @@ function Games() {
   return v.jsxs(v.Fragment, {
     children: [v.jsxs(PageHeader, {
       children: [v.jsx(BoothSelector, {}), v.jsx(ActionButton, {
+        disabled: !allowed('create'),
         i: "plus",
         on: () => t(),
         children: "Tambah game"
@@ -36,6 +39,7 @@ function Games() {
         children: [v.jsx(PanelHeader, {
           n: o.name,
           children: v.jsx(IconButton, {
+            disabled: !allowed('edit'),
             n: "edit",
             on: () => t(o)
           })

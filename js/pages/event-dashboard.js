@@ -1,3 +1,4 @@
+import { allowed } from '../core/access.js';
 import { can } from '../core/access.js';
 import { useDashboardPeriod } from '../components/period.js';
 import { snapshot, seriesFor } from '../core/analytics.js';
@@ -34,6 +35,7 @@ function VXNotice({
     L = langEO,
     [message, set] = De.useState(event.dashboardNotice || "");
   function save(text) {
+    if(!allowed('publish','workspace'))return;
     const previous = event.dashboardNotice;
     event.dashboardNotice = text;
     state.closeDialog();
@@ -168,20 +170,20 @@ function EventDashboard() {
     s: "s4"
   }, vxHead(L("Aksi cepat", "Quick actions")), h("div", {
     className: "stack"
-  }, can("participants") && h(ActionButton, {
+  }, allowed('create','participants') && h(ActionButton, {
     i: "user-plus",
     on: add
-  }, L("Tambah peserta", "Add participant")), h(ActionButton, {
+  }, L("Tambah peserta", "Add participant")), can('check') && h(ActionButton, {
     i: "qrcode",
     v: "tonal",
     on: () => navigate("check")
-  }, L("Masuk & Keluar", "Check-in & Out")), h(ActionButton, {
+  }, L("Masuk & Keluar", "Check-in & Out")), allowed('publish','workspace') && h(ActionButton, {
     i: "bell",
     v: "tonal",
     on: () => state.openDialog(L("Pengumuman", "Announcement"), h(VXNotice, {
       event: source
     }))
-  }, L("Pengumuman", "Announcement")), h(ActionButton, {
+  }, L("Pengumuman", "Announcement")), can('micro') && h(ActionButton, {
     i: "world",
     v: "tonal",
     on: () => navigate("micro")
@@ -202,9 +204,9 @@ function EventDashboard() {
     style: {
       marginBottom: 9
     }
-  }, h("h3", null, p.name), h("small", null, formatNumber(p.used) + " / " + formatNumber(p.quota))), vxProgress(vxPct(p.used, p.quota), palette[i % 5]))))), h(Panel, {
+  }, h("h3", null, p.name), h("small", null, formatNumber(p.used) + " / " + formatNumber(p.quota))), vxProgress(vxPct(p.used, p.quota), palette[i % 5]))))), can("participants") && h(Panel, {
     s: "s4"
-  }, vxHead(L("Aktivitas peserta", "Participant activity"), L("Sampel peserta", "Participant sample")), actions.length ? vxTimeline(actions.map(p => [p.name, localEO(p.status) + " · " + p.code])) : h("p", null, L("Belum ada aktivitas", "No activity yet"))), h(Panel, {
+  }, vxHead(L("Aktivitas peserta", "Participant activity"), L("Sampel peserta", "Participant sample")), actions.length ? vxTimeline(actions.map(p => [p.name, localEO(p.status) + " · " + p.code])) : h("p", null, L("Belum ada aktivitas", "No activity yet"))), can("participants") && h(Panel, {
     flat: true
   }, h("div", {
     className: "pad"
@@ -214,7 +216,7 @@ function EventDashboard() {
     v: "text",
     on: () => navigate("participants")
   }, L("Lihat semua", "View all"))), h("small", null, L("Tabel dan ekspor memuat sampel peserta.", "Table and export contain sample participants."))), h(DataTable, {
-    title: registered,
+    scope: 'participants',title: registered,
     heads: [L("Peserta", "Participant"), L("Kode tiket", "Ticket code"), L("Paket", "Package"), "Status"],
     rows: people.map(p => tableCell([p.name, p.code, p.pack, p.status], [p.name, p.code, p.pack, h(StatusChip, {
       c: statusColor(p.status)
