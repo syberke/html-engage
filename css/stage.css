@@ -111,3 +111,5 @@ body .rail .navscroll .staff-links>summary{box-sizing:border-box;margin:0}
 .role-cell .tabler-user{color:#28b66c}
 .role-cell .tabler-building-store{color:#ed9030}
 .role-cell .tabler-shield-check{color:#7367f0}
+.rail .navscroll .staff-links .workspace-links{grid-template-columns:minmax(0,1fr)}
+.rail .navscroll .staff-links :is(.workspace-links,.navlink){box-sizing:border-box}
