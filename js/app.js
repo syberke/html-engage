@@ -30,7 +30,7 @@ function App() {
     };
     return document.addEventListener("keydown", l), () => document.removeEventListener("keydown", l);
   }, []), De.useEffect(() => {
-    document.title = "PTC Engage \xB7 " + localEO(menuItems.find(l => l[0] === state.page)?.[1] || "Event"), state.section && document.getElementById(state.section)?.scrollIntoView();
+    document.title = "PTC Engage \xB7 " + localEO(menuItems.find(l => l[0] === state.page)?.[1] || "Event"), !["edit","create"].includes(state.page) && state.section && document.getElementById(state.section)?.scrollIntoView();
   }, [t, state.english]);
   const isPublic = publicPages.includes(state.page);
   return v.jsxs(v.Fragment, {
@@ -41,7 +41,7 @@ function App() {
           children: [v.jsx(Navbar, {}), v.jsx("div", {
             className: state.page === "home" ? undefined : "engage-page page-" + state.page,
             children: v.jsx(AdminPage, {})
-          }, t), v.jsxs("footer", {
+          }, ["edit","create"].includes(state.page) ? state.page + state.eventId : t), v.jsxs("footer", {
             className: "row",
             children: [v.jsx("span", {
               children: "PTC Engage \xB7 2026"

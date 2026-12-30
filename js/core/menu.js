@@ -7,6 +7,7 @@ const profile = ['profile', menuIcon('profile'), null, 'Profil Akun'];
 const sections = [
   ['edit', 'Event Information', 'event-information'],
   ['edit', 'Event Modules', 'event-modules'],
+  ['edit', 'Registration fields', 'registration-fields'],
   ['edit', 'Schedule & Capacity', 'schedule-capacity'],
   ['edit', 'Registration Configuration', 'registration-access'],
   ['edit', 'Branding & Visual', 'branding-visual'],
