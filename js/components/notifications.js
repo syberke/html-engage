@@ -15,6 +15,7 @@ function NoticeEO({
   const [anchor, set] = De.useState(null);
   const demos = [["Publikasi event Mandalika", "Mandalika event published", "Event sudah tampil di portal peserta", "The event is live on the participant portal", "1 jam lalu", "1h ago", "photo"], ["Alokasi stok Tumbler", "Tumbler stock allocated", "Alokasi merchandise telah diperbarui", "Merchandise allocation was updated", "12 jam lalu", "12h ago", "ST"], ["Konfigurasi antrean Experience Zone", "Experience Zone queue", "Pengaturan antrean telah disimpan", "Queue settings were saved", "28 Des, 08.26", "Dec 28, 8:26 AM", "users"], ["Laporan bulanan", "Monthly report", "Laporan kehadiran tersedia", "Attendance report is available", "27 Des, 10.30", "Dec 27, 10:30 AM", "chart-bar"], ["Registrasi berhasil", "Registration approved", "Peserta baru telah terdaftar", "A new participant has registered", "26 Des, 12.17", "Dec 26, 12:17 PM", "MG"], ["Jadwal diperbarui", "Schedule updated", "Agenda event berhasil disimpan", "Event agenda saved", "25 Des, 10.00", "Dec 25, 10:00 AM", "calendar-event"]];
   const prefs=isSuper()?state.data:localAccount();
+  const [query,search]=De.useState('');
   const own=new Set(prefs.notes);
   const settings=operator();
   let notes = state.data.logs.map((name, i) => ({
@@ -36,6 +37,7 @@ function NoticeEO({
   const unread = id => id > (prefs.seenNotes ?? (isSuper()?1:0)) && !prefs.readNotes?.includes(id),
     count = notes.filter(x => unread(x.id)).length;
   if (full && showUnread) notes=notes.filter(x=>unread(x.id));
+  if(query)notes=notes.filter(({name,d,id})=>[name,...(d||[]),state.data.activityMeta?.[id]?.detail,state.data.activityMeta?.[id]?.actor].join(' ').toLowerCase().includes(query.toLowerCase()));
   function save() {
     saveData();
     state.refresh();
@@ -56,7 +58,7 @@ function NoticeEO({
     }
   }, icon("reicon:envelope-open"))), De.default.createElement("div", {
     className: full ? "" : "noticeScroll"
-  }, !notes.length && De.default.createElement("p", {
+  }, De.default.createElement('input',{className:'notice-find',type:'search',placeholder:langEO('Cari notifikasi','Search notifications'),value:query,onChange:e=>search(e.target.value)}), !notes.length && De.default.createElement("p", {
     style: {
       padding: 20
     }
@@ -69,6 +71,11 @@ function NoticeEO({
     key: id
   }, De.default.createElement("button", {
     onClick: () => {
+      set(null);
+      const meta=state.data.activityMeta?.[id];
+      state.openDialog(d?langEO(d[0],d[1]):name,De.default.createElement('div',{className:'stack'},
+        De.default.createElement('p',null,meta?.detail||(d?langEO(d[2],d[3]):name)),
+        De.default.createElement('small',null,[meta?.actor,stampEO(state.data.noteTimes?.[id])||(d&&langEO(d[4],d[5]))].filter(Boolean).join(' · '))));
       if (unread(id)) {
         (prefs.readNotes ??= []).push(id);
         save();

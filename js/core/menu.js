@@ -45,7 +45,7 @@ const adminMenu = [
   ]],
   stock, booths, ['mybooth', menuIcon('booths'), null, 'Booth Saya'], ...attendance,
   ['ADMINISTRATION'],
-  ['users', menuIcon('users'), null, 'Users'], ['roles', menuIcon('roles'), null, 'Roles & Permissions'],
+  ['users', menuIcon('users'), null, 'Users'], ['Roles & Permissions',menuIcon('roles'),[['roles','Roles'],['permissions','Permissions']]],
   ['archive', menuIcon('archive'), null, 'Event Archive'], logs, reports,
   settings, portal
 ];

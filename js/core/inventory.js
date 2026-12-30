@@ -2,7 +2,7 @@ export const inventoryStatus=item=>!item.qty?'empty':item.qty<=(item.limit??10)?
 const compare=str=>str?.trim().toLowerCase();
 export function validQuantity(value){return Number.isSafeInteger(value)&&value>=0}
 export function adjust(item,log,mode,qty,note){
-  const after=mode==='Restock'?item.qty+qty:qty;
+  const after=mode==='Restock'?item.qty+qty:mode==='Reduce'?item.qty-qty:qty;
   if(!validQuantity(qty)||!validQuantity(after)||!note.trim()||after===item.qty)return false;
   log.unshift([mode,item.name,after-item.qty,note.trim(),Date.now()]);
   item.qty=after;

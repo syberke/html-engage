@@ -78,6 +78,7 @@ function AccountDetails() {
 }
 
 function Preferences() {
+  const [search,filter]=De.useState('');
   const user=operator();
   const options=[['quiet',L('Pesan konfirmasi','Confirmation messages'),L('Tampilkan toast setelah perubahan disimpan.','Show a toast after saving changes.')]];
   const prefs=isSuper()?state.data:localAccount();
@@ -86,7 +87,8 @@ function Preferences() {
   if(isSuper()) options.push(['hideDemo',L('Contoh notifikasi','Sample notifications'),L('Sertakan notifikasi bawaan demo.','Include built-in sample notifications.')]);
   options.unshift(['mute',L('Notifikasi baru','New notifications'),L('Tampilkan indikator pada lonceng.','Show the unread badge on the bell.')]);
   return h(Panel,null,h('h2',null,L('Preferensi notifikasi','Notification preferences')),
-    options.map(([key,label,description])=>h('label',{key,className:'account-row'},icon(({mute:'bell',quiet:'message',hideEvents:'calendar-event',hideInvoices:'file-text',hideDemo:'info-circle'})[key]),
+    h('input',{type:'search',className:'notice-find',placeholder:L('Cari pengaturan notifikasi','Search notification settings'),value:search,onChange:e=>filter(e.target.value)}),
+    options.filter(([,label,text])=>(label+' '+text).toLowerCase().includes(search.trim().toLowerCase())).map(([key,label,description])=>h('label',{key,className:'account-row'},icon(({mute:'bell',quiet:'message',hideEvents:'calendar-event',hideInvoices:'file-text',hideDemo:'info-circle'})[key]),
       h('span',null,h('strong',null,label),h('small',null,description)),
       h(Switch,{checked:!(key==='mute'?prefs.mute:user[key]),onChange:(_,on)=>{
         user[key]=!on;

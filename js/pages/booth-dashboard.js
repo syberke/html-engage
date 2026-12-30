@@ -1,3 +1,4 @@
+import {Insight,frequency} from '../components/insights.js';
 import { vxH as h,vxPct, vxHead, vxTimeline } from '../components/dashboard.js';
 import { Panel, IconTile, ActionButton } from '../components/ui.js';
 import { PageHeader } from '../components/page-header.js';
@@ -26,6 +27,8 @@ export function BoothDashboard() {
       h('div',{ className:'task-grid' },metrics.map(([page,icon,label,value,tone]) =>
         h('button',{ key:page,onClick:()=>navigate(page) }, h(IconTile,{i:icon,c:tone}),
           h('span',null,h('small',null,label),h('h2',{className:'inline-stat'},formatNumber(value),h('small',null,'('+vxPct(value,bases[page])+'%)'))))))),
+    can('queue')?h(Insight,{title:L('Status antrean','Queue status'),series:frequency(booth.queue.map(p=>p.status)),color:'#00bad1'}):
+    can('bstock')&&h(Insight,{title:L('Unit tersedia','Available units'),series:booth.stock.map(p=>[p.name,p.qty])}),
     h('div',{className:'grid'},
       can('queue') && h(Panel,{s:'s6'},vxHead(L('Antrean terbaru','Recent queue')),
         vxTimeline(booth.queue.slice(-5).reverse().map(p=>[p.name,localEO(p.status)]))),

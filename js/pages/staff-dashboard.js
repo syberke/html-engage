@@ -1,10 +1,11 @@
+import {Insight} from '../components/insights.js';
 import { menuIcon } from '../core/menu-icons.js';
 import { vxH as h,vxPct } from '../components/dashboard.js';
 import { Panel, IconTile } from '../components/ui.js';
 import { PageHeader } from '../components/page-header.js';
 import { langEO as L, localEO } from '../i18n/language.js';
 import { menuItems } from '../core/menu.js';
-import { assignedEvents, can, rightsByPage, roleName } from '../core/access.js';
+import { assignedEvents, allowed, can, rightsByPage, roleName } from '../core/access.js';
 import { currentBooth, currentEvent, state } from '../core/state.js';
 import { navigate } from '../router.js';
 
@@ -28,6 +29,10 @@ export function StaffDashboard() {
       h('div',{className:'task-grid'},metrics.map(([page,icon,label,count],index)=>
         h('button',{key:page,onClick:()=>navigate(page)},h(IconTile,{i:icon,c:['primary','success','warning','info'][index]}),
           h('span',null,h('small',null,label),h('h2',{className:'inline-stat'},count,h('small',null,'('+vxPct(count,bases[page])+'%)'))))))),
+    assigned&&(metrics.length?h(Insight,{title:L('Capaian operasional (%)','Operational progress (%)'),unit:'%',
+      series:metrics.map(([key,,label,value])=>[label,vxPct(value,bases[key])])}):
+      h(Insight,{title:L('Aksi yang diizinkan per menu','Permitted actions by menu'),series:tasks.map(([key,label])=>[label,
+        ['view','edit','create','delete','process','export','publish'].filter(a=>allowed(a,key)).length])})),
     !assigned ? h(Panel, null, L('Belum ada penugasan acara.', 'No event assigned.')) :
       h(Panel, null, h('h2', null, L('Akses saya', 'My access')),
         !tasks.length && !modules.length && h('p', null, L('Belum ada izin aktif.', 'No active permissions.')),

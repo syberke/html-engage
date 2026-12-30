@@ -1,3 +1,4 @@
+import {compare,permissionSummary} from '../components/insights.js';
 import { activityList,when,attachment } from '../components/activity.js';
 import { saveData } from '../data/storage.js';
 import { readImage } from '../data/demo.js';
@@ -137,14 +138,14 @@ function UserDetail({person,editing}){
   const tabBody=tab==='edit'?h(UserForm,{person}):tab==='rights'?
     h(Panel,{flat:true},h('h2',{className:'pad'},L('Hak akses','Access rights'),' · ',person.role),
       isOwner(person)?h('p',{className:'pad'},L('Akses penuh ke seluruh menu dan aksi.','Full access to all menus and actions.')):
-      h(DataTable,{heads:['Menu',L('Izin','Permissions')],title:L('Izin','Permissions'),rows:pages.map(key=>{
+      h(DataTable,{heads:['Menu',L('Izin','Permissions')],title:L('Izin','Permissions'),bulk:permissionSummary(),rows:pages.map(key=>{
         const actions=grants(role,key).map(a=>labels()[a]);
         return {raw:[pageLabel(key),actions.join(', ')],ui:[h('strong',null,pageLabel(key)),
           h('div',{className:'role-tags'},actions.map((value,i)=>h(StatusChip,{key:i,c:i?'info':'primary'},value)))]};
       })})):
     tab==='timeline'?timeline(feed.length):h(De.Fragment,null,
       h(Panel,{flat:true},h('h2',{className:'pad'},L('Acara yang dikelola','Assigned events')),
-        h(DataTable,{rows,title:L('Acara','Events'),heads:[L('Acara','Event'),L('Tanggal','Date'),L('Kuota','Capacity'),'Status'],init:5})),timeline(3));
+        h(DataTable,{rows,bulk:compare(L('Kuota terisi','Capacity used'),rs=>rs.map(({raw})=>[raw[0],parseFloat(raw[2])]),'%'),title:L('Acara','Events'),heads:[L('Acara','Event'),L('Tanggal','Date'),L('Kuota','Capacity'),'Status'],init:5})),timeline(3));
   return h('div',{className:'directory user-view'},
     h('div',{className:'flex'},h('button',{className:'link-button',onClick:()=>navigate('users')},icon('arrow-left'),L(' Pengguna',' Users')),
       icon('chevron-right'),h('span',null,person.name)),

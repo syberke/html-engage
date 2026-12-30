@@ -1,3 +1,4 @@
+import { navigate } from '../router.js';
 import { Summary } from '../components/list-tools.js';
 import { AddRole,RoleDirectory,RoleStats } from '../components/custom-roles.js';
 import { De } from '../../vendor/runtime.js';
@@ -22,14 +23,14 @@ const groups=[
   ['Booth',['booths','eval','mybooth','queue','games','bstock','history','manual','redeem']],
   ['Quiz & Prizes',['quiz','session','draw','bquiz','bsession']]
 ];
-function Editor({role,local,locked}){
+function Editor({role,local,locked,limit}){
   const [name,setName]=De.useState(role?.name || '');
   const [search,filter]=De.useState(''),[error,warn]=De.useState('');
   const pages=rolePages(role || {name:''});
   const tabs=groups.filter(([,keys])=>keys.some(key=>pages.includes(key)));
   const [group,choose]=De.useState(tabs[0][0]);
   const [matrix,set]=De.useState(()=>Object.fromEntries(pages.map(key=>[key,grants(role,key)])));
-  const rows=(search.trim()?pages:tabs.find(([id])=>id===group)[1])
+  const rows=(limit|| (search.trim()?pages:tabs.find(([id])=>id===group)[1]))
     .filter(k=>pages.includes(k)&&pageLabel(k).toLowerCase().includes(search.trim().toLowerCase()));
   const actions=Object.keys(labels()).filter(action=>action==='view'||rows.some(k=>actionsByPage[k].includes(action)));
   const supported=k=>['view',...actionsByPage[k]].filter(action=>isSuper()||allowed(action,k));
@@ -84,7 +85,7 @@ function Editor({role,local,locked}){
     h('label',null,L('Nama peran','Role name'),h('input',{value:name,required:true,maxLength:60,disabled:locked||builtins.includes(role?.name),onChange:e=>setName(e.target.value)})),
     h('div',{className:'row'},h('h3',null,L('Izin per menu','Menu permissions')),
       h('input',{type:'search',value:search,placeholder:L('Cari menu…','Search menus…'),onChange:e=>filter(e.target.value)})),
-    !search.trim() && h('div',{className:'permission-tabs'},tabs.map(([id])=>h('button',{key:id,type:'button','aria-pressed':group===id,onClick:()=>choose(id)},({'Operations':L('Operasional','Operations'),'Quiz & Prizes':L('Kuis & hadiah','Quiz & Prizes')})[id] || localEO(id)))),
+    !limit&&!search.trim() && h('div',{className:'permission-tabs'},tabs.map(([id])=>h('button',{key:id,type:'button','aria-pressed':group===id,onClick:()=>choose(id)},({'Operations':L('Operasional','Operations'),'Quiz & Prizes':L('Kuis & hadiah','Quiz & Prizes')})[id] || localEO(id)))),
     h('div',{className:'permission-scroll'},h('table',{className:'permission-grid'},
       h('thead',null,h('tr',null,h('th',null,check(rows,null,L('Pilih semua menu yang tampil','Select displayed menus')),' Menu'),
         actions.map(a=>h('th',{key:a},h('label',null,check(rows,a,labels()[a]+' · '+L('Semua','All')),labels()[a]))))),
@@ -99,7 +100,7 @@ function Editor({role,local,locked}){
 }
 
 export function Roles(){
-  const local=state.page==='customroles';
+  const local=state.page==='customroles',matrix=state.page==='permissions';
   const source=local?currentEvent():state.data;
   const [page,setPage]=De.useState(0);
   const [overview,setOverview]=De.useState('list');
@@ -108,10 +109,10 @@ export function Roles(){
   const roster=local?source.staff:people();
   const roles=source.roles,limit=5;
   const index=Math.min(page,Math.max(0,Math.ceil(roles.length/limit)-1));
-  function open(role){
+  function open(role,limit){
     const locked=role?.name==='Super Admin'||!allowed(role?'edit':'create');
     state.openDialog(locked?L('Detail izin','Permission details'):role?L('Ubah peran','Edit role'):L('Tambah peran','Add role'),
-      h(Editor,{role,local,locked}),'md');
+      h(Editor,{role,local,locked,limit}),'md');
   }
   function remove(role){
     confirmAction(L('Hapus peran?','Delete role?'),role.name,()=>{
@@ -123,7 +124,7 @@ export function Roles(){
   const cards=roles.slice(index*limit,(index+1)*limit).map(role=>{
     const members=roster.filter(p=>p.role===role.name);
     const locked=role.name==='Super Admin'||!allowed('edit');
-    return h(Panel,{key:role.name},h('div',{className:'row'},
+    return h(Panel,{key:role.name,cls:'role-tint'},h('div',{className:'row'},
       h('span',null,members.length,L(' pengguna',' users'),h('small',{className:'info-text'},' ('+Math.round(100*members.length/(roster.length||1))+'%)')),
       h('div',{className:'team-stack'},members.slice(0,4).map((person,i)=>h(Portrait,{person,index:i,key:i})),members.length>4&&h('span',{className:'team-face'},'+'+(members.length-4)))),
       h('h2',null,role.name),h('div',{className:'row'},
@@ -132,25 +133,25 @@ export function Roles(){
         !builtins.includes(role.name) && !members.length && allowed('delete') && h(IconButton,{n:'trash',t:L('Hapus','Delete'),on:()=>remove(role)})));
   });
   return h('div',{className:'directory role-directory'},
-    local?h(PageHeader,{}):h('div',{className:'permission-tabs'},
-      [['roles',L('Peran & izin','Roles & permissions')],['users',L('Pengguna per peran','Users by role')]].map(([id,label])=>
-        h('button',{type:'button',key:id,'aria-pressed':tab===id,onClick:()=>{setFocus('');change(id)}},label))),
-    tab==='users'?h(Users,{embedded:true,initialRole:focus}):h(De.Fragment,null,
-      local?h(RoleStats):h(Summary,{rows:[
-        [L('Total peran','Total roles'),roles.length,roles.length,L('dalam direktori','in directory'),'lock'],
-        [L('Peran digunakan','Assigned roles'),roles.filter(r=>roster.some(p=>p.role===r.name)).length,roles.length,L('memiliki anggota','with members'),'users-group'],
-        [L('Akun aktif','Active accounts'),roster.filter(p=>!p.suspended).length,roster.length,L('dari pengguna','of all users'),'user-check'],
-        [L('Peran tambahan','Added roles'),roles.filter(r=>!builtins.includes(r.name)).length,roles.length,L('dari peran','of roles'),'shield-plus']]}),
-      h('div',{className:'role-cards'},cards,allowed('create')&&h(AddRole,{on:()=>open()})),
-      roles.length>limit && h('div',{className:'actions'},h(IconButton,{n:'arrow-left',disabled:!index,on:()=>setPage(index-1)}),
+    local?h(PageHeader,{}):h('div',{className:'row'},h('h2',null,matrix?L('Izin per menu','Menu permissions'):L('Peran pengguna','User roles')),
+      h(ActionButton,{v:'tonal',i:matrix?'users':'lock',on:()=>navigate(matrix?'roles':'permissions')},matrix?L('Daftar peran','Roles'):L('Izin per menu','Permissions'))),
+    tab==='users'?h('div',{className:'stack'},h(ActionButton,{v:'text',on:()=>change('roles')},L('Kembali','Back')),h(Users,{embedded:true,initialRole:focus})):h(De.Fragment,null,
+      local&&h(RoleStats),
+      !matrix&&h('div',{className:'role-cards'},cards,allowed('create')&&h(AddRole,{on:()=>open()})),
+      !matrix&&roles.length>limit && h('div',{className:'actions'},h(IconButton,{n:'arrow-left',disabled:!index,on:()=>setPage(index-1)}),
         index+1,' / ',Math.ceil(roles.length/limit),h(IconButton,{n:'arrow-right',disabled:(index+1)*limit>=roles.length,on:()=>setPage(index+1)})),
       local&&h('div',{className:'permission-tabs'},[['list',L('Daftar peran','Role list')],['matrix',L('Izin per menu','Menu permissions')]].map(([id,title])=>
         h('button',{key:id,'aria-pressed':id===overview,onClick:()=>setOverview(id)},title))),
-      local&&overview==='list'?h(RoleDirectory,{open,remove}):h(Panel,{flat:true},h(DataTable,{title:L('Izin','Permissions'),heads:['Menu',L('Peran dengan akses','Roles with access'),L('Aksi tersedia','Available actions')],
+      local&&overview==='list'?h(RoleDirectory,{open,remove}):(matrix||local)?h(Panel,{flat:true},h(DataTable,{title:L('Izin','Permissions'),
+        bulk:rows=>h(ActionButton,{i:'lock',on:()=>state.openDialog(L('Pilih peran','Choose role'),
+          h('div',{className:'stack'},roles.map(role=>{
+            const keys=rows.map(x=>x.record).filter(k=>rolePages(role).includes(k));
+            return h(ActionButton,{key:role.name,disabled:!keys.length,v:'tonal',on:()=>open(role,keys)},role.name+' · '+keys.length+' / '+rows.length);
+          })))},L('Atur izin pilihan','Review selected permissions')),heads:['Menu',L('Peran dengan akses','Roles with access'),L('Aksi tersedia','Available actions')],
         rows:Object.keys(actionsByPage).filter(k=>!local||rolePages({name:''}).includes(k)).map(k=>{
           const list=roles.filter(r=>grants(r,k).includes('view'));
           const actions=['view',...actionsByPage[k]].map(a=>labels()[a]).join(', ');
-          return {raw:[pageLabel(k),list.map(r=>r.name).join(', '),actions],ui:[pageLabel(k),
+          return {record:k,raw:[pageLabel(k),list.map(r=>r.name).join(', '),actions],ui:[pageLabel(k),
             h('div',{className:'role-tags'},list.map(r=>h('button',{key:r.name,onClick:()=>open(r)},r.name))),actions]};
-        })}))));
+        })})):null));
 }

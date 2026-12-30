@@ -1,6 +1,6 @@
 import { allowed,can } from '../core/access.js';
 import { DataTable } from '../components/table.js';
-import { De } from '../../vendor/runtime.js';
+import { De,Hh,Lt } from '../../vendor/runtime.js';
 import { IconTile,Panel,ActionButton,StatusChip } from '../components/ui.js';
 import { Summary } from '../components/list-tools.js';
 import { vxH as h,vxPct,vxProgress } from '../components/dashboard.js';
@@ -12,60 +12,78 @@ import { logAction } from '../core/actions.js';
 import { confirmAction } from '../components/confirm.js';
 import { initials } from '../components/participant-dialog.js';
 
+import { AccountTabs } from "../components/account-tabs.js";
+import { batch } from "../components/bulk.js";
+import { DrawStage,methodName } from "../components/draw-stage.js";
+import { drawPool,claimGifts } from "../core/draw.js";
+import { saveData } from "../data/storage.js";
 export function PrizeDraw(){
   const event=currentEvent(),people=event.people;
-  const [custom,set]=De.useState('Voucher PTC'),[mode,filter]=De.useState('Hadir');
-  const [qty,count]=De.useState(1),[sku,select]=De.useState('custom');
+  const initial=event.drawConfig||{};
+  const [tab,change]=De.useState(0),[stage,preview]=De.useState(null);
+  const [method,choose]=De.useState(initial.method||'random');
+  const [custom,set]=De.useState(initial.custom||'Voucher PTC'),[scope,filter]=De.useState(initial.scope||'Hadir');
+  const [qty,count]=De.useState(initial.qty||1),[sku,select]=De.useState(initial.sku||'');
+  const [codes,pick]=De.useState(initial.codes||[]);
   const items=can('stock')&&allowed('edit','stock')?event.stock:[];
-  const item=items.find(x=>'item:'+x.sku===sku);
+  const item=items.find(x=>x.sku===sku);
   const prize=item?.name||custom.trim();
-  const eligible=()=>people.filter(p=>(mode==='Semua'||p.status==='Hadir')&&!event.draws.some(x=>x.code===p.code));
-  const pool=eligible();
-  const present=people.filter(p=>p.status==='Hadir').length;
-  function draw(){
-    if(!allowed('process')||currentEvent()!==event)return;
-    const list=eligible();
-    if(!prize||+qty>list.length||+qty<1||!Number.isSafeInteger(+qty)||item&&(+qty>item.qty||!allowed('edit','stock')))
-      return state.notify(L('Periksa jumlah pemenang, peserta, dan stok.','Check winner count, participants and stock.'));
-    const winners=Array.from({length:+qty},()=>{
-      const {name,code,email,pack}=list.splice(Math.floor(Math.random()*list.length),1)[0];
-      return {name,code,email,pack,gift:prize,date:Date.now()};
-    });
-    if(item){
-      item.qty-=winners.length;
-      event.moves.unshift(['Prize Draw',item.name,-winners.length,winners.map(p=>p.code).join(', '),Date.now()]);
-    }
-    event.draws.unshift(...winners);
-    logAction(L('Undian','Prize draw')+' · '+prize,{detail:winners.map(p=>p.name).join(', ')});
-    state.openDialog(L('Selamat kepada pemenang!','Congratulations!'),h('div',{className:'score-reveal'},
-      h(IconTile,{i:'trophy',c:'warning'}),h('h2',null,prize),
-      winners.map((p,i)=>h('div',{className:'winner-name',key:p.code,style:{animationDelay:Math.min(i*.12,1)+'s'}},
-        initials(p),h('span',null,h('b',null,p.name),h('small',null,p.code))))));
+  const pool=drawPool(event,scope),script=method==='script';
+  const selected=pool.filter(p=>codes.includes(p.code));
+  const number=script?selected.length:+qty;
+  const pending=event.draws.filter(p=>!p.claimedAt).length;
+  const valid=allowed('process')&&prize&&number>0&&Number.isSafeInteger(number)&&number<=pool.length&&(!item||number<=item.qty);
+  function open(){
+    if(!valid)return;
+    event.drawConfig={method,scope,qty,custom,sku:item?.sku||'',codes:selected.map(p=>p.code)};
+    saveData();
+    preview({...event.drawConfig,qty:number,prize,names:Array.from({length:24},(_,i)=>pool[(i+Math.floor(pool.length/3))%pool.length])});
   }
-  const total=people.length;
   return h('div',{className:'directory'},h(PageHeader),
     h(Summary,{rows:[
-      [L('Tiket peserta','Tickets'),total,event.count,L('sampel pendaftar','registration sample'),'ticket'],
-      [L('Di lokasi','On site'),present,total,L('dari sampel','of sample'),'user-check'],
-      [L('Berhak diundi','Eligible'),pool.length,total,L('sesuai filter','match filter'),'users'],
-      [L('Pemenang','Winners'),event.draws.length,total,L('dari sampel','of sample'),'trophy']]}),
-    h(Panel,null,h('div',{className:'draw-grid'},h('div',{className:'draw-summary'},h(IconTile,{i:'trophy',c:'warning'}),
-      h('h2',null,prize||L('Hadiah','Prize')),h('p',null,L('Peluang per peserta','Chance per participant')),
-      h('h1',null,Math.min(100,Math.max(0,vxPct(+qty,pool.length)))+'%'),vxProgress(100*pool.length/(total||1)),
-      h('small',null,L('Setiap tiket hanya bisa menang sekali.','Each ticket can only win once.'))),
+      [L('Tiket peserta','Tickets'),people.length,event.count,L('sampel pendaftar','registration sample'),'ticket'],
+      [L('Berhak diundi','Eligible'),pool.length,people.length,L('sesuai filter','match filter'),'users'],
+      [L('Pemenang','Winners'),event.draws.length,people.length,L('dari sampel','of sample'),'trophy'],
+      [L('Belum diambil','Awaiting collection'),pending,event.draws.length,L('dari hadiah','of awards'),'gift']]}),
+    h(AccountTabs,{items:[[0,'adjustments',L('Pengaturan undian','Draw settings')],[1,'gift','Backstage · '+pending]],current:tab,select:change}),
+    tab?h(Backstage,{event}):h(Panel,null,h('div',{className:'draw-grid'},
+      h('div',{className:'draw-summary'},h(IconTile,{i:'trophy',c:'warning'}),h('h2',null,prize||'—'),
+        h('p',null,script?L('Pemenang terpilih','Selected winners'):L('Peluang per peserta','Chance per ticket')),
+        h('h1',null,script?number:valid?vxPct(number,pool.length)+'%':'—'),vxProgress(valid?100*number/pool.length:0),
+        h('small',null,L('Setiap tiket hanya bisa menang sekali.','Each ticket can only win once.'))),
       h('div',{className:'stack'},h('h2',null,L('Atur undian','Draw settings')),
-        h('div',{className:'edit-fields'},items.length>0&&h(InputField,{l:L('Sumber hadiah','Prize source'),v:sku,on:select,
-          items:[{id:'custom',name:L('Hadiah khusus','Custom prize')},...items.map(x=>({id:'item:'+x.sku,name:x.name+' · '+x.qty}))]}),
-          item?h('div',{className:'smtp-note'},L('Stok setelah undian','Stock after draw'),' · ',item.qty-qty,' ',item.unit):
+        h('div',{className:'edit-fields'},items.length>0&&h(InputField,{l:L('Sumber hadiah','Prize source'),v:item?.sku||'custom',on:x=>select(x==='custom'?'':x),
+          items:[{id:'custom',name:L('Hadiah khusus','Custom prize')},...items.map(x=>({id:x.sku,name:x.name+' · '+x.qty}))]}),
+          item?h('div',{className:'smtp-note'},L('Sisa stok','Remaining stock'),' · ',item.qty-number,' ',item.unit):
           h(InputField,{l:L('Hadiah','Prize'),v:custom,on:set}),
-          h(InputField,{l:localEO('Peserta'),items:['Hadir','Semua'],v:mode,on:filter}),
-          h(InputField,{l:L('Jumlah pemenang','Winners'),type:'number',inputProps:{min:1,max:pool.length},v:qty,on:count})),
-        h('div',{className:'actions'},h(ActionButton,{i:'trophy',disabled:!allowed('process')||!prize||!pool.length||!qty||!!item&&item.qty<qty,
-          on:()=>confirmAction(L('Mulai undian?','Start prize draw?'),prize+' × '+qty+' · '+pool.length+' '+localEO('Peserta'),draw)},L('Mulai undian','Start draw')))))),
-    h(Panel,{flat:true},h('h2',{className:'pad'},L('Daftar pemenang','Winners')),
-      h(DataTable,{title:L('Pemenang','Winners'),heads:['Peserta','Tiket','Hadiah',L('Waktu','Time')],
-        rows:event.draws.map(p=>{
-          const time=p.date?new Date(p.date).toLocaleString(state.english?'en':'id'):'—';
-          return {key:p.code,raw:[p.name,p.code,p.gift,time],ui:[h('div',{className:'flex'},initials(p),p.name),p.code,h(StatusChip,{c:'warning'},p.gift),time]};
-        })})));
+          h(InputField,{l:localEO('Peserta'),items:['Hadir','Semua'],v:scope,on:v=>{filter(v);pick([])}}),
+          h(InputField,{l:L('Metode','Method'),items:['random','script'].map(id=>({id,name:methodName(id)})),v:method,on:choose})),
+        script?h(Hh,{multiple:true,disableCloseOnSelect:true,value:selected,options:pool,getOptionLabel:p=>p.name+' · '+p.code,
+          onChange:(_,list)=>pick(list.map(p=>p.code)),renderInput:props=>h(Lt,{...props,label:L('Pilih pemenang','Select winners')})}):
+          h(InputField,{l:L('Jumlah pemenang','Winners'),type:'number',inputProps:{min:1,max:pool.length},v:qty,on:count}),
+        h('small',null,L('Nama baru ditetapkan saat tombol Putar ditekan.','Results are committed only when Spin is pressed.')),
+        h('div',{className:'actions'},h(ActionButton,{i:'eye',disabled:!valid,on:open},L('Simpan & buka pratinjau','Save & preview')))))),
+    stage&&h(DrawStage,{event,setup:stage,exit:done=>{preview(null);if(done){pick([]);change(1)}}}));
+}
+
+function Backstage({event}){
+  const label=L('Konfirmasi pengambilan','Confirm pickup');
+  const eligible=p=>currentEvent()===event&&event.draws.includes(p)&&!p.claimedAt;
+  const apply=list=>claimGifts(event,list,state.account?.name||state.userName);
+  const date=d=>d?new Date(d).toLocaleString(state.english?'en':'id'):'—';
+  function claim(p){
+    confirmAction(label+'?',p.name+' · '+p.code+' · '+p.gift,()=>{
+      if(allowed('process')&&eligible(p)&&apply([p]))logAction(label+' · '+p.name,{detail:p.code+' · '+p.gift});
+    });
+  }
+  return h(Panel,{flat:true},h('h2',{className:'pad'},L('Daftar pemenang','Winners')),
+    h(DataTable,{title:L('Pemenang','Winners'),heads:['Peserta','Tiket','Hadiah',L('Metode','Method'),L('Waktu','Time'),L('Pengambilan','Pickup'),'Aksi'],
+      bulk:batch({label,action:'process',color:'success',glyph:'gift',eligible,apply,describe:p=>p.name+' · '+p.code+' · '+p.gift}),
+      rows:event.draws.map(p=>{
+        const status=p.claimedAt?date(p.claimedAt)+' · '+p.claimedBy:L('Menunggu','Pending');
+        return {key:p.code,record:p,raw:[p.name,p.code,p.gift,methodName(p.method),date(p.date),status,''],
+          ui:[h('div',{className:'flex'},initials(p),p.name),p.code,p.gift,methodName(p.method),date(p.date),
+            p.claimedAt?h('span',{className:'positive'},status):h(StatusChip,{c:'warning'},status),
+            !p.claimedAt&&allowed('process')&&h(ActionButton,{v:'tonal',c:'success',on:()=>claim(p)},label)]};
+      })}));
 }

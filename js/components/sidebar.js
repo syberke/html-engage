@@ -30,20 +30,26 @@ function Sidebar() {
     const current=document.querySelector('.navscroll .navlink.active');
     current?.scrollIntoView?.({block:'nearest'});
   },[e,state.page]);
-  const [workspace, toggleWorkspace] = De.useState(true);
+
   const active = ([key,,section]) => key === state.page && (!section ||
     (key === 'custom' ? state.moduleKey : state.section || 'event-information') === section);
   function renderLinks(key, links) {
-    if (key !== 'Event' || !isSuper()) return links.map(link => o(link));
-    const nested = links.filter(([id]) => !['events','create','micro'].includes(id));
-    return [
-      ...links.filter(([id]) => ['events','create'].includes(id)).map(link => o(link)),
-      v.jsxs('button', { className: 'navlink subitem' + (workspace ? ' expanded' : ''),
-        'aria-expanded': workspace, onClick: () => toggleWorkspace(!workspace),
-        children: [icon('circle'),langEO('Ruang kerja acara','Event Workspace'),v.jsx(AppIcon,{n:'chevron-right',c:'arrow'})] }, 'workspace-toggle'),
-      workspace && v.jsx('div', { className: 'workspace-links', children: nested.map(link => o(link)) }, 'subnav'),
-      ...links.filter(([id]) => id === 'micro').map(link => o(link))
+    if(key!=='Event')return links.map(link=>o(link));
+    const groups=[
+      [langEO('Pengaturan acara','Event setup'),['edit']],
+      [langEO('Peserta & registrasi','Participants & signup'),['participants','packages']],
+      [langEO('Kuis & undian','Quiz & draw'),['quiz','session','draw']],
+      [langEO('Tim & akses','Team & access'),['staff','customroles','boothaccess','eventaccess']],
+      [langEO('Konten acara','Event content'),['micro','custom']]
     ];
+    return [...links.filter(([id])=>['events','create','workspace'].includes(id)).map(link=>o(link)),
+      ...groups.map(([title,ids])=>{
+        const subset=links.filter(([id])=>ids.includes(id));
+        if(subset.length<2)return subset.length?o(subset[0]):null;
+        return v.jsxs('details',{className:'staff-links',open:subset.some(active),children:[
+          v.jsxs('summary',{className:'navlink subitem',children:[icon('circle'),title,v.jsx(AppIcon,{n:'chevron-right',c:'arrow'})]}),
+          v.jsx('div',{className:'workspace-links',children:subset.map(link=>o(link))})]},ids[0]);
+      })];
   }
   let o = ([r, n, section], i) => v.jsxs("button", {
     className: "navlink " + (active([r,n,section]) ? "active " : "") + (i ? "" : "subitem"),

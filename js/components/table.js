@@ -84,6 +84,8 @@ export function DataTable({heads,rows,init=5,searchable=true,controls,title='Dat
       h('button',{type:'button',className:'review-selected',onClick:()=>{restrict(!only);setPage(0)}},
         only?L('Lihat semua','View all'):L('Lihat pilihan','View selected')),
       bulk?.(chosen,clear),
+      h(ActionButton,{i:'eye',v:'tonal',on:()=>state.openDialog(localEO(title)+' · '+chosen.length,
+        h('div',{className:'stack'},chosen.map(row=>h('div',{key:row.id,className:'selection-facts'},heads.map((key,i)=>!isAction(i)&&h('div',{key:i},h('small',null,localEO(key)),h('strong',null,String(localEO(row.raw[i]??'—')))))))),'md')},L('Ringkasan pilihan','Selection summary')),
       !searchable && canExport && h(ActionButton,{v:'text',on:download},L('Ekspor','Export')),
       h('button',{className:'clear-selection',onClick:clear},L('Batal pilih','Clear selection'))),
     card ? h('div',{className:'data-cards'},visible.map(row=>h('div',{className:'data-card',key:row.id},card(row)))) :

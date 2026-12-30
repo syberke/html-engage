@@ -1,0 +1,113 @@
+/* Navigation, analytics and selected records */
+.staff-links summary{list-style:none;cursor:pointer}
+.staff-links summary::-webkit-details-marker{display:none}
+.staff-links[open]>summary .arrow{transform:rotate(90deg)}
+.staff-links[open]>summary{background:var(--tone)}
+.rail .navscroll .staff-links .workspace-links{padding-left:3px}
+body .attendance-card .row .metric-change{margin-left:auto;color:#28b86a;background:#28c76f18;padding:3px 8px;border-radius:5px}
+.vx .actions.crm-links,.vx .stack.crm-tools{display:grid;gap:12px}
+.vx .crm-links{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.vx .crm-tools{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+.vx .crm-tools button.MuiButton-root{display:flex;flex-direction:column;gap:6px;min-height:76px;padding:10px 6px;font-size:13px;line-height:1.4;text-align:center;white-space:normal}
+.vx .crm-tools button .MuiButton-startIcon{margin:0}
+.vx .crm-tools button:first-child:last-child,.vx .crm-tools button:first-child:nth-last-child(odd){grid-column:1/-1}
+.vx .vx-crm .MuiCardContent-root{gap:8px}
+.vx .vx-crm .vx-mini{width:100%;min-width:0}
+.insight-grid,.product-form{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr);gap:22px;align-items:center}
+.insight-grid p{margin:16px 0 4px}
+.insight-grid span{overflow-wrap:anywhere;font-size:14px;color:var(--mute)}
+.insight-plot{height:208px;min-width:0}
+.report-bars,.live-roster{max-height:310px;overflow:auto}
+.role-tint,.role-tags button{--accent:#7367f0}
+.role-tint:nth-child(5n+2),.role-tags button:nth-child(5n+2){--accent:#009fb8}
+.role-tint:nth-child(5n+3),.role-tags button:nth-child(5n+3){--accent:#1aaf69}
+.role-tint:nth-child(5n+4),.role-tags button:nth-child(5n+4){--accent:#ed9030}
+.role-tint:nth-child(5n+5),.role-tags button:nth-child(5n+5){--accent:#ea5269}
+.role-cards .role-tint{border-bottom:3px solid var(--accent)}
+.role-cards .role-tint h2,.role-directory .role-tags button{color:var(--accent)}
+.role-directory .role-tags button{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.notice-find{margin:14px 5%;box-sizing:border-box;width:90%;border:1px solid var(--line);border-radius:6px;padding:9px 12px;background:var(--paper);color:var(--ink);font-size:14px;outline-color:var(--p)}
+.selection-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;padding:16px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.selection-facts strong,.stage-name small{display:block;font-size:14px}
+.selected-bar{flex-wrap:wrap;row-gap:10px}
+.ticket-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:12px}
+.ticket-badges>div{text-align:center;break-inside:avoid;border:1px dashed var(--line);padding:14px;border-radius:7px}
+.ticket-badges .qr{margin:8px auto;width:140px;background:white}
+@media print{
+ body:has(.ticket-print){overflow:visible!important}
+ body:has(.ticket-print)>:not(.MuiDialog-root),.MuiDialog-root:has(.ticket-print) :is(.MuiBackdrop-root,.MuiDialogTitle-root,button){display:none!important}
+ body:has(.ticket-print) :is(.MuiDialog-root,.MuiDialog-container,.MuiDialog-paper,.MuiDialogContent-root){display:block!important;position:static!important;overflow:visible!important;max-height:none!important;height:auto!important;box-shadow:none!important;margin:0!important;width:100%!important}
+}
+/* Registration and inventory */
+.import-row{border-top:1px solid var(--line);padding-top:12px;overflow-wrap:anywhere}
+.import-row p,.policy-line small{font-size:13px;display:block}
+.import-box [role=alert],.import-row .negative{color:#ff4c51}
+.policy-line{display:flex;align-items:center;gap:6px;font-size:14px}
+.policy-line button{color:#2385df;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.policy-scroll{max-height:min(36vh,235px);overflow:auto;padding-right:12px;margin-bottom:20px;overscroll-behavior:contain}
+.policy-scroll section+section{margin-top:22px}
+.policy-scroll .legal-copy{max-height:none;overflow:visible}
+.product-form{align-items:start}
+.product-form .roster-ident{flex-direction:column;gap:14px;align-items:center;background:var(--tone);padding:16px 8px;border-radius:8px}
+.product-form .roster-ident :is(.product-thumb,.MuiAvatar-root){width:138px;height:138px;object-fit:contain}
+.product-form .roster-ident i{width:42px;height:42px}
+.product-form .roster-ident button i,.product-form .roster-ident label i{width:19px;height:19px}
+.product-form form.stack{margin:0}
+.inventory .data-cards{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
+.inventory .merch-card{border:1px solid var(--line);box-shadow:none}
+.merch-card .MuiCardContent-root{display:grid;gap:16px}
+.merch-card .product-level{width:100%}
+.merch-card .product-thumb{width:68px;height:68px;object-fit:cover}
+.merch-card .row{padding-top:12px;border-top:1px solid var(--line)}
+/* Quiz and audience view */
+.quiz-live .runner-setup form{align-items:flex-end}
+.runner-setup form button.MuiButton-root{min-height:38px;align-self:flex-end}
+.live-intro .row,.live-host .row,.draw-stage .stage-heading{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:14px}
+.live-host a{overflow-wrap:anywhere;color:var(--p)}
+.live-roster .row{padding:12px;background:var(--tone);border-radius:6px;margin-bottom:5px}
+.live-player{max-width:760px;margin:auto}
+.live-player .quiz-choices button.MuiButton-contained{background:var(--p);color:white}
+.draw-stage{flex:1;background:radial-gradient(ellipse at 15% 0,#7367f02b,transparent 70%),var(--bg);padding:clamp(16px,4vw,64px);overflow:auto}
+.draw-stage .stage-heading{max-width:1480px;margin:auto;color:var(--mute)}
+.stage-layout{max-width:1480px;margin:5vh auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:24px}
+.stage-layout :is(.stage-center,aside){position:static;box-sizing:border-box;width:100%;margin:0;background:var(--paper);border-radius:14px;box-shadow:0 6px 28px #25205b0c;padding:clamp(18px,3vw,48px);overflow-wrap:anywhere}
+.stage-layout .stage-center{display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;justify-content:center}
+.stage-layout .stage-center h1{font-size:clamp(24px,3vw,48px)}
+.stage-layout aside h2{margin-bottom:16px}
+.stage-layout aside>div{max-height:50vh;overflow:auto}
+.stage-name{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--line)}
+.reel{--step:clamp(54px,7vw,98px);position:relative;width:100%;height:calc(3 * var(--step));overflow:hidden;mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent)}
+.reel:before{content:'';position:absolute;inset:33.3333% 0;background:var(--tone);border-block:2px solid var(--p);border-radius:8px}
+.reel>div>div{height:var(--step);display:flex;align-items:center;justify-content:center;font-size:clamp(19px,2.7vw,40px);font-weight:600;line-height:1.1}
+.reel:not(.spinning)>div>div:nth-child(2){color:var(--p)}
+@media(prefers-reduced-motion:no-preference){
+ .reel.spinning>div{animation:reel 2.75s cubic-bezier(.28,.05,.13,1) both}
+ .stage-name{animation:reveal-name .42s ease-out both}
+ @keyframes reel{to{transform:translateY(calc(-21 * var(--step)))}}
+ @keyframes reveal-name{from{opacity:0;transform:translateY(15px)}}
+}
+@media(max-width:760px){
+ .stage-layout,.insight-grid,.product-form{grid-template-columns:minmax(0,1fr);gap:14px}
+ .stage-layout{margin:16px auto}
+ .insight-grid p{margin-top:5px}
+ .insight-grid h1{display:inline-block;margin-right:8px}
+ .staff-links summary.navlink{white-space:normal}
+ .product-form .roster-ident{flex-direction:row;flex-wrap:wrap}
+ .product-form .roster-ident :is(.product-thumb,.MuiAvatar-root){width:68px;height:68px}
+ .vx .actions.crm-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+body .stage-modal .MuiDialog-container.MuiDialog-scrollPaper{padding:0}
+body .stage-modal .MuiDialog-container .MuiDialog-paper{width:100%;max-width:none;height:100dvh;border-radius:0}
+.draw-stage .stage-heading{padding:14px 22px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+body .rail .navscroll .staff-links>summary{box-sizing:border-box;margin:0}
+.rail .navscroll .staff-links[open] .workspace-links{margin-top:var(--eo-menu-inset)}
+.rail .navscroll .staff-links{min-width:0}
+.rail .staff-links .workspace-links .navlink{min-width:0;overflow-wrap:anywhere}
+.notice-find:not(.inbox *){margin:14px 0;width:100%}
+.pack-pager{display:flex;align-items:center;gap:2px}
+.pack-pager button.MuiIconButton-root{padding:5px}
+.pack-pager button i{width:16px;height:16px}
+.role-cell .tabler-calendar-event{color:#00abc1}
+.role-cell .tabler-user{color:#28b66c}
+.role-cell .tabler-building-store{color:#ed9030}
+.role-cell .tabler-shield-check{color:#7367f0}

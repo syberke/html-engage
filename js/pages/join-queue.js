@@ -39,7 +39,7 @@ function JoinQueue() {
         defs: [["name", "Nama lengkap"], ["email", "Email", "email"], ["game", "Pilih game", e.games.map((i, a) => ({
           id: a,
           name: i.name + " \xB7 " + i.duration + " menit"
-        }))], ["consent", "Saya menyetujui ketentuan dan privasi", "check"]],
+        }))]],
         initial: {
           game: e.games[state.step] ? state.step : 0
         },
@@ -50,7 +50,7 @@ function JoinQueue() {
           o(i), n(String(Math.floor(Math.random() * 9e5 + 1e5)));
         },
         submit: "Kirim tautan verifikasi",
-        children: (0, v.jsx)(PublicPolicy, {})
+        children: props => v.jsx(PublicPolicy, props)
       })]
     })
   }) : v.jsx(Wo, {

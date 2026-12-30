@@ -1,3 +1,4 @@
+import {BoothParticipants} from './pages/booth-participants.js';
 import { Assignments } from './pages/assignments.js';
 import { Packages } from './pages/packages.js';
 import { Users } from './pages/users.js';
@@ -61,7 +62,7 @@ function AdminPage() {
     check: Participants,
     attendance: Participants,
     queue: Queue,
-    mybooth: Queue,
+    mybooth: can('queue') ? BoothParticipants : Queue,
     quiz: Quiz,
     bquiz: Quiz,
     session: QuizSession,
@@ -89,7 +90,7 @@ function AdminPage() {
     eventaccess: Assignments,
     boothaccess: Assignments,
     users: Users,
-    roles: Roles,
+    roles: Roles, permissions: Roles,
     custom: Records
   };
   const Page = pages[state.page] || Analytics;

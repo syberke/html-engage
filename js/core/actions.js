@@ -11,7 +11,7 @@ export function changes(before, after, fields) {
   }).join(' · ');
 }
 
-const globalPages = ['users','roles','login','profile','settings','legal','security','preferences','smtp'];
+const globalPages = ['users','roles','permissions','login','profile','settings','legal','security','preferences','smtp'];
 export function logAction(message, options = {}) {
   const data = state.data;
   const { profile, invoice, eventId = globalPages.includes(state.page) ? null : state.eventId } = options;
@@ -22,11 +22,11 @@ export function logAction(message, options = {}) {
   data.activityMeta ??= {};
   data.activityMeta[id] = {
     actor: options.actor || state.account?.name || state.userName || 'Peserta',
-    eventId, detail: options.detail || data.events[eventId]?.name || '',
+    eventId, route:'/'+state.page, detail: options.detail || data.events[eventId]?.name || '',
     profile: profile && {name:profile.name,email:profile.email,role:profile.role || 'Peserta',scope:profile.scope},
     invoice
   };
   state.refresh();
-  state.notify(message, 'success');
+  if(!options.silent)state.notify(message, 'success');
   saveData();
 }

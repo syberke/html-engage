@@ -1,3 +1,4 @@
+import {compare} from './insights.js';
 import { batch } from '../components/bulk.js';
 import { EventCard } from './event-card.js';
 import { eventStatus } from '../core/state.js';
@@ -30,7 +31,7 @@ function EventTable({
   return v.jsx(DataTable, {
     title: "Event",
     searchable: !t,toolbar,controls,extraSearch,
-    bulk:t?undefined:batch({action:'edit',glyph:state.page==='archive'?'refresh':'archive',color:'warning',
+    bulk:t?compare(langEO('Bandingkan kehadiran','Compare attendance'),rows=>rows.map(({event:e})=>[e.name,Math.round(100*e.att/(e.count||1))]),'%'):batch({action:'edit',glyph:state.page==='archive'?'refresh':'archive',color:'warning',
       label:state.page==='archive'?langEO('Pulihkan','Restore'):langEO('Arsipkan','Archive'),
       eligible:o=>state.page==='archive'?o.status==='Archived':o.status!=='Archived',
       validate:list=>state.page!=='archive'&&list.length>=activeEvents().length?langEO('Sisakan satu acara aktif.','Keep one active event.'):'',

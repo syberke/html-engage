@@ -1,3 +1,5 @@
+import {badges} from '../components/badges.js';
+import {openImport} from "../components/import.js";
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
 import { ActionButton,Panel,PanelHeader,StatusChip,IconButton } from '../components/ui.js';
@@ -37,8 +39,9 @@ export function Participants(){
     state.page==='check'&&process&&h(Scanner,{key:event.id}),
     h(Panel,{flat:true},h(Filters,{fields,reset:()=>fields.forEach(([, ,set])=>set(''))}),
       h(DataTable,{title:localEO('Peserta'),rows,
-        bulk:state.page==='participants'&&batch({label:L('Hapus pendaftaran gratis','Delete free registrations'),
-          eligible:p=>removable(event,p),apply:list=>removeRegistrations(state.data,event,list)})||undefined,extraSearch:[status,pack,fee],
+        bulk:(chosen,clear)=>h(De.Fragment,null,badges(chosen),state.page==='participants'&&batch({label:L('Hapus pendaftaran gratis','Delete free registrations'),
+          eligible:p=>removable(event,p),apply:list=>removeRegistrations(state.data,event,list)})(chosen,clear)),extraSearch:[status,pack,fee],
+        toolbar:state.page==='participants'&&allowed('create','participants')&&h(ActionButton,{i:'upload',v:'tonal',on:openImport},L('Impor Excel','Import Excel')),
         controls:allowed('create','participants')&&h(ActionButton,{i:'user-plus',on:addParticipant},L('Tambah peserta','Add participant')),
         heads:['Peserta','Nomor tiket','Paket',L('Biaya','Fee'),'Status','Aksi']})),
     h('small',null,L('Tabel menampilkan sampel peserta dari total registrasi simulasi.','The table shows a sample of simulated registrations.')));

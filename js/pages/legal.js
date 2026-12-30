@@ -1,4 +1,4 @@
-import { De } from '../../vendor/runtime.js';
+import { De,mc,hc,gc,mT } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
 import { Panel, ActionButton as Button, icon } from '../components/ui.js';
 import { LegalEditor, markup } from '../components/legal-editor.js';
@@ -80,10 +80,25 @@ function DocumentEditor({kind}){
           h('p',null,L('Belum diterbitkan','Not published yet')))));
 }
 
-export function PublicPolicy(){
+export function PublicPolicy({checked,onChange}){
+  const [open,toggle]=De.useState(false),[end,reach]=De.useState(false),[read,accept]=De.useState(!!checked);
   const docs=state.data.documents;
-  return docs?h('div',{className:'stack'},Object.entries(titles()).map(([kind,title])=>{
-    const doc=docs[kind]?.[0];
-    return doc && h('section',{key:kind},h('h2',null,title),h(Content,{doc}));
-  })):h('p',null,state.data.policy);
+  const box=De.useRef(null);
+  function inspect(){
+    const el=box.current;
+    if(el&&el.clientHeight>0&&el.scrollHeight-el.scrollTop<=el.clientHeight+3)reach(true);
+  }
+  const title=L('Syarat, ketentuan & kebijakan privasi','Terms & privacy policy');
+  return h('div',{className:'policy-line'},
+    h(mT,{disabled:!read,checked,onChange:e=>onChange(e.target.checked),inputProps:{'aria-label':title}}),
+    h('div',null,L('Saya menyetujui ','I agree to the '),h('button',{type:'button',onClick:()=>{reach(false);toggle(true)}},title),
+      !read&&h('small',null,L('Buka dan baca hingga akhir untuk mencentang.','Open and read to the end to enable the checkbox.'))),
+    h(mc,{open,fullWidth:true,maxWidth:'sm',onClose:()=>toggle(false),TransitionProps:{onEntered:inspect}},
+      h(hc,null,title),h(gc,null,h('div',{className:'policy-scroll',ref:box,onScroll:inspect,tabIndex:0},
+        docs&&Object.values(docs).some(d=>d?.[0])?Object.entries(titles()).map(([kind,label])=>{
+          const doc=docs[kind]?.[0];
+          return doc&&h('section',{key:kind},h('h2',null,label),h(Content,{doc,preview:true}));
+        }):h('p',null,state.data.policy)),
+        h('div',{className:'actions'},h(Button,{type:'button',v:'tonal',c:'secondary',on:()=>toggle(false)},L('Tutup','Close')),
+          h(Button,{type:'button',disabled:!end,on:()=>{accept(true);toggle(false)}},end?L('Sudah membaca','I have read this'):L('Gulir hingga akhir','Scroll to the end'))))));
 }

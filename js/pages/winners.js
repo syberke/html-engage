@@ -1,3 +1,5 @@
+import {batch} from '../components/bulk.js';
+import {compare} from '../components/insights.js';
 import { Summary,Filters } from '../components/list-tools.js';
 import { langEO as L } from '../i18n/language.js';
 import { vxH as h } from '../components/dashboard.js';
@@ -48,6 +50,13 @@ function Winners() {
       children:[h(Filters,{fields,reset:()=>fields.forEach(([, ,set])=>set(''))}),v.jsx(DataTable, {
         extraSearch:[status,item,game],
         title: "Hadiah",
+        bulk:state.page==='redeem'?compare(L('Total per hadiah','Totals by prize'),rows=>{
+          const sums=new Map();
+          for(const {record:{r}} of rows)sums.set(r.item,(sums.get(r.item)||0)+r.qty);
+          return [...sums];
+        }):batch({label:L('Konfirmasi penyerahan','Confirm delivery'),action:'process',color:'success',glyph:'gift',
+          eligible:({r,n})=>r.state==='awarded'&&n.gifts.includes(r),describe:({r})=>r.name+' · '+r.qty+' × '+r.item,
+          apply:list=>list.forEach(({r,n})=>{r.state='delivered';n.log.unshift(['Terkirim',r.item,0,r.name,Date.now()])})}),
         heads: ["Pemenang", "Booth", "Game", "Hadiah", "Jumlah", "Status", "Aksi"],
         rows: list.map(({
           x: r,
@@ -55,7 +64,7 @@ function Winners() {
         }) => {
           let i = r.state || "delivered",
             a = [r.name, n.name, r.game, r.item, r.qty, i];
-          return tableCell(a, [...a.slice(0, 5), v.jsx(StatusChip, {
+          return {record:{r,n},...tableCell(a, [...a.slice(0, 5), v.jsx(StatusChip, {
             c: i === "awarded" ? "warning" : i === "cancelled" ? "error" : "success",
             children: i
           }), i === "awarded" ? v.jsxs(v.Fragment, {
@@ -79,7 +88,7 @@ function Winners() {
               src: r.img,
               width: "100%"
             }))
-          }) : "\u2014"]);
+          }) : "\u2014"])};
         })
       })]
     })]

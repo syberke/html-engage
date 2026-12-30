@@ -1,3 +1,4 @@
+import {badges} from '../components/badges.js';
 import { allowed } from '../core/access.js';
 import { can } from '../core/access.js';
 import { useDashboardPeriod } from '../components/period.js';
@@ -65,6 +66,8 @@ function VXNotice({
 }
 
 function EventDashboard() {
+  const [packPage,move]=De.useState(0);
+  const size=3;
   const h = vxH,
     L = langEO,
     source = currentEvent(),
@@ -89,7 +92,8 @@ function EventDashboard() {
     h('small',{style:{color}},'('+vxPct(value,base)+'%)'));
   const labels = [onsite, out, L("Belum hadir", "Not checked in")],
     values = [att - e.out, e.out, total - att];
-  const main = done ? ["reports", "chart-bar", L("Lihat laporan", "View report")] : live ? ["check", "qrcode", L("Buka check-in", "Open check-in")] : ["participants", "users", L("Kelola peserta", "Manage participants")];
+  const last=Math.max(0,Math.ceil(e.packages.length/size)-1);
+  const page=Math.min(packPage,last);
   const people = e.people,
     actions = people.filter(p => p.new || p.status !== "Terdaftar").slice(0, 4);
   const add = () => state.openDialog(L("Registrasi manual", "Manual registration"), h(Registration, {
@@ -98,10 +102,7 @@ function EventDashboard() {
   return h(De.Fragment, null, h(PageHeader, {
     n: L("Dasbor Event", "Event Dashboard"),
     d: period.range
-  }, period.control, can(main[0]) && h(ActionButton, {
-    i: main[1],
-    on: () => navigate(main[0])
-  }, main[2])), h("div", {
+  }, period.control), h("div", {
     className: "grid vx"
   }, h(Panel, {
     flat: true
@@ -112,7 +113,7 @@ function EventDashboard() {
     alt: ""
   }), h("span", null, phase), h("h1", null, e.name), h("p", null, formatDate(e.startAtUtc) + " · " + e.location))), h("div", {
     className: "full"
-  }, h(EventActions)), h("div", {
+  }, h(EventActions,{dashboard:true})), h("div", {
     className: "full vx-crm"
   }, h(Panel, {
     s: ""
@@ -171,7 +172,7 @@ function EventDashboard() {
   }, formatNumber(values[i])), h("small", null, vxPct(values[i], total) + "%"))))), h(Panel, {
     s: "s4"
   }, vxHead(L("Aksi cepat", "Quick actions")), h("div", {
-    className: "stack"
+    className: "stack crm-tools"
   }, allowed('create','participants') && h(ActionButton, {
     i: "user-plus",
     on: add
@@ -195,11 +196,15 @@ function EventDashboard() {
     on: () => navigate("reports")
   }, L("Laporan", "Reports")))), h(Panel, {
     s: "s4"
-  }, vxHead(L("Status registrasi", "Registration status"), L("Kuota per paket", "Capacity by package")), h("div", {
+  }, vxHead(L("Status registrasi", "Registration status"), L("Kuota per paket", "Capacity by package"),
+    last>0&&h("div",{className:"pack-pager"},
+      h(IconButton,{n:"chevron-left",t:L("Sebelumnya","Previous"),disabled:!page,on:()=>move(page-1)}),
+      h("small",null,page+1,"/",last+1),
+      h(IconButton,{n:"chevron-right",t:L("Selanjutnya","Next"),disabled:page===last,on:()=>move(page+1)}))), h("div", {
     className: "flex"
   }, h(Gauge, { percent: pct, compact: true }), h("div", null, h("h2", null, formatNumber(total) + " / " + formatNumber(cap)), h("p", null, L("Kuota terisi", "Seats filled")), h("small", null, L("Terverifikasi (sampel)", "Verified (sample)") + " · " + (people.some(p => p.verified === true) ? formatNumber(people.filter(p => p.verified === true).length) : "—")))), h("div", {
     className: "vx-list"
-  }, e.packages.map((p, i) => h("div", {
+  }, e.packages.slice(size*page,size*(page+1)).map((p, i) => h("div", {
     key: i
   }, h("div", {
     className: "row",
@@ -218,11 +223,11 @@ function EventDashboard() {
     v: "text",
     on: () => navigate("participants")
   }, L("Lihat semua", "View all"))), h("small", null, L("Tabel dan ekspor memuat sampel peserta.", "Table and export contain sample participants."))), h(DataTable, {
-    scope: 'participants',title: registered,
+    bulk:badges,scope: 'participants',title: registered,
     heads: [L("Peserta", "Participant"), L("Kode tiket", "Ticket code"), L("Paket", "Package"), "Status"],
-    rows: people.map(p => tableCell([p.name, p.code, p.pack, p.status], [p.name, p.code, p.pack, h(StatusChip, {
+    rows: people.map(p => ({record:p,...tableCell([p.name, p.code, p.pack, p.status], [p.name, p.code, p.pack, h(StatusChip, {
       c: statusColor(p.status)
-    }, localEO(p.status))]))
+    }, localEO(p.status))])}))
   })), h(EventModules)));
 }
 

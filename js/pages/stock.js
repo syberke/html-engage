@@ -1,3 +1,4 @@
+import {compare} from '../components/insights.js';
 import { editRecord } from './records.js';
 import { adjust,validQuantity } from '../core/inventory.js';
 import { De } from '../../vendor/runtime.js';
@@ -17,6 +18,7 @@ import { formatNumber,sumBy } from '../core/format.js';
 import { langEO as L,localEO } from '../i18n/language.js';
 
 export function Stock(){
+  const [cards,view]=De.useState(false);
   const event=currentEvent(),booth=isBoothPage(),page=state.page;
   const [location,choose]=De.useState(''),[category,filter]=De.useState(''),[status,set]=De.useState(''),[type,pick]=De.useState('');
   const [tab,change]=De.useState(page==='history'?'log':page==='evaluation'?'summary':'inventory');
@@ -61,7 +63,7 @@ export function Stock(){
         h('div',{className:'row-tools'},!booth&&allowed('process','allocate')&&h(IconButton,{n:'arrows-exchange',disabled:!item.qty,
           t:L('Alokasi atau transfer','Allocate or transfer'),on:()=>allocate(event,place,item)}),
           h(IconButton,{n:'eye',t:L('Detail','Details'),on:()=>detailItem(place,item)}),
-          allowed('edit')&&h(De.Fragment,null,h(IconButton,{n:'edit',t:L('Edit barang','Edit item'),on:()=>editItem(place,item)}),
+          allowed('edit')&&h(De.Fragment,null,
             h(IconButton,{n:'adjustments',t:L('Sesuaikan stok','Adjust stock'),on:()=>correct(place,item)})))]};
   };
   const history=log.map(([action,name,change,note,date])=>{
@@ -77,11 +79,15 @@ export function Stock(){
       [L('Stok habis','Out of stock'),count('empty'),n,L('dari jenis barang','of products'),'box-off',4]]}),
     page!=='history'&&h(AccountTabs,{items:tabs,current:tab,select:change}),
     h(Panel,{flat:true},tab==='inventory'?h(De.Fragment,null,h(Filters,{fields,reset:()=>fields.forEach(([, ,set])=>set(''))}),
-      h(DataTable,{key:'products',bulk:restock,rows:active.map(product),extraSearch:[location,category,type,status],title:L('Barang','Inventory'),
+      h(DataTable,{key:'products',bulk:(chosen,clear)=>h(De.Fragment,null,restock(chosen,clear),
+        compare(L('Unit per barang','Units by item'),rows=>rows.map(({record:x})=>[x.name,x.qty]))(chosen)),toolbar:h('div',{className:'view-switch'},['list','layout-grid'].map((n,i)=>h(IconButton,{key:n,n,t:i?L('Kartu','Cards'):L('Daftar','List'),'aria-pressed':cards===!!i,on:()=>view(!!i)}))),
+        card:cards?row=>h(Panel,{cls:'merch-card'},row.ui[0],h('p',null,row.ui[1],' · ',row.ui[2]),row.ui[3],h('div',{className:'row'},row.ui[4],row.ui[5])):null,rows:active.map(product),extraSearch:[location,category,type,status],title:L('Barang','Inventory'),
         heads:[L('Produk','Product'),L('Kategori','Category'),L('Jenis','Type'),L('Stok','Stock'),'Status','Aksi']})):
       tab==='log'?h(De.Fragment,null,h('h2',{className:'pad'},L('Mutasi','Movements'),' · ',place.name),
-        h(DataTable,{key:'log'+location,rows:history,title:L('Mutasi','Movements'),heads:[L('Mutasi','Action'),L('Barang','Product'),L('Perubahan','Change'),L('Keterangan','Note'),L('Waktu','Time')]})):
-      h(DataTable,{key:'evaluation',title:L('Evaluasi stok','Inventory report'),heads:['Booth',L('Produk','Products'),L('Unit tersisa','Units left'),L('Diserahkan','Delivered'),L('Menipis / habis','Low / empty')],
+        h(DataTable,{key:'log'+location,rows:history,bulk:compare(L('Arus stok','Stock flow'),rows=>[
+          [L('Masuk','Incoming'),rows.reduce((n,x)=>n+Math.max(0,x.raw[2]),0)],
+          [L('Keluar','Outgoing'),rows.reduce((n,x)=>n-Math.min(0,x.raw[2]),0)]]),title:L('Mutasi','Movements'),heads:[L('Mutasi','Action'),L('Barang','Product'),L('Perubahan','Change'),L('Keterangan','Note'),L('Waktu','Time')]})):
+      h(DataTable,{key:'evaluation',bulk:compare(L('Sisa per stan','Units by booth'),rows=>rows.map(x=>[x.raw[0],x.raw[2]])),title:L('Evaluasi stok','Inventory report'),heads:['Booth',L('Produk','Products'),L('Unit tersisa','Units left'),L('Diserahkan','Delivered'),L('Menipis / habis','Low / empty')],
         rows:event.booths.map(b=>{
           const raw=[b.name,b.stock.length,sumBy(b.stock,'qty'),sumBy(b.gifts.filter(g=>!g.state||g.state==='delivered'),'qty'),b.stock.filter(i=>inventoryStatus(i)!=='ok').length];
           return {raw,ui:[h('b',null,b.name),...raw.slice(1,4),h(StatusChip,{c:raw[4]?'warning':'success'},raw[4])]};

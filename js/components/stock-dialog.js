@@ -23,12 +23,12 @@ export function detailItem(place,item){
     history.length?history.map(([type,,diff,note],i)=>h('div',{className:'row',key:i},type,h('small',null,note),
       h('strong',{className:diff>0?'positive':'negative'},diff>0?'+'+diff:diff))):h('p',null,L('Belum ada mutasi.','No movements yet.'))));
 }
-function ProductForm({place,item}){
-  const [image,set]=De.useState(item?.image||'');
+function ProductForm({place}){
+  const [image,set]=De.useState('');
   const [busy,wait]=De.useState(false);
   const defs=[['name',L('Nama barang','Product name')],['sku','SKU'],['category',L('Kategori','Category')],
     ['kind',L('Jenis','Type'),['Physical','Digital']],['unit',L('Satuan','Unit')],['limit',L('Batas stok rendah','Low stock threshold'),'number'],
-    ...(!item?[['qty',L('Stok awal','Initial stock'),'number']]:[]),['notes',L('Catatan','Notes'),'textarea',true]];
+    ['qty',L('Stok awal','Initial stock'),'number'],['notes',L('Catatan','Notes'),'textarea',true]];
   async function upload(e){
     const file=e.target.files[0];
     if(!file)return;
@@ -37,38 +37,31 @@ function ProductForm({place,item}){
     try{set(await readImage(file))}finally{wait(false)}
   }
   function save(row){
-    if(!allowed(item?'edit':'create')||busy)return L('Periksa isian.','Check the form.');
+    if(!allowed('create')||busy)return L('Periksa isian.','Check the form.');
     for(const key of ['name','sku','unit','category'])row[key]=row[key].trim();
     row.sku=row.sku.toUpperCase();
     if(!row.name||!row.sku||!row.unit||!row.category||!validQuantity(row.limit)||!validQuantity(row.qty))
       return L('Gunakan nilai stok bulat dan isian lengkap.','Use whole quantities and fill all fields.');
-    if(place.stock.some(x=>x!==item&&(x.name.toLowerCase()===row.name.toLowerCase()||x.sku.toUpperCase()===row.sku)))
+    if(place.stock.some(x=>(x.name.toLowerCase()===row.name.toLowerCase()||x.sku.toUpperCase()===row.sku)))
       return L('SKU atau nama sudah ada.','Duplicate SKU or name.');
     const log=place.moves||place.log;
-    const detail=changes(item||{},row,defs);
-    if(item){
-      for(const entry of log)if(entry[1]===item.name)entry[1]=row.name;
-      for(const game of place.games||[])if(game.prize===item.name)game.prize=row.name;
-      for(const gift of place.gifts||[])if(gift.item===item.name)gift.item=row.name;
-      Object.assign(item,row,{image});
-    }else{
-      place.stock.push({...row,image,peak:row.qty});
-      log.unshift(['Stok awal',row.name,row.qty,state.userName,Date.now()]);
-    }
+    const detail=changes({},row,defs);
+    place.stock.push({...row,image,peak:row.qty});
+    log.unshift(['Stok awal',row.name,row.qty,state.userName,Date.now()]);
     state.closeDialog();logAction(L('Barang disimpan','Item saved')+' · '+row.name,{detail});
   }
   return h('div',{className:'product-form'},h('div',{className:'roster-ident'},productImage({image}),
     h(ActionButton,{component:'label',v:'tonal',i:'photo',disabled:busy},L('Pilih gambar','Choose image'),
       h('input',{type:'file',hidden:true,onChange:upload,accept:'image/png,image/jpeg,image/webp'})),
     image&&h(ActionButton,{v:'text',c:'error',on:()=>set('')},L('Hapus foto','Clear image'))),
-    h(DynamicForm,{defs,initial:{unit:'pcs',kind:'Physical',category:'Merchandise',limit:10,qty:0,...item},on:save,cancel:state.closeDialog}));
+    h(DynamicForm,{defs,initial:{unit:'pcs',kind:'Physical',category:'Merchandise',limit:10,qty:0},on:save,cancel:state.closeDialog}));
 }
-export function editItem(place,item){
-  state.openDialog(item?L('Edit barang','Edit item'):L('Tambah barang','Add item'),h(ProductForm,{place,item}),'sm');
+export function editItem(place){
+  state.openDialog(L('Tambah barang','Add item'),h(ProductForm,{place}),'md');
 }
 export function correct(place,item){
   editRecord(L('Sesuaikan stok','Adjust stock')+' · '+item.name,
-    [['type',L('Jenis','Type'),['Restock','Correction','PhysicalCount']],['qty',L('Jumlah masuk atau stok akhir','Incoming or final stock'),'number'],['reason',L('Alasan','Reason')]],
+    [['type',L('Jenis','Type'),[{id:'Restock',name:L('Tambah stok','Add stock')},{id:'Reduce',name:L('Kurangi stok','Reduce stock')},{id:'PhysicalCount',name:L('Hitung fisik','Physical count')}]],['qty',L('Jumlah tambah / kurang atau stok akhir','Units added / removed or final quantity'),'number'],['reason',L('Alasan','Reason')]],
     {type:'Restock'},row=>{
       const previous=item.qty;
       if(!allowed('edit')||!adjust(item,place.moves||place.log,row.type,row.qty,row.reason))

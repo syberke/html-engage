@@ -61,9 +61,7 @@ export function Gauge({ percent, compact = false }) {
         transform: 'rotate(' + (-135 + 270 * i / (count - 1)) + ' 120 120)',
         fill: i < filled ? '#7367f0' : 'var(--tone)',
         opacity: i < filled ? 0.39 + 0.61 * i / Math.max(1, filled - 1) : 0.65
-      })),
-      h('path', { d: 'M120 35 L114 45 L126 45 Z', fill: '#7367f0',
-        transform: 'rotate(' + (-135 + 270 * ratio) + ' 120 120)' })),
+      }))),
     h('div', { 'aria-hidden': true }, !compact && h('small', null, label), h('strong', null, reading + '%')));
 }
 

@@ -1,3 +1,4 @@
+import {compare,permissionSummary,frequency} from './insights.js';
 import { batch } from '../components/bulk.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from './dashboard.js';
@@ -44,8 +45,8 @@ function roleDetail(role,open){
         h('div',null,h('h2',null,role.name),h('small',null,currentEvent().name))),
       h('div',{className:'permission-tabs'},[['permissions',L('Izin','Permissions'),rows.length],['members',L('Anggota','Members'),list.length]]
         .map(([id,name,n])=>h('button',{key:id,'aria-pressed':id===tab,onClick:()=>set(id)},name+' ('+n+')'))),
-      tab==='permissions'?h(DataTable,{heads:['Menu',L('Izin','Permissions')],rows,searchable:false,exportable:false}):
-        h(DataTable,{heads:[L('Nama','Name'),'Email',L('Cakupan','Scope')],rows:list.map(p=>{
+      tab==='permissions'?h(DataTable,{heads:['Menu',L('Izin','Permissions')],rows,bulk:permissionSummary(),searchable:false,exportable:false}):
+        h(DataTable,{heads:[L('Nama','Name'),'Email',L('Cakupan','Scope')],bulk:compare(L('Anggota per cakupan','Members by scope'),rows=>frequency(rows.map(x=>x.raw[2]))),rows:list.map(p=>{
           const raw=[p.name,p.email,p.scope||currentEvent().name];return {raw,ui:raw};
         }),searchable:false,exportable:false}),
       allowed('edit')&&h(ActionButton,{i:'edit',on:()=>open(role)},L('Ubah peran','Edit role')));

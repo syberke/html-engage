@@ -84,7 +84,7 @@ function Registration({
             email: state.account?.email || "",
             ...n
           },
-          defs: [["name", "Nama lengkap"], ["email", "Email", "email"], ["phone", "WhatsApp", "tel"], ...(t.accessMode === "InvitationCode" ? [["invite", "Kode undangan"]] : []), ...u.map(h => ["field_" + h.key, h.label, h.type === "select" ? h.options : h.type, !h.required]), ["consent", "Saya menyetujui ketentuan dan kebijakan privasi", "check"]],
+          defs: [["name", "Nama lengkap"], ["email", "Email", "email"], ["phone", "WhatsApp", "tel"], ...(t.accessMode === "InvitationCode" ? [["invite", "Kode undangan"]] : []), ...u.map(h => ["field_" + h.key, h.label, h.type === "select" ? h.options : h.type, !h.required])],
           on: h => {
             if (!h.consent) return "Persetujuan diperlukan.";
             if (!/^\+?[0-9]{8,15}$/.test(h.phone)) return "Masukkan 8\u201315 digit nomor WhatsApp.";
@@ -95,7 +95,7 @@ function Registration({
             i(h), d();
           },
           submit: "Verifikasi email",
-          children: (0, v.jsx)(PublicPolicy, {})
+          children: props => v.jsx(PublicPolicy, props)
         })]
       }) : o === 1 ? v.jsxs("div", {
         className: "stack",

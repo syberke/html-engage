@@ -1,3 +1,4 @@
+import {compare} from './insights.js';
 import { DataTable } from './table.js';
 import { allowed } from '../core/access.js';
 import { De, Ff, io } from '../../vendor/runtime.js';
@@ -58,7 +59,7 @@ export function CardActions({ name, period, file, rows }) {
   function details() {
     state.openDialog(name, h('div', { className: 'metric-detail' },
       h('p', null, period.range),
-      h(DataTable,{heads:head,title:name,searchable:false,rows:data.map(row=>({raw:row,ui:row.map(cell=>typeof cell==='number'?formatNumber(cell):cell)}))})), 'sm');
+      h(DataTable,{heads:head,title:name,bulk:compare(name,rows=>head.slice(1).map((label,i)=>[label,rows.reduce((sum,r)=>sum+Number(r.raw[i+1]),0)])),searchable:false,rows:data.map(row=>({raw:row,ui:row.map(cell=>typeof cell==='number'?formatNumber(cell):cell)}))})), 'sm');
   }
   return h(De.Fragment, null, h('button', {
     className: 'period-trigger', 'aria-label': L('Opsi ', 'Options for ') + name,

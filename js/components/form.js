@@ -46,7 +46,7 @@ function DynamicForm({
         ...i,
         [c]: u === "number" && f !== "" ? +f : f
       })
-    }, c)), n, s && v.jsx(Wo, {
+    }, c)), typeof n==="function"?n({checked:!!i.consent,onChange:consent=>a({...i,consent})}):n, s && v.jsx(Wo, {
       severity: "error",
       children: s
     }), v.jsxs("div", {className:"actions", children:[

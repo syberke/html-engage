@@ -1,3 +1,4 @@
+import {batch} from '../components/bulk.js';
 import { Summary } from '../components/list-tools.js';
 import { langEO as L } from '../i18n/language.js';
 import { vxH as h,vxProgress,vxPct } from '../components/dashboard.js';
@@ -75,6 +76,12 @@ function Queue() {
         flat: true,
         children: v.jsx(DataTable, {
           title: "Antrean",
+          bulk:batch({label:L('Panggil antrean','Call tickets'),action:'process',color:'primary',glyph:'speakerphone',
+            eligible:p=>currentBooth()===e&&e.queue.includes(p)&&p.status==='Menunggu',
+            validate:list=>e.games.some((game,i)=>list.filter(x=>x.game===i).length+
+              e.queue.filter(x=>x.game===i&&['Dipanggil','Bermain'].includes(x.status)).length>game.capacity)?
+              L('Kapasitas game tidak cukup. Kurangi pilihan.','Game is full. Select fewer tickets.'):'',
+            describe:p=>queueNumber(p)+' · '+p.name,apply:list=>list.forEach(p=>p.status='Dipanggil')}),
           controls: v.jsxs(v.Fragment, {
             children: [v.jsx("div", {
               children: v.jsx(InputField, {
@@ -95,7 +102,7 @@ function Queue() {
           rows: i.map(a => {
             let s = e.games[a.game],
               l = queueStatuses.indexOf(a.status);
-            return tableCell([queueNumber(a), a.name + " " + a.email, s.name, a.status, a.rating || "", ""], [v.jsx("a", {
+            return {record:a,...tableCell([queueNumber(a), a.name + " " + a.email, s.name, a.status, a.rating || "", ""], [v.jsx("a", {
               onClick: () => {
                 state.pass = a, navigate("pass");
               },
@@ -145,7 +152,7 @@ function Queue() {
                 x: a
               })),
               children: "Feedback"
-            })]);
+            })])};
           })
         })
       })]

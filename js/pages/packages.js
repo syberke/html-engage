@@ -1,3 +1,4 @@
+import {compare} from '../components/insights.js';
 import { batch } from '../components/bulk.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
@@ -84,9 +85,11 @@ export function Packages(){
       [L('Kuota tersisa','Seats left'),quota-used,L('dari alokasi','of allocated seats'),'users','#ff9f43']]}),
     h(Panel,{flat:true},h(Filters,{fields,reset:()=>{setFee('');setAvailability('')}}),
       h(DataTable,{title:L('Paket','Packages'),rows,
-        bulk:batch({label:L('Hapus paket','Delete packages'),eligible:removable,
+        bulk:(chosen,clear)=>h(De.Fragment,null,
+          compare(L('Bandingkan kuota terisi','Compare occupancy'),list=>list.map(({record:p})=>[p.name,percent(p.used,p.quota)||0]),'%')(chosen),
+          batch({label:L('Hapus paket','Delete packages'),eligible:removable,
           validate:list=>list.length>=event.packages.length?L('Sisakan satu paket.','Keep one package.'):'',
-          apply:list=>{event.packages=event.packages.filter(p=>!list.includes(p))}}),extraSearch:[fee,availability],
+          apply:list=>{event.packages=event.packages.filter(p=>!list.includes(p))}})(chosen,clear)),extraSearch:[fee,availability],
         heads:['Paket',L('Harga','Price'),'Kuota',L('Manfaat','Benefits'),'Status','Aksi'],
         controls:editable()&&h(ActionButton,{i:'plus',on:()=>edit()},L('Tambah paket','Add package'))})));
 }
