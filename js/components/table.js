@@ -21,6 +21,7 @@ export function DataTable({heads,rows,init=5,searchable=true,controls,title='Dat
   const [index,setPage]=De.useState(0);
   const [sort,setSort]=De.useState({col:-1,dir:1});
   const [selected,setSelected]=De.useState([]);
+  const [only,restrict]=De.useState(false);
   const [opened,expand]=De.useState([]);
   const query=search.trim().toLowerCase();
   const seen=new Map();
@@ -30,16 +31,19 @@ export function DataTable({heads,rows,init=5,searchable=true,controls,title='Dat
     seen.set(id,i+1);
     return {...row,id:id+'#'+i};
   }).filter(row=>[...row.raw.map(localEO),row.searchText].join(' ').toLowerCase().includes(query));
-  const signature=JSON.stringify([heads,extraSearch,query]);
-  De.useEffect(()=>{setPage(0);setSelected([]);expand([])},[signature]);
+  const signature=JSON.stringify([heads,extraSearch,query,!!card]);
+  De.useEffect(()=>{setPage(0);setSelected([]);restrict(false);expand([])},[signature]);
   if(sort.col>=0 && sort.col<heads.length){
     const collator=new Intl.Collator(state.english?'en':'id',{numeric:true,sensitivity:'base'});
     data.sort((a,b)=>sort.dir*collator.compare(a.raw[sort.col],b.raw[sort.col]));
   }
-  const page=Math.min(index,Math.max(0,Math.ceil(data.length/size)-1));
-  const visible=data.slice(page*size,(page+1)*size);
+
   const picked=new Set(selected);
-  const chosen=data.filter(row=>picked.has(row.id));
+  const chosen=card?[]:data.filter(row=>picked.has(row.id));
+  const showing=only&&chosen.length?chosen:data;
+  const page=Math.min(index,Math.max(0,Math.ceil(showing.length/size)-1));
+  const visible=showing.slice(page*size,(page+1)*size);
+  function clear(){setSelected([]);restrict(false)}
   const canExport=exportable && allowed('export',scope);
   function download(){
     if(!canExport)return;
@@ -74,14 +78,15 @@ export function DataTable({heads,rows,init=5,searchable=true,controls,title='Dat
       toolbar,h('label',{className:'data-search'},icon('search'),
         h('input',{type:'search',value:search,'aria-label':L('Cari ','Search ')+localEO(title),
           placeholder:L('Cari ','Search ')+localEO(title).toLowerCase()+'…',onChange:e=>setSearch(e.target.value)})),
-      canExport && h(ActionButton,{i:'download',v:'tonal',c:'secondary',disabled:!data.length,on:download},L('Ekspor','Export')),
+      canExport && h(ActionButton,{i:'download',v:'tonal',c:'secondary',disabled:!data.length,on:download},chosen.length?L('Ekspor pilihan','Export selected'):L('Ekspor','Export')),
       controls),
     chosen.length>0 && h('div',{className:'selected-bar'},h('span',null,chosen.length,L(' dipilih',' selected')),
-      bulk?.(chosen,()=>setSelected([])),
+      h('button',{type:'button',className:'review-selected',onClick:()=>{restrict(!only);setPage(0)}},
+        only?L('Lihat semua','View all'):L('Lihat pilihan','View selected')),
+      bulk?.(chosen,clear),
       !searchable && canExport && h(ActionButton,{v:'text',on:download},L('Ekspor','Export')),
-      h('button',{onClick:()=>setSelected([])},L('Batal pilih','Clear selection'))),
-    card ? h(De.Fragment,null,h('label',{className:'card-select'},all,L('Pilih semua','Select all')),
-      h('div',{className:'data-cards'},visible.map(row=>h('div',{className:'data-card',key:row.id},select(row),card(row))))) :
+      h('button',{className:'clear-selection',onClick:clear},L('Batal pilih','Clear selection'))),
+    card ? h('div',{className:'data-cards'},visible.map(row=>h('div',{className:'data-card',key:row.id},card(row)))) :
       h('div',{className:'data-scroll'},h('table',{className:'vx-table'+(compact?' collapsible':''),'aria-label':localEO(title)},
         h('thead',null,h('tr',null,h('th',{className:'dt-select'},all),...heads.map((name,i)=>
           h('th',{key:i,className:cellClass(i),'aria-sort':sort.col===i?sort.dir===1?'ascending':'descending':undefined},
@@ -89,5 +94,5 @@ export function DataTable({heads,rows,init=5,searchable=true,controls,title='Dat
               localEO(name),icon(sort.col===i?(sort.dir===1?'arrow-up':'arrow-down'):'chevron-down')))))),
         h('tbody',null,visible.map(renderRow)))),
     !data.length && h('p',{className:'empty-data'},localEO('Belum ada data yang cocok.')),
-    h(Pagination,{table:{setPageIndex:setPage},count:data.length,page,size,resize:false}));
+    h(Pagination,{table:{setPageIndex:setPage},count:showing.length,page,size,resize:false}));
 }

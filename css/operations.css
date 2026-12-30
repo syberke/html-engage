@@ -1,0 +1,67 @@
+/* Shared directory surfaces, including the table, event cards and status colours. */
+html:not([data-dark]) body {--ink:#48465b;--mute:#716f81}
+body {--ok:#15975a;--danger:#e73c50;--warn:#df821e;--cyan:#029bad}
+[data-dark] body {--ok:#50d994;--danger:#ff7582;--warn:#ffb15b;--cyan:#29d2e6}
+body :is(table,.vx-table,.permission-grid) thead :is(th,td),body .MuiTableCell-head {background:var(--paper)!important}
+.stat-number,.metric-change,.review-selected,.event-pencil,.toast-message b,.stat-inner .metric-share {display:inline-flex;align-items:center}
+.stat-inner .stat-number {display:flex;flex-wrap:wrap;gap:0 7px;margin:4px 0 5px;line-height:1.35}
+.stat-number strong {margin:0}
+.stat-inner .metric-change,.stat-inner .metric-share {font-size:14px;font-weight:550;white-space:nowrap}
+.stat-inner .metric-share {color:color-mix(in srgb,var(--accent) 84%,var(--ink))}
+.stat-inner .stat-icon {color:var(--accent)}
+.stat-number .metric-change i.iconify {width:15px;height:15px}
+.stat-box {transition:transform .2s,box-shadow .2s}
+.stat-box:hover {transform:translateY(-2px)}
+body .positive,body .metric-change:not(.loss,.down),body .dt-actions button:not(:disabled) :is(.tabler-user-check,.tabler-login) {color:var(--ok)}
+body .negative,body .metric-change:is(.loss,.down),body .dt-actions button:not(:disabled) :is(.tabler-cancel,.tabler-trash,.tabler-ban) {color:var(--danger)}
+body .caution,body .dt-actions button:not(:disabled) .tabler-logout {color:var(--warn)}
+body .info-text {color:var(--cyan)}
+:is(.engage-page,.engage-dialog) .MuiChip-colorSuccess {background:#28c76f22;color:var(--ok)}
+:is(.engage-page,.engage-dialog) .MuiChip-colorError {background:#ff4c511f;color:var(--danger)}
+:is(.engage-page,.engage-dialog) .MuiChip-colorInfo {background:#00bad11f;color:var(--cyan)}
+:is(.engage-page,.engage-dialog) .MuiChip-colorWarning {background:#ff9f431f;color:var(--warn)}
+.selected-bar .review-selected,.event-pencil {background:var(--paper);color:var(--p);border:0;border-radius:6px;padding:7px 11px;font-size:14px}
+.data-card .event-pencil {position:absolute;right:14px;top:14px;box-shadow:0 2px 7px #24233121;padding:8px}
+.event-pencil:hover,.review-selected:hover {background:var(--p);color:white}
+.engage-toast.error {--notice:var(--danger)}
+.engage-toast.info {--notice:var(--cyan)}
+body .engage-toast .MuiSnackbarContent-root {position:relative;overflow:hidden;border:0;border-radius:8px;padding-block:6px}
+.toast-message b {background:color-mix(in srgb,var(--notice) 15%,transparent);padding:7px;border-radius:50%}
+.toast-message b i.iconify {width:19px;height:19px}
+body .engage-toast .MuiSnackbarContent-root:after {position:absolute;content:'';left:0;right:0;height:3px;bottom:0;background:var(--notice);animation:timeout 3.6s linear forwards;transform-origin:left}
+body .engage-toast:hover .MuiSnackbarContent-root:after {animation-play-state:paused}
+@keyframes timeout {to{transform:scaleX(0)}}
+.confirm-body.danger>i.iconify {color:var(--danger)}
+body .MuiDialog-paper:has(.confirm-body) .MuiDialogTitle-root .row {padding-top:66px}
+.confirm-body:before {position:absolute;content:'';background:#ff9f431b;top:16px;left:calc(50% - 31px);width:62px;height:62px;border-radius:100%}
+.confirm-body.danger:before {background:#ff4c5119}
+body :is(.engage-dialog,.engage-page) .MuiAlert-root {background:color-mix(in srgb,currentColor 11%,transparent);border:0;line-height:1.5}
+body .MuiAlert-root .MuiAlert-icon {color:inherit}
+body .MuiAlert-standardError,body .MuiAlert-outlinedError {color:var(--danger)}
+body .MuiAlert-standardInfo,body .MuiAlert-outlinedInfo {color:var(--cyan)}
+body .MuiAlert-standardSuccess {color:var(--ok)}
+body .MuiAlert-standardWarning {color:var(--warn)}
+body :is(.engage-page,.engage-dialog) [role=alert]:not(.MuiAlert-root) {color:var(--danger);background:#ff4c5114;padding:12px 14px;border-radius:6px;font-size:14px}
+.gate-grid {display:grid;grid-template-columns:minmax(220px,1fr) 2fr;align-items:center;gap:24px}
+.gate-grid>.stack {gap:16px}
+.scan-preview,.cam-window,.gate-photo {border-radius:9px;width:100%}
+.scan-preview {padding:26px;display:grid;gap:14px;justify-items:center;color:var(--p);font:inherit;font-weight:550;border:1px dashed var(--p);background:radial-gradient(circle at 50% 40%,#7367f021,transparent),var(--tone)}
+.scan-preview .iconify {width:88px;height:88px}
+.cam-window {position:relative;text-align:center}
+.cam-window video,.gate-photo {width:100%;max-height:285px;border-radius:8px;background:var(--bg);object-fit:contain}
+.cam-window .actions {justify-content:center;margin-top:12px}
+.target-box {position:absolute;top:8%;left:50%;transform:translateX(-50%);height:58%;aspect-ratio:1;border-radius:9px;outline:2px solid #fff9}
+.target-box:before {content:'';position:absolute;left:0;right:0;height:2px;background:#35ee95;animation:sweep 2s alternate infinite ease-in-out}
+@keyframes sweep {from {top:0} to {top:100%}}
+@media(max-width:680px){
+ .gate-grid {grid-template-columns:minmax(0,1fr)}
+ .stat-inner .stat-icon {top:0}
+ .stat-inner>div>span:first-child {display:block;min-height:29px;padding-right:28px}
+ .stat-inner .metric-change,.stat-inner .metric-share {font-size:12px}
+ .stat-inner>div>.stat-number {margin-top:3px}
+ .scan-preview {padding:12px}
+ .scan-preview .iconify {width:58px;height:58px}
+ .selected-bar {padding:12px}
+ .gate-grid .actions {flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.target-box:before,body .engage-toast .MuiSnackbarContent-root:after {animation:none}}

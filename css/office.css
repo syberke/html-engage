@@ -1,0 +1,119 @@
+.edit-fields {display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.user-view .profile-columns {grid-template-columns:minmax(300px,1fr) minmax(0,2fr);align-items:start}
+.id-picture {display:grid;justify-items:center;gap:10px;text-align:center;padding:10px 0;overflow-wrap:anywhere}
+body .id-picture .team-face {width:112px;height:112px;border-radius:7px;border:0}
+.profile-numbers {display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:22px 0 28px}
+.profile-numbers h2 {line-height:1.1}
+.profile-panel dl {display:grid;gap:13px;padding:20px 0 8px;border-top:1px solid var(--line)}
+.profile-panel dl>div {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.profile-panel dt {font-weight:550}
+.profile-panel dd {margin:0;color:var(--mute);overflow-wrap:anywhere}
+.profile-panel .actions {justify-content:center;flex-wrap:wrap}
+.user-view .profile-columns>div {grid-template-columns:minmax(0,1fr)}
+.user-view .thumb {border-radius:6px;flex:none}
+.user-view .role-tags {flex-wrap:wrap}
+.user-view .activity-feed {margin-top:20px}
+.user-view h2.pad {padding-bottom:6px}
+@media(max-width:950px){.user-view .profile-columns {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){.edit-fields {grid-template-columns:minmax(0,1fr)}}
+.smtp-current {display:grid;gap:6px;overflow-wrap:anywhere}
+.enable-smtp {display:flex;align-items:center;gap:6px;color:var(--mute);font:inherit;border:none;background:none}
+.enable-smtp[aria-pressed=true] {color:var(--ok)}
+.enable-smtp .iconify {width:30px;height:30px}
+.section-line {padding-top:20px;border-top:1px solid var(--line)}
+.smtp-layout .account-form .actions {flex-wrap:wrap}
+.product-form form.stack {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.product-form form.stack>:is(.actions,.MuiAlert-root),.product-form form.stack>.MuiFormControl-root:has(textarea) {grid-column:1/-1}
+.product-thumb {width:46px;height:46px;border-radius:6px;object-fit:cover}
+.product-level {min-width:80px}
+.product-level .vx-track,.booth-card .vx-track {margin-top:7px;height:5px}
+.inventory .row-tools button:has(.tabler-arrows-exchange) {color:var(--p);background:var(--tone);margin-right:6px;border-radius:6px}
+.booth-list .data-cards {grid-template-columns:repeat(auto-fit,minmax(min(385px,100%),1fr));gap:20px}
+.booth-card>.MuiCardContent-root {display:grid;gap:20px;grid-template-columns:minmax(0,1fr);height:100%;align-content:start}
+.booth-card .actions,.booth-tags,.booth-title,.game-ratings .row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.booth-title {flex-wrap:nowrap;gap:5px}
+.booth-title .grow {overflow-wrap:anywhere;padding-left:8px}
+.booth-card .actions {padding-top:16px;border-top:1px solid var(--line)}
+.booth-numbers {display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;border-block:1px dashed var(--line)}
+.booth-numbers>div {text-align:center}
+.booth-numbers>div+div {border-left:1px solid var(--line)}
+.booth-numbers small,.game-ratings small {display:block}
+.booth-numbers strong {font-size:19px;margin-left:6px}
+.booth-numbers i {color:var(--p)}
+.booth-numbers>div:nth-child(2) i {color:var(--ok)}
+.booth-numbers>div:nth-child(3) i {color:var(--warn)}
+.game-ratings .row {padding:10px 0;border-top:1px solid var(--line)}
+.game-ratings .row>div:first-child {flex:1;min-width:100px}
+.booth-card .actions button.MuiButton-root {padding-inline:11px}
+@media(max-width:680px){
+ .product-form form.stack {grid-template-columns:minmax(0,1fr)}
+ .booth-list .data-cards {padding:0 10px 12px}
+ .booth-title .MuiAvatar-root {display:none}
+}
+.queue-progress .vx-track {margin:15px 0;height:6px}
+.queue-progress .row,.quiz-tabs,.runner-setup,.runner-setup form,.score-reveal {display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.quiz-tabs .account-tabs {max-width:100%}
+.quiz-editor[data-pane=setup] #quiz-configuration>.MuiCard-root:nth-child(2),
+.quiz-editor[data-pane=setup] #quiz-configuration>.MuiCard-root:nth-child(3),
+.quiz-editor[data-pane=markers] #quiz-configuration>.MuiCard-root:nth-child(odd),
+.quiz-editor[data-pane=bank] #quiz-configuration>.MuiCard-root:nth-child(-n+2) {display:none}
+.quiz-editor #quiz-configuration>.MuiCard-root {box-shadow:0 3px 12px #2f2b3d0d;border-radius:8px}
+.quiz-editor #quiz-configuration .MuiTypography-h6 {font-size:18px;font-weight:550;color:var(--ink)}
+.quiz-editor #quiz-configuration .MuiButton-root {min-height:36px;height:fit-content;align-self:flex-start}
+.quiz-editor #quiz-configuration .MuiCardContent-root {gap:20px}
+.quiz-editor #quiz-configuration .MuiInputBase-root {font-size:15px}
+.quiz-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.quiz-choices .MuiButton-root {justify-content:flex-start;min-height:56px;font-size:16px;text-align:left;overflow-wrap:anywhere}
+.quiz-live .vx-track div {transition:width .5s linear}
+.sample-pic {width:100%;height:210px;object-fit:contain}
+.runner-setup form {flex:1;max-width:540px}
+.runner-setup form .MuiFormControl-root {flex:1;min-width:150px}
+.runner-setup form button {white-space:nowrap}
+.score-reveal {justify-content:center;flex-direction:column;text-align:center;padding:20px}
+.score-reveal .MuiAvatar-root {width:66px;height:66px;font-size:26px;border-radius:50%}
+@media(max-width:650px){
+ .quiz-choices {grid-template-columns:minmax(0,1fr);gap:10px}
+ .runner-setup form {min-width:100%}
+}
+.draw-grid,.report-comparison {display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.3fr);gap:26px;align-items:center}
+.draw-summary {padding:25px;background:var(--tone);border-radius:7px;display:grid;gap:10px;overflow-wrap:anywhere}
+.draw-summary h1 {font-size:32px;font-weight:500;color:var(--p)}
+.winner-name {display:flex;align-items:center;text-align:left;gap:12px;animation:reveal .4s backwards}
+.winner-name small {display:block}
+@keyframes reveal {from {transform:translateY(14px);opacity:0}}
+.report-comparison h2 {text-align:center}
+.report-comparison .quota-gauge {max-width:210px;margin:auto}
+.report-bars {display:grid;gap:21px;max-height:245px;overflow:auto;padding:10px 10px 10px 0}
+.report-bars .row {gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.report-bars .vx-track div {animation:fill-report .5s ease-out;transform-origin:left}
+@keyframes fill-report {from{transform:scaleX(0)}}
+@media(max-width:720px){.draw-grid,.report-comparison {grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.winner-name,.report-bars .vx-track div {animation:none}}
+.inline-stat {display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.inline-stat small {font:500 13px "Public Sans",sans-serif;color:var(--p)}
+.task-grid button {transition:background .2s,transform .2s}
+.task-grid button:hover {transform:translateY(-2px)}
+.module-cell {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:340px}
+.module-gallery button.preview {border:1px solid var(--line);font:inherit;color:var(--ink);text-align:left;background:var(--paper);transition:background .2s,border-color .2s}
+.module-gallery button.preview:hover {background:var(--tone);border-color:var(--p)}
+.profile-percent .vx-track,.site-status .vx-track {height:6px;margin-top:10px}
+.page-micro .site-status {margin-bottom:20px}
+.page-micro .site-status .row {gap:12px;flex-wrap:wrap}
+.page-micro .s7>.row,.page-micro .s5 .MuiTabs-root {background:var(--paper);padding:8px 14px;box-shadow:0 2px 9px #2f2b3d0b;border-radius:7px}
+.page-micro .s7 .MuiIconButton-root[aria-pressed=true] {background:var(--tone);color:var(--p);border-radius:6px}
+.page-micro .s5 .MuiTab-root {padding-inline:13px;font-size:14px}
+.page-micro .web {box-shadow:0 4px 14px #2f2b3d15}
+@media(min-width:1200px){
+ .page-micro .s7 {position:sticky;top:90px;max-height:calc(100vh - 106px);overflow:auto;align-self:start}
+ .event-steps {align-self:start;position:sticky;top:90px}
+}
+.game-load .vx-track {margin-top:9px;height:6px}
+.game-grid .MuiCard-root .MuiChip-root {width:fit-content}
+.game-grid .MuiCard-root .row {gap:8px;flex-wrap:wrap}
+.user-view .vx-table.collapsible .role-tags {flex-wrap:wrap}
+@container (min-width:580px) and (max-width:780px){
+ .user-view .vx-table.collapsible tr {display:table-row}
+ .user-view .vx-table.collapsible :is(td,th):is(.dt-detail,.dt-primary) {display:table-cell}
+ .user-view .vx-table.collapsible .dt-expand {display:none}
+ .user-view .vx-table.collapsible .dt-detail:before {display:none}
+}

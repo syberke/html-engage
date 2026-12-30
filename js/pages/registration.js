@@ -1,3 +1,4 @@
+import { issueCode } from '../core/attendance.js';
 import { allowed } from '../core/access.js';
 import { De, v, rC, JT, tC, Qa, Wo } from '../../vendor/runtime.js';
 import { DynamicForm } from '../components/form.js';
@@ -28,7 +29,7 @@ function Registration({
     if (t.count >= t.capacity || p.used >= p.quota) return state.notify("Kuota habis");
     let h = {
       ...n,
-      code: "PTC-" + (state.eventId + 1) + "-" + (2001 + t.people.length),
+      code: issueCode(t,state.eventId),
       in: false,
       status: "Terdaftar",
       paid: +p.price,

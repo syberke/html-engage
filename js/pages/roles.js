@@ -1,3 +1,4 @@
+import { Summary } from '../components/list-tools.js';
 import { AddRole,RoleDirectory,RoleStats } from '../components/custom-roles.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
@@ -123,7 +124,7 @@ export function Roles(){
     const members=roster.filter(p=>p.role===role.name);
     const locked=role.name==='Super Admin'||!allowed('edit');
     return h(Panel,{key:role.name},h('div',{className:'row'},
-      h('span',null,members.length,L(' pengguna',' users')),
+      h('span',null,members.length,L(' pengguna',' users'),h('small',{className:'info-text'},' ('+Math.round(100*members.length/(roster.length||1))+'%)')),
       h('div',{className:'team-stack'},members.slice(0,4).map((person,i)=>h(Portrait,{person,index:i,key:i})),members.length>4&&h('span',{className:'team-face'},'+'+(members.length-4)))),
       h('h2',null,role.name),h('div',{className:'row'},
         h('button',{className:'link-button',onClick:()=>open(role)},locked?L('Lihat izin','View permissions'):L('Ubah peran','Edit role')),
@@ -135,7 +136,11 @@ export function Roles(){
       [['roles',L('Peran & izin','Roles & permissions')],['users',L('Pengguna per peran','Users by role')]].map(([id,label])=>
         h('button',{type:'button',key:id,'aria-pressed':tab===id,onClick:()=>{setFocus('');change(id)}},label))),
     tab==='users'?h(Users,{embedded:true,initialRole:focus}):h(De.Fragment,null,
-      local&&h(RoleStats),
+      local?h(RoleStats):h(Summary,{rows:[
+        [L('Total peran','Total roles'),roles.length,roles.length,L('dalam direktori','in directory'),'lock'],
+        [L('Peran digunakan','Assigned roles'),roles.filter(r=>roster.some(p=>p.role===r.name)).length,roles.length,L('memiliki anggota','with members'),'users-group'],
+        [L('Akun aktif','Active accounts'),roster.filter(p=>!p.suspended).length,roster.length,L('dari pengguna','of all users'),'user-check'],
+        [L('Peran tambahan','Added roles'),roles.filter(r=>!builtins.includes(r.name)).length,roles.length,L('dari peran','of roles'),'shield-plus']]}),
       h('div',{className:'role-cards'},cards,allowed('create')&&h(AddRole,{on:()=>open()})),
       roles.length>limit && h('div',{className:'actions'},h(IconButton,{n:'arrow-left',disabled:!index,on:()=>setPage(index-1)}),
         index+1,' / ',Math.ceil(roles.length/limit),h(IconButton,{n:'arrow-right',disabled:(index+1)*limit>=roles.length,on:()=>setPage(index+1)})),

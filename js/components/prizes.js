@@ -41,7 +41,7 @@ function PrizeForm() {
         name: r.name,
         game: e.games[r.game].name,
         state: "awarded"
-      }), e.log.unshift(["Reservasi", o.name, -t.qty, r.name]), state.closeDialog(), logAction("Hadiah dicatat, menunggu penyerahan");
+      }), e.log.unshift(["Reservasi", o.name, -t.qty, r.name,Date.now()]), state.closeDialog(), logAction("Hadiah dicatat, menunggu penyerahan");
     }
   });
 }

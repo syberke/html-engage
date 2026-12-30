@@ -1,3 +1,4 @@
+import { batch } from '../components/bulk.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
 import { PageHeader } from '../components/page-header.js';
@@ -49,7 +50,7 @@ export function Assignments(){
   }
   const rows=all.filter(p=>(!role||role===p.role)&&(!scope||scope===scopeName(p))&&
     (!status||(status==='inactive')===!!suspended(p))&&(!phone||(phone==='yes')===!!p.phone))
-    .map((p,index)=>({raw:[p.name+' · '+p.email,p.role,scopeName(p),p.phone||'—',statusName(p),''],
+    .map((p,index)=>({record:p,raw:[p.name+' · '+p.email,p.role,scopeName(p),p.phone||'—',statusName(p),''],
       ui:[h('button',{className:'user-cell',onClick:()=>showAssignment(p)},h(Portrait,{person:p,index}),
         h('span',null,h('strong',null,p.name),h('small',null,p.email))),
         h('span',{className:'role-cell'},icon(page==='staff'?'user':page==='eventaccess'?'calendar-event':'building-store'),localEO(p.role)),
@@ -61,7 +62,9 @@ export function Assignments(){
   const title=assignmentTitle(page);
   return h('div',{className:'directory roster assignments'},h(PageHeader,{}),h(AssignmentStats,{page,event,all}),
     h(Panel,{flat:true},h(Filters,{fields,reset:()=>fields.forEach(([, ,set])=>set(''))}),
-      h(DataTable,{title,rows,extraSearch:[role,scope,status,phone],
+      h(DataTable,{title,rows,
+        bulk:batch({label:L('Hapus penugasan','Remove assignments'),eligible:p=>event.staff.includes(p)&&belongs(page,p),
+          apply:list=>{event.staff=event.staff.filter(p=>!list.includes(p))}}),extraSearch:[role,scope,status,phone],
         heads:[L('Pengguna','User'),L('Peran','Role'),L('Cakupan','Scope'),L('Telepon','Phone'),'Status',L('Aksi','Actions')],
         controls:allowed('create')&&h(ActionButton,{i:'user-plus',on:()=>editAssignment()},L('Tambah ','Add ')+title)})));
 }

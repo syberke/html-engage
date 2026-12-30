@@ -2,7 +2,7 @@ import { Security, DeleteAccount } from './security.js';
 import { localAccount, moveLocalAccount } from '../core/local-account.js';
 import { NoticeEO } from '../components/notifications.js';
 import { De } from '../../vendor/runtime.js';
-import { vxH as h } from '../components/dashboard.js';
+import { vxH as h,vxProgress,vxPct } from '../components/dashboard.js';
 import { AccountTabs, FormActions } from '../components/account-tabs.js';
 import { Panel, ActionButton, icon } from '../components/ui.js';
 import { Switch } from '../components/controls.js';
@@ -67,6 +67,10 @@ function AccountDetails() {
           h('input',{type:'file',hidden:true,accept:'image/png,image/jpeg,image/webp',onChange:upload})),
         h(ActionButton,{type:'button',v:'tonal',c:'secondary',disabled:busy,on:()=>update('avatarUrl','')},L('Atur ulang','Reset'))),
         h('p',null,L('JPG, PNG, atau WebP hingga 2 MB.','JPG, PNG or WebP up to 2 MB.')))),
+    h('div',{className:'profile-percent'},
+      h('div',{className:'row'},h('strong',null,L('Kelengkapan profil','Profile completion')),
+        h('b',{className:'positive'},vxPct(fields.filter(([key])=>String(draft[key]??'').trim()).length,fields.length)+'%')),
+      vxProgress(vxPct(fields.filter(([key])=>String(draft[key]??'').trim()).length,fields.length),'#28c76f')),
     h('div',{className:'account-fields'},fields.map(([key,label,type])=>h('label',{key},label,
       h('input',{type:type || 'text',name:key,value:draft[key] ?? '',readOnly:key==='email'&&!isSuper(),
         required:['name','email'].includes(key),maxLength:160,onChange:e=>update(key,e.target.value)})))),

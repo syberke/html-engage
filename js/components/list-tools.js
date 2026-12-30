@@ -7,16 +7,22 @@ import { Panel,icon } from './ui.js';
 import { formatNumber } from '../core/format.js';
 import { langEO as L,localEO } from '../i18n/language.js';
 
-function metric(value,base,total,hint){
+function Metric({value,base,total,hint}){
   const delta=base>0 && value!==base ? percent(value-base,base) : null;
   const ratio=percent(value,total);
-  if(delta!==null)return h('span',{className:'metric-change '+(delta>0?'gain':'loss')},
-    icon(delta>0?'arrow-up':'arrow-down'),(delta>0?'+':'')+formatNumber(delta)+'%',h('small',null,L('sejak awal sesi','since session start')));
-  return h(De.Fragment,null,ratio!==null&&h('span',{className:'metric-share'},formatNumber(ratio)+'%'),hint);
+  return h(De.Fragment,null,
+    h('div',{className:'stat-number'},h('strong',null,formatNumber(value)),
+      delta!==null?h('span',{className:'metric-change '+(delta>0?'gain':'loss')},
+        icon(delta>0?'arrow-up':'arrow-down'),'('+(delta>0?'+':'')+formatNumber(delta)+'%)'):
+      h('span',{className:'metric-share'},'('+formatNumber(ratio??0)+'%)')),
+    h('small',null,delta!==null?L('sejak awal sesi','since session start'):hint));
 }
 
-export function Stats({items,totals=[]}){
-  const key='stats:'+state.page+':'+state.eventId;
+export function Stats({items,totals=[],variant=''}){
+  const key=['stats',state.page,state.eventId,state.boothId,state.page==='custom'?state.moduleKey:'',variant].join(':');
+  return h(StatCards,{key,storageKey:key,items,totals});
+}
+function StatCards({items,totals,storageKey:key}){
   const [baseline]=De.useState(()=>{
     const values=items.map(item=>item[1]);
     try{
@@ -28,7 +34,7 @@ export function Stats({items,totals=[]}){
   });
   return h('div',{className:'list-stats'},items.map(([name,value,hint,glyph,color],i)=>
     h(Panel,{key:i,cls:'stat-box'},h('div',{className:'stat-inner',style:{'--accent':color}},
-      h('div',null,h('span',null,name),h('strong',null,formatNumber(value)),h('small',null,metric(value,baseline[i],totals[i],hint))),
+      h('div',null,h('span',null,name),h(Metric,{value,base:baseline[i],total:totals[i],hint})),
       h('span',{className:'stat-icon'},icon(glyph))))));
 }
 
@@ -41,4 +47,10 @@ export function Filters({fields,reset}){
         const [id,name]=Array.isArray(option)?option:[option,localEO(option)];
         return {id,name};
       })]}))));
+}
+
+export function Summary({rows,variant=''}){
+  const colors=['#7367f0','#28c76f','#00bad1','#ff9f43','#ff4c51'];
+  return h(Stats,{variant,totals:rows.map(r=>r[2]),
+    items:rows.map(([title,count,,hint,glyph,tone],i)=>[localEO(title),count,localEO(hint),glyph,colors[tone??i]])});
 }

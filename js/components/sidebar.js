@@ -95,7 +95,7 @@ function Sidebar() {
         className: "role-switch flex",
         title: langEO("Pratinjau peran", "Preview role"),
         onClick: () => state.openDialog(langEO("Pratinjau peran", "Preview role"), v.jsx(RolePicker, {})),
-        children: [icon("reicon:users"), v.jsxs("span", {
+        children: [icon("users-group"), v.jsxs("span", {
           children: [v.jsx("b", {
             children: roleName()
           }), v.jsx("small", {

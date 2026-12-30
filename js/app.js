@@ -19,7 +19,7 @@ function App() {
     [i, a] = De.useState("");
   state.renderPage = o, state.refresh = () => e(l => l + 1), state.notify = (message, tone = 'warning') => {
     if (tone==='success' && !state.guest && operator()?.quiet) return;
-    a({message,tone});
+    a({message,tone,key:Date.now()});
   }, state.openDialog = (l, c, p = "sm") => n({
     n: l,
     node: c,
@@ -73,13 +73,13 @@ function App() {
       className: "engage-toast " + (i.tone || ""),
       anchorOrigin: {vertical:"top",horizontal:"right"},
       message: v.jsxs("div",{className:"toast-message",children:[
-        icon(i.tone==="success"?"circle-check":"alert-circle"),
+        v.jsx("b",{children:icon(({success:"check",info:"info-circle",error:"x"})[i.tone]||"alert-triangle")}),
         v.jsx("span",{children:localEO(i.message || "")})
       ]}),
       action: v.jsx(IconButton,{n:"x",t:langEO("Tutup","Close"),on:()=>a("")}),
-      autoHideDuration: 2700,
-      onClose: () => a("")
-    })]
+      autoHideDuration: 3600,
+      onClose: (_,reason) => {if(reason!=="clickaway")a("")}
+    },i.key)]
   });
 }
 

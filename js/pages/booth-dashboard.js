@@ -1,4 +1,4 @@
-import { vxH as h, vxHead, vxTimeline } from '../components/dashboard.js';
+import { vxH as h,vxPct, vxHead, vxTimeline } from '../components/dashboard.js';
 import { Panel, IconTile, ActionButton } from '../components/ui.js';
 import { PageHeader } from '../components/page-header.js';
 import { BoothSelector } from '../components/booth-selector.js';
@@ -16,14 +16,16 @@ export function BoothDashboard() {
     ['mybooth','users',L('Peserta', 'Participants'),booth.queue.length,'primary'],
     ['queue','clock',L('Menunggu','Waiting'),booth.queue.filter(p => p.status === 'Menunggu').length,'warning'],
     ['bstock','package',L('Stok tersedia','In stock'),sumBy(booth.stock,'qty'),'info'],
-    ['redeem','gift',L('Hadiah diserahkan','Prizes delivered'),sumBy(booth.gifts.filter(g => g.state === 'delivered'),'qty'),'success']
+    ['redeem','gift',L('Hadiah diserahkan','Prizes delivered'),sumBy(booth.gifts.filter(g => !g.state||g.state==='delivered'),'qty'),'success']
   ].filter(([id]) => can(id));
+  const units=sumBy(booth.stock,'qty')+sumBy(booth.gifts.filter(g=>g.state!=='cancelled'),'qty');
+  const bases={mybooth:booth.capacity,queue:booth.queue.length,bstock:units,redeem:units};
   return h('div', { className:'stack' },
     h(PageHeader, { n:'Dashboard · Admin Booth', d:currentEvent().name }, h(BoothSelector)),
     h(Panel, null, vxHead(booth.name, booth.location || currentEvent().location),
       h('div',{ className:'task-grid' },metrics.map(([page,icon,label,value,tone]) =>
         h('button',{ key:page,onClick:()=>navigate(page) }, h(IconTile,{i:icon,c:tone}),
-          h('span',null,h('small',null,label),h('h2',null,formatNumber(value))))))),
+          h('span',null,h('small',null,label),h('h2',{className:'inline-stat'},formatNumber(value),h('small',null,'('+vxPct(value,bases[page])+'%)'))))))),
     h('div',{className:'grid'},
       can('queue') && h(Panel,{s:'s6'},vxHead(L('Antrean terbaru','Recent queue')),
         vxTimeline(booth.queue.slice(-5).reverse().map(p=>[p.name,localEO(p.status)]))),

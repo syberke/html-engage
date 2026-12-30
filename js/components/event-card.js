@@ -12,7 +12,7 @@ function EventCard({
   return v.jsxs(Panel, {
     s: "",
     flat: true,
-    children: [v.jsx("img", {
+    children: [t && e.status!=='Archived' && v.jsx('button',{className:'event-pencil',title:'Edit',onClick:()=>navigate('edit',e.id),children:icon('edit')}),v.jsx("img", {
       className: "cover",
       src: coverImage(e)
     }), v.jsxs("div", {
@@ -32,7 +32,7 @@ function EventCard({
       }), v.jsxs("div", {
         className: "row",
         children: [v.jsx("b", {
-          children: t ? formatNumber(e.count) + " peserta" : formatPrice(Math.min(...e.packages.map(o => o.price)))
+          children: t ? formatNumber(e.count) + " peserta (" + Math.round(100*e.count/(e.capacity||1))+"%)" : formatPrice(Math.min(...e.packages.map(o => o.price)))
         }), v.jsx(ActionButton, {
           v: "tonal",
           on: () => t && e.status === "Archived" ? changeEventStatus(e, "Draft") : navigate(t ? "workspace" : "detail", e.id),

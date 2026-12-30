@@ -26,6 +26,7 @@ export function Events(){
     h(Stats,{totals:[state.data.events.length,source.length,cap,total],items:[
       [archive?L('Arsip acara','Archived events'):L('Total acara','Total events'),source.length,
         distinct(x=>x.kind).length+L(' kategori',' categories'),'calendar-event','#7367f0'],
+      archive?[L('Memiliki peserta','With registrations'),source.filter(x=>x.count>0).length,L('dari seluruh arsip','of archived events'),'archive','#28c76f']:
       [L('Diterbitkan','Published'),source.filter(x=>x.status==='Published').length,
         L('dari seluruh acara','of listed events')+' · '+source.filter(x=>x.status==='Draft').length+L(' draf',' drafts'),'world','#28c76f'],
       [L('Pendaftar','Registrations'),total,formatNumber(cap)+L(' kapasitas',' capacity'),'users','#00bad1'],

@@ -1,3 +1,6 @@
+import { Summary } from '../components/list-tools.js';
+import { langEO as L } from '../i18n/language.js';
+import { vxH as h,vxPct,vxProgress } from '../components/dashboard.js';
 import { allowed } from '../core/access.js';
 import { ActionButton, Panel, PanelHeader, IconButton, StatusChip } from '../components/ui.js';
 import { BoothSelector } from '../components/booth-selector.js';
@@ -24,7 +27,17 @@ function Games() {
       o ? Object.assign(o, r) : e.games.push(r);
     });
   }
-  return v.jsxs(v.Fragment, {
+  const total=e.games.length,n=e.queue.length;
+  const hint=L('dari permainan','of games');
+  function occupancy(game,i){
+    const active=e.queue.filter(p=>p.game===i&&['Bermain','Dipanggil'].includes(p.status)).length;
+    const ratio=vxPct(active,game.capacity);
+    return h('div',{className:'game-load'},h('div',{className:'row'},L('Pemain aktif','Active players'),
+      h('b',null,active,' / ',game.capacity,' (',ratio,'%)')),vxProgress(ratio));
+  }
+  return v.jsxs('div', {
+    className:'directory',
+
     children: [v.jsxs(PageHeader, {
       children: [v.jsx(BoothSelector, {}), v.jsx(ActionButton, {
         disabled: !allowed('create'),
@@ -32,8 +45,13 @@ function Games() {
         on: () => t(),
         children: "Tambah game"
       })]
-    }), v.jsx("div", {
-      className: "grid",
+    }), h(Summary,{rows:[
+      [L('Permainan','Games'),total,total,e.name,'device-gamepad-2'],
+      [L('Dengan poin','Scored games'),e.games.filter(g=>g.mode==='Poin').length,total,hint,'trophy'],
+      [L('Sedang bermain','Playing'),e.queue.filter(p=>p.status==='Bermain').length,n,L('dari tiket','of tickets'),'player-play'],
+      [L('Menunggu','Waiting'),e.queue.filter(p=>p.status==='Menunggu').length,n,L('dari tiket','of tickets'),'clock']]}),
+    v.jsx("div", {
+      className:"grid game-grid",
       children: e.games.map((o, r) => v.jsxs(Panel, {
         s: "s4",
         children: [v.jsx(PanelHeader, {
@@ -47,7 +65,7 @@ function Games() {
           className: "stack",
           children: [v.jsxs("p", {
             children: [o.duration, " menit \xB7 ", o.capacity, " peserta per sesi"]
-          }), v.jsx(StatusChip, {
+          }), occupancy(o,r),v.jsx(StatusChip, {
             children: o.mode === "Poin" ? o.prize + " \xB7 " + o.min + "\u2013" + o.max + " poin" : o.mode
           }), v.jsx(ActionButton, {
             on: () => {

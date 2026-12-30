@@ -1,3 +1,6 @@
+import { Summary } from '../components/list-tools.js';
+import { langEO as L } from '../i18n/language.js';
+import { vxH as h,vxProgress,vxPct } from '../components/dashboard.js';
 import { allowed } from '../core/access.js';
 import { ActionButton, Panel, IconTile, StatusChip, IconButton } from '../components/ui.js';
 import { BoothSelector } from '../components/booth-selector.js';
@@ -38,7 +41,7 @@ function completeSession(e) {
           item: o.mode === "Poin" ? r.name : "Hasil karya",
           qty: n.qty,
           game: o.name
-        }), t.log.unshift(["Penyerahan", o.prize || o.name, -n.qty, e.name]), state.closeDialog(), logAction("Hadiah diserahkan");
+        }), t.log.unshift(["Penyerahan", o.prize || o.name, -n.qty, e.name,Date.now()]), state.closeDialog(), logAction("Hadiah diserahkan");
       }
     })]
   }));
@@ -49,7 +52,11 @@ function Queue() {
     [t, o] = De.useState(-1),
     [r, n] = De.useState("Semua"),
     i = e.queue.filter(a => (t < 0 || a.game === t) && (r === "Semua" || a.status === r));
-  return v.jsxs(v.Fragment, {
+  const active=e.queue.filter(x=>x.status!=='Selesai').length;
+  const next=i.find(x=>x.status==='Menunggu'&&
+    e.queue.filter(y=>y.game===x.game&&['Dipanggil','Bermain'].includes(y.status)).length<e.games[x.game].capacity);
+  return v.jsxs('div', {
+    className:'directory',
     children: [v.jsxs(PageHeader, {
       children: [v.jsx(BoothSelector, {}), v.jsx(ActionButton, {
         disabled: !allowed('process'),
@@ -57,28 +64,14 @@ function Queue() {
         on: () => navigate("join"),
         children: localEO("Daftar antrean")
       })]
-    }), v.jsxs("div", {
-      className: "stack",
-      children: [v.jsx("div", {
-        className: "grid",
-        children: queueStatuses.map((a, s) => v.jsx(Panel, {
-          s: "s3",
-          children: v.jsxs("div", {
-            className: "flex pointer",
-            onClick: () => n(a),
-            children: [v.jsx(IconTile, {
-              i: ["clock", "speakerphone", "player-play", "circle-check"][s],
-              c: tones[s]
-            }), v.jsxs("div", {
-              children: [v.jsx("h2", {
-                children: e.queue.filter(l => l.status === a).length
-              }), v.jsx("p", {
-                children: a
-              })]
-            })]
-          })
-        }, a))
-      }), v.jsx(Panel, {
+    }), h(Summary,{rows:queueStatuses.map((status,index)=>[status,e.queue.filter(x=>x.status===status).length,e.queue.length,
+      L('dari semua tiket','of all tickets'),['clock','speakerphone','player-play','circle-check'][index],[3,2,0,1][index]])}),
+    h(Panel,{cls:'queue-progress'},h('div',{className:'row'},h('div',null,h('h2',null,e.name),
+      h('p',null,L('Antrean aktif','Active queue'),' · ',active,' / ',e.capacity,' (',vxPct(active,e.capacity),'%)')),
+      next&&allowed('process')&&h(ActionButton,{i:'speakerphone',on:()=>queueDetails(next)},L('Panggil ','Call '),queueNumber(next))),
+      vxProgress(vxPct(active,e.capacity)),h('div',{className:'permission-tabs'},['Semua',...queueStatuses].map(key=>
+        h('button',{key,'aria-pressed':r===key,onClick:()=>n(key)},localEO(key))))),
+    v.jsx(Panel, {
         flat: true,
         children: v.jsx(DataTable, {
           title: "Antrean",
@@ -95,14 +88,9 @@ function Queue() {
                 v: t,
                 on: o
               })
-            }), v.jsx("div", {
-              children: v.jsx(InputField, {
-                items: ["Semua", ...queueStatuses],
-                v: r,
-                on: n
-              })
             })]
           }),
+          extraSearch:[t,r],
           heads: ["Tiket", "Peserta", "Game", "Status", "Feedback", "Aksi"],
           rows: i.map(a => {
             let s = e.games[a.game],
@@ -161,7 +149,6 @@ function Queue() {
           })
         })
       })]
-    })]
   });
 }
 

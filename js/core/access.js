@@ -95,7 +95,7 @@ export function can(page, event = currentEvent()) {
 }
 export const actionsByPage = {
   edit:['edit'], micro:['edit','publish'], packages:['create','edit','delete','export'],
-  participants:['create','edit','export'], attendance:['export'], check:['process','export'],
+  participants:['create','edit','delete','export'], attendance:['export'], check:['process','export'],
   reports:['export'], custom:['create','edit','delete','export'], booths:['create','edit'], eval:[],
   games:['create','edit'], queue:['process','export'], mybooth:['process','export'],
   stock:['create','edit','export'], allocate:['process','export'], evaluation:['export'],
@@ -116,8 +116,11 @@ export function rolePages(role){
 export function grants(role,page){
   if(!role || !rolePages(role).includes(page))return [];
   if(role.grants)return role.grants[page] || [];
-  return ['Super Admin','Admin Event'].includes(role.name) || role.rights?.includes(rightsByPage[page])
-    ? ['view',...actionsByPage[page]] : [];
+  const admin=['Super Admin','Admin Event'].includes(role.name);
+  if(!admin&&!role.rights?.includes(rightsByPage[page]))return [];
+  // Legacy staff rights predate participant deletion. Grant that new action explicitly.
+  const actions=actionsByPage[page].filter(action=>admin||page!=='participants'||action!=='delete');
+  return ['view',...actions];
 }
 
 export function allowed(action,page=state.page,event=currentEvent()){

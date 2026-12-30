@@ -1,3 +1,5 @@
+import { vxH as element,vxPct,vxProgress } from '../components/dashboard.js';
+import { langEO as L } from '../i18n/language.js';
 import { allowed } from '../core/access.js';
 import { ActionButton, Panel, icon, IconButton } from '../components/ui.js';
 import { De, v, Oy, My, xu, Qa, ZK, eQ } from '../../vendor/runtime.js';
@@ -54,6 +56,7 @@ function MicrositeEditor() {
     if(!allowed('publish'))return;
     e.versions ??= [], e.versions.unshift(structuredClone(e.micro)), e.micro = structuredClone(t), e.draftSite = null, logAction("Microsite dipublikasikan ke portal demo");
   }
+  const visible=t.parts.filter(id=>!t.hidden?.includes(id)&&!(id==="Agenda"&&!e.cfg.enabledModules.includes("agenda"))&&!(id==="Narasumber"&&!e.cfg.enabledModules.includes("speakers"))).length;
   return v.jsxs(v.Fragment, {
     children: [v.jsxs(PageHeader, {
       children: [v.jsx(ActionButton, {
@@ -69,7 +72,11 @@ function MicrositeEditor() {
         on: y,disabled:!allowed('publish'),
         children: localEO("Publish")
       })]
-    }), v.jsxs("div", {
+    }), element(Panel,{cls:'site-status'},element('div',{className:'row'},
+      element('strong',null,L('Bagian ditampilkan','Visible sections'),' · ',visible,' / ',t.parts.length,' (',vxPct(visible,t.parts.length),'%)'),
+      element('span',null,icon('history'),' ',e.versions?.length||0,L(' versi',' versions')),
+      element('span',{className:e.draftSite?'caution':'positive'},e.draftSite?L('Draf tersimpan','Draft saved'):L('Pratinjau lokal','Local preview'))),
+      vxProgress(vxPct(visible,t.parts.length))), v.jsxs("div", {
       className: "grid",
       children: [v.jsxs(Panel, {
         s: "s5",
@@ -277,10 +284,10 @@ function MicrositeEditor() {
           }), v.jsxs("div", {
             className: "actions",
             children: [v.jsx(IconButton, {
-              n: "device-desktop",
+              n: "device-desktop","aria-pressed":i===0,t:"Desktop",
               on: () => a(0)
             }), v.jsx(IconButton, {
-              n: "device-mobile",
+              n: "device-mobile","aria-pressed":i===1,t:"Mobile",
               on: () => a(1)
             }), v.jsx(IconButton, {
               n: "maximize",

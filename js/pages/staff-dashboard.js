@@ -1,5 +1,5 @@
 import { menuIcon } from '../core/menu-icons.js';
-import { vxH as h } from '../components/dashboard.js';
+import { vxH as h,vxPct } from '../components/dashboard.js';
 import { Panel, IconTile } from '../components/ui.js';
 import { PageHeader } from '../components/page-header.js';
 import { langEO as L, localEO } from '../i18n/language.js';
@@ -21,12 +21,13 @@ export function StaffDashboard() {
     ['queue','clock',L('Menunggu','Waiting'),currentBooth()?.queue.filter(p=>p.status==='Menunggu').length],
     ['stock','package',L('Jenis barang','Stock items'),event.stock.length]
   ].filter(([page,,,count])=>can(page) && count != null) : [];
+  const bases={participants:event.capacity,attendance:event.count,queue:currentBooth()?.capacity,stock:event.stock.length};
   return h('div', { className: 'stack' },
     h(PageHeader, { n: 'Dashboard · ' + roleName(), global: !assigned }),
     metrics.length > 0 && h(Panel,null,h('h2',null,event.name),
       h('div',{className:'task-grid'},metrics.map(([page,icon,label,count],index)=>
         h('button',{key:page,onClick:()=>navigate(page)},h(IconTile,{i:icon,c:['primary','success','warning','info'][index]}),
-          h('span',null,h('small',null,label),h('h2',null,count)))))),
+          h('span',null,h('small',null,label),h('h2',{className:'inline-stat'},count,h('small',null,'('+vxPct(count,bases[page])+'%)'))))))),
     !assigned ? h(Panel, null, L('Belum ada penugasan acara.', 'No event assigned.')) :
       h(Panel, null, h('h2', null, L('Akses saya', 'My access')),
         !tasks.length && !modules.length && h('p', null, L('Belum ada izin aktif.', 'No active permissions.')),

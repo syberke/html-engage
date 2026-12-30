@@ -1,3 +1,4 @@
+import { batch } from '../components/bulk.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
 import { ActionButton,Panel,StatusChip,IconButton,icon } from '../components/ui.js';
@@ -66,7 +67,7 @@ export function Packages(){
   const fields=[[L('Semua biaya','All fees'),fee,setFee,[['free',L('Gratis','Free')],['paid',L('Berbayar','Paid')]]],
     [L('Semua status','All statuses'),availability,setAvailability,[['open',L('Tersedia','Available')],['full',L('Penuh','Full')]]]];
   const rows=all.filter(p=>(!fee||(p.price?'paid':'free')===fee)&&(!availability||(available(p)?'open':'full')===availability))
-    .map(p=>({key:p.name,raw:[p.name,p.price,p.used+' / '+p.quota,p.benefits,status(p),''],
+    .map(p=>({key:p.name,record:p,raw:[p.name,p.price,p.used+' / '+p.quota,p.benefits,status(p),''],
       ui:[h('button',{className:'user-cell',onClick:()=>detail(p)},h('span',{className:'roster-avatar'},icon('ticket')),h('strong',null,p.name)),
         price(p),h('div',{className:'package-meter'},formatNumber(p.used)+' / '+formatNumber(p.quota),
           h('progress',{value:p.used,max:p.quota,'aria-label':percent(p.used,p.quota)+'%'})),
@@ -82,7 +83,10 @@ export function Packages(){
       [L('Kuota terisi','Seats filled'),used,L('dari alokasi','of allocated seats'),'user-check','#28c76f'],
       [L('Kuota tersisa','Seats left'),quota-used,L('dari alokasi','of allocated seats'),'users','#ff9f43']]}),
     h(Panel,{flat:true},h(Filters,{fields,reset:()=>{setFee('');setAvailability('')}}),
-      h(DataTable,{title:L('Paket','Packages'),rows,extraSearch:[fee,availability],
+      h(DataTable,{title:L('Paket','Packages'),rows,
+        bulk:batch({label:L('Hapus paket','Delete packages'),eligible:removable,
+          validate:list=>list.length>=event.packages.length?L('Sisakan satu paket.','Keep one package.'):'',
+          apply:list=>{event.packages=event.packages.filter(p=>!list.includes(p))}}),extraSearch:[fee,availability],
         heads:['Paket',L('Harga','Price'),'Kuota',L('Manfaat','Benefits'),'Status','Aksi'],
         controls:editable()&&h(ActionButton,{i:'plus',on:()=>edit()},L('Tambah paket','Add package'))})));
 }

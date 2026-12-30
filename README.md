@@ -49,11 +49,11 @@ mengarahkan pengguna ke portal atau detail event.
 - `/security` mengubah kata sandi demo dan menampilkan riwayat peramban lokal. Pratinjau role, kode pemulihan demo dan penyimpanan lokal tidak menyediakan autentikasi produksi. Gunakan data fiktif.
 - `/preferences` dan `/inbox` mengelola preferensi dan daftar notifikasi.
 - `/legal` mengelola draf, versi terbit dan lampiran PDF untuk syarat dan privasi.
-- `/smtp` mengelola konfigurasi tampilan di browser. Jalankan `npm ci` dan `vercel dev` untuk menguji fungsi server secara lokal. Tes koneksi memeriksa sambungan TLS tanpa mengirim pesan.
+- `/smtp` mengelola satu profil aktif di IndexedDB. Jalankan `npm ci` dan `vercel dev` untuk menguji fungsi server secara lokal. Tes koneksi memeriksa sambungan TLS tanpa mengirim pesan.
 
 ## Pengiriman email uji
 
-Pilih penyedia dan isi alamat pengirim di /smtp. Google, Microsoft 365, SendGrid dan Postmark dapat diuji dengan kredensial sendiri. Mode ini hanya mengirim ke alamat pengirim. Kunci dikirim ke fungsi Vercel untuk satu pengujian lalu dikosongkan di formulir. Tombol simpan hanya menyimpan preferensi nonrahasia secara lokal. Jangan memasukkan kredensial ke repositori atau data demo.
+Pilih penyedia dan isi alamat pengirim di /smtp. Google, Microsoft 365, SendGrid dan Postmark dapat diuji dengan kredensial sendiri. Mode ini hanya mengirim ke alamat pengirim. Gunakan kredensial dummy dalam demo. Tombol simpan mengganti profil SMTP lokal, termasuk kredensial terenkripsi dengan kunci pembuka terpisah. Profil berada di entri smtp-active dan tidak dibagikan lintas perangkat. Kunci pembuka tidak disimpan. Pengiriman uji hanya dilakukan saat tombol kirim ditekan. Saat itu kredensial yang dibuka dikirim ke fungsi Vercel. Penggantian lokal tidak mengubah konfigurasi produksi atau variabel lingkungan Vercel.
 
 Mode Vercel memakai variabel lingkungan berikut. Untuk menggunakan host kustom dengan kredensial sekali pakai, atur SMTP_HOST dan SMTP_TEST_TOKEN serta SMTP_PORT bila memakai port selain 465 atau 587.
 
@@ -68,3 +68,14 @@ Mode Vercel memakai variabel lingkungan berikut. Untuk menggunakan host kustom d
 | SMTP_TEST_TOKEN | Token akses pengujian server, berbeda dari kata sandi SMTP |
 
 Port 465 menggunakan TLS sejak koneksi dibuka. Port lain mewajibkan STARTTLS. Subjek dan isi uji tetap. Status diterima berarti penyedia menerima pesan untuk diproses. Periksa kotak masuk untuk memastikan pengantaran.
+
+## Pengujian operasional
+
+- Gunakan `npm ci` kemudian `node --test tests/*.mjs`. Pengujian SMTP memakai transport tiruan.
+- `/check` menerima QR dari kamera atau file dan nomor tiket manual. Coba `PTC-1-1010` di acara contoh pertama. Tiket terdaftar membuka pilihan persetujuan foto, tiket hadir membuka konfirmasi keluar. Foto opsional tetap di database browser dan dapat dihapus melalui detail peserta. Gunakan data simulasi.
+- `/stock` menampilkan produk dan mutasi. `/allocate` dapat memindahkan stok dari gudang ke stan, antarstan, atau kembali ke gudang. Pilih sumber melalui filter pertama.
+- `/quiz` dan `/bquiz` menggunakan editor bersama. Uji soal lewat tab pratinjau tanpa menambah skor sesi.
+- Kotak centang di kepala tabel memilih semua hasil filter, termasuk halaman lain. Tombol tindakan mengikuti izin dan status data. Tampilan kartu menggunakan aksi langsung.
+- Persentase di kartu mengukur porsi sesuai keterangan atau perubahan terhadap awal sesi jika nilai awal lebih dari nol dan nilainya sudah berubah.
+
+Pembaca QR menggunakan jsQR 1.4.0 yang disajikan lokal. Lisensi Apache 2.0 tersedia di `vendor/jsqr-LICENSE.txt`.

@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { menuIcon } from '../js/core/menu-icons.js';
 import { adminMenu, boothMenu, menuItems } from '../js/core/menu.js';
 
-const css = readFileSync(new URL('../css/icons.css', import.meta.url), 'utf8');
+const css = ['icons','outline'].map(name=>readFileSync(new URL('../css/'+name+'.css', import.meta.url), 'utf8')).join('');
 function check(name) {
-  assert.match(name,/^reicon:[a-z0-9-]+$/);
+  assert.match(name,/^(?:reicon|tabler):[a-z0-9-]+$/);
   assert.ok(!name.endsWith('-filled'));
   assert.ok(css.includes('.'+name.replace(':','-')+' {'),name);
 }

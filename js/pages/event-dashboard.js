@@ -85,6 +85,8 @@ function EventDashboard() {
     onsite = L("Di lokasi", "On site");
   const pct = vxPct(total, cap),
     presence = vxPct(att, total);
+  const number=(value,base,color)=>h('h1',{className:'inline-stat'},formatNumber(value),
+    h('small',{style:{color}},'('+vxPct(value,base)+'%)'));
   const labels = [onsite, out, L("Belum hadir", "Not checked in")],
     values = [att - e.out, e.out, total - att];
   const main = done ? ["reports", "chart-bar", L("Lihat laporan", "View report")] : live ? ["check", "qrcode", L("Buka check-in", "Open check-in")] : ["participants", "users", L("Kelola peserta", "Manage participants")];
@@ -116,20 +118,20 @@ function EventDashboard() {
     s: ""
   }, h("h2", null, registered), h("small", null, L("Pendaftar baru", "New registrations")), h("div", {
     className: "vx-mini"
-  }, h(Wave, { key: period.range, values: series, label: period.range, color: palette[0] })), h("h1", null, formatNumber(e.newCount))), h(Panel, {
+  }, h(Wave, { key: period.range, values: series, label: period.range, color: palette[0] })), number(e.newCount,total,palette[0])), h(Panel, {
     s: ""
   }, h("h2", null, check), h("small", null, L("Kehadiran", "Attendance")), h("div", {
     className: "vx-mini"
   }, renderChart("bar", [{
     v: values,
     c: palette[1]
-  }], labels, true)), h("h1", null, formatNumber(att))), [[live ? onsite : L("Sisa kuota", "Available"), live ? att - e.out : remaining, live ? "map-pin" : "armchair", live ? L("Langsung", "Live") : pct + "%", 2], [done ? L("Belum hadir", "Not yet") : out, done ? total - att : e.out, "logout", done ? (total ? 100 - presence : 0) + "%" : L("Peserta", "Participants"), 3]].map(([name, n, icon, badge, i]) => h(Panel, {
+  }], labels, true)), number(att,total,palette[2])), [[live ? onsite : L("Sisa kuota", "Available"), live ? att - e.out : remaining, live ? "map-pin" : "armchair", live ? L("Langsung", "Live") : L("Kapasitas", "Capacity"), 2], [done ? L("Belum hadir", "Not yet") : out, done ? total - att : e.out, "logout", done ? L("Terdaftar", "Registered") : "Check-in", 3]].map(([name, n, icon, badge, i]) => h(Panel, {
     s: "",
     key: i
   }, h(IconTile, {
     i: icon,
     c: tones[i]
-  }), h("h3", null, name), h("h1", null, formatNumber(n)), h(StatusChip, {
+  }), h("h3", null, name), number(n,i===2&&!live?cap:i===3&&done?total:att,palette[i]), h(StatusChip, {
     c: tones[i]
   }, badge))), h(Panel, {
     s: ""

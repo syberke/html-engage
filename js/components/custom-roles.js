@@ -1,3 +1,4 @@
+import { batch } from '../components/bulk.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from './dashboard.js';
 import { ActionButton,IconButton,Panel,StatusChip,icon } from './ui.js';
@@ -62,7 +63,7 @@ export function RoleDirectory({open,remove}){
     .map(r=>{
       const pages=permissionRows(r),count=members(r).length;
       const actions=pages.reduce((n,[,rights])=>n+rights.length,0);
-      return {raw:[r.name,count,pages.length,actions,status(r),''],searchText:pages.map(([key])=>pageLabel(key)).join(' '),
+      return {record:r,raw:[r.name,count,pages.length,actions,status(r),''],searchText:pages.map(([key])=>pageLabel(key)).join(' '),
         ui:[h('button',{className:'user-cell',onClick:()=>roleDetail(r,open)},h('span',{className:'roster-avatar'},icon('shield-check')),h('strong',null,r.name)),
           count,pages.length,actions,h(StatusChip,{c:count?'success':'secondary'},status(r)),
           h('div',{className:'row-tools'},h(IconButton,{n:'eye',t:L('Detail peran','Role details'),on:()=>roleDetail(r,open)}),
@@ -71,5 +72,6 @@ export function RoleDirectory({open,remove}){
     });
   return h(Panel,{flat:true},h(Filters,{fields,reset:()=>fields.forEach(([, ,set])=>set(''))}),
     h(DataTable,{title:L('Peran','Roles'),heads:[L('Peran','Role'),L('Anggota','Members'),'Menu',L('Jumlah aksi','Action count'),'Status',L('Aksi','Actions')],
-      rows,extraSearch:[usage,menu,action],controls:allowed('create')&&h(ActionButton,{i:'plus',on:()=>open()},L('Tambah peran','Add role'))}));
+      rows,bulk:batch({label:L('Hapus peran','Delete roles'),eligible:r=>!assigned(r)&&!['Staff','Super Admin','Admin Booth','Admin Event'].includes(r.name),
+        apply:list=>{currentEvent().roles=currentEvent().roles.filter(r=>!list.includes(r))}}),extraSearch:[usage,menu,action],controls:allowed('create')&&h(ActionButton,{i:'plus',on:()=>open()},L('Tambah peran','Add role'))}));
 }

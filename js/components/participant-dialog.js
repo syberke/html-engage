@@ -1,3 +1,4 @@
+import { confirmAction } from './confirm.js';
 import { vxH as h } from './dashboard.js';
 import { ActionButton,StatusChip } from './ui.js';
 import { DynamicForm } from './form.js';
@@ -65,7 +66,13 @@ export function showParticipant(p){
       h(StatusChip,{c:statusColor(p.status)},localEO(p.status))),
     facts([['Email',p.email],['WhatsApp',p.phone],[L('Nomor tiket','Ticket number'),p.code],[L('Paket','Package'),p.pack],
       [L('Pembayaran','Payment'),localEO(formatPrice(p.paid))],[L('Verifikasi email','Email verification'),p.verified===true?L('Terverifikasi','Verified'):p.verified===false?L('Belum diverifikasi','Unverified'):'—'],
+      ...['checkedIn','checkedOut'].filter(key=>p[key]).map(key=>[key==='checkedIn'?'Check-in':'Check-out',new Date(p[key]).toLocaleString(state.english?'en':'id')]),
       ...event.cfg.registrationFields.map(f=>[f.label,p['field_'+f.key]])]),
+    event.attendancePhotos?.[p.code]&&allowed('process','check')&&h('div',{className:'stack'},
+      h('img',{className:'gate-photo',src:event.attendancePhotos[p.code],alt:p.name}),
+      h(ActionButton,{v:'tonal',c:'error',i:'trash',on:()=>confirmAction(L('Hapus foto?','Delete photo?'),p.name,()=>{
+        delete event.attendancePhotos[p.code];logAction(L('Foto dihapus','Photo removed'),{detail:p.code});showParticipant(p);
+      })},L('Hapus foto','Delete photo'))),
     h('div',{className:'actions'},h(ActionButton,{i:'ticket',on:()=>showTicket(p)},L('Lihat tiket','View ticket')),
       allowed('edit','participants') && h(ActionButton,{i:'edit',v:'tonal',on:()=>editParticipant(p)},L('Ubah peserta','Edit participant')))),'sm');
 }

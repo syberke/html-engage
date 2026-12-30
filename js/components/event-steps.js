@@ -16,7 +16,7 @@ export function eventSteps(){
 }
 
 export function EventSteps({steps,index,move,disabled}){
-  const label=L('Langkah','Step')+' '+(index+1)+' / '+steps.length;
+  const label=L('Langkah','Step')+' '+(index+1)+' / '+steps.length+' ('+Math.round(100*(index+1)/steps.length)+'%)';
   return h('nav',{className:'event-steps','aria-label':L('Tahapan acara','Event steps')},
     h('div',{className:'step-counter','aria-live':'polite'},label,
       h('progress',{value:index+1,max:steps.length,'aria-label':label})),

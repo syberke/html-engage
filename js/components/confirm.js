@@ -4,9 +4,10 @@ import { state } from '../core/state.js';
 import { v } from '../../vendor/runtime.js';
 
 function confirmAction(e, t, o) {
+  const danger=/hapus|nonaktif|cabut|delete|remove|suspend|revoke|deactivate/i.test(e);
   state.openDialog(e, v.jsxs("div", {
-    className: "confirm-body",
-    children: [icon("alert-circle"), v.jsx("p", {
+    className: "confirm-body"+(danger?" danger":""),
+    children: [icon(danger?"trash":"alert-circle"), v.jsx("p", {
       children: t
     }), v.jsxs("div", {
       className: "actions",
@@ -16,6 +17,7 @@ function confirmAction(e, t, o) {
         on: state.closeDialog,
         children: localEO("Batal")
       }), v.jsx(ActionButton, {
+        c: danger?"error":"primary",
         on: () => {
           state.closeDialog(), o();
         },

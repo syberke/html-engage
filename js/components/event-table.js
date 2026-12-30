@@ -1,3 +1,4 @@
+import { batch } from '../components/bulk.js';
 import { EventCard } from './event-card.js';
 import { eventStatus } from '../core/state.js';
 import { eventTeam } from './team.js';
@@ -29,12 +30,22 @@ function EventTable({
   return v.jsx(DataTable, {
     title: "Event",
     searchable: !t,toolbar,controls,extraSearch,
+    bulk:t?undefined:batch({action:'edit',glyph:state.page==='archive'?'refresh':'archive',color:'warning',
+      label:state.page==='archive'?langEO('Pulihkan','Restore'):langEO('Arsipkan','Archive'),
+      eligible:o=>state.page==='archive'?o.status==='Archived':o.status!=='Archived',
+      validate:list=>state.page!=='archive'&&list.length>=activeEvents().length?langEO('Sisakan satu acara aktif.','Keep one active event.'):'',
+      apply:list=>{
+        list.forEach(o=>o.status=state.page==='archive'?'Draft':'Archived');
+        if(currentEvent().status==='Archived'){state.eventId=activeEvents()[0].id;state.boothId=0}
+        state.filterId=-1;
+        navigate(state.page,state.eventId);
+      }}),
     card: cards ? row=>v.jsx(EventCard,{e:row.event,admin:true}):null,
     heads: ["Event", langEO("Ketua", "Leader"), langEO("Tim", "Team"), "Tanggal", "Kuota", t ? "Check-in" : "Akses", "Status", "Aksi"],
     rows: e.map(o => {
       const { leader, team, names } = eventTeam(o);
       const status=t?o.status:eventStatus(o);
-      return {key:o.id,event:o,searchText:[o.kind,o.location].join(" "),...tableCell([o.name, leader, names, formatDate(o.startAtUtc), o.count, t ? o.att : o.accessMode, status, ""], [v.jsxs("div", {
+      return {key:o.id,event:o,record:o,searchText:[o.kind,o.location].join(" "),...tableCell([o.name, leader, names, formatDate(o.startAtUtc), o.count, t ? o.att : o.accessMode, status, ""], [v.jsxs("div", {
       className: "flex pointer",
       onClick: () => navigate("workspace", o.id),
       children: [v.jsx("img", {

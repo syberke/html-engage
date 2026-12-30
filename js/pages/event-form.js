@@ -1,3 +1,4 @@
+import { editorLink } from '../components/editor-link.js';
 import { allowed } from '../core/access.js';
 import { ActionButton, icon } from '../components/ui.js';
 import { vxH as h } from '../components/dashboard.js';
@@ -122,7 +123,7 @@ export function EventForm(){
         h(FieldPager,{root,section,key:section}),
         error && h('div',{className:'wizard-error',role:'alert'},error),
         h('div',{ref:root,className:'eventform','data-step':section,'data-core':core,inert:!editable||undefined,
-          onChange:()=>warn(''),onSubmitCapture:ev=>{
+          onClickCapture:editorLink,onChange:()=>warn(''),onSubmitCapture:ev=>{
             if(!editable){ev.preventDefault();ev.stopPropagation();return}
             warn('');
             requestAnimationFrame(inspectErrors);

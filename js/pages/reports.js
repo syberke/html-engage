@@ -1,47 +1,46 @@
 import { DataTable } from '../components/table.js';
-import { De, v, Oy, My } from '../../vendor/runtime.js';
+import { De } from '../../vendor/runtime.js';
 import { PageHeader } from '../components/page-header.js';
-import { Panel, PanelHeader } from '../components/ui.js';
+import { Panel } from '../components/ui.js';
 import { currentEvent } from '../core/state.js';
-import { formatPrice, sumBy } from '../core/format.js';
-import { localEO } from '../i18n/language.js';
-import { tableCell, renderChart, primaryColor } from '../components/charts.js';
+import { formatPrice,sumBy,formatNumber } from '../core/format.js';
+import { localEO,langEO as L } from '../i18n/language.js';
+import { tableCell } from '../components/charts.js';
+import { Summary } from '../components/list-tools.js';
+import { AccountTabs } from '../components/account-tabs.js';
+import { vxH as h,vxPct,vxProgress } from '../components/dashboard.js';
+import { Gauge } from '../components/metrics.js';
 
-function Reports() {
-  let e = currentEvent(),
-    [t, o] = De.useState(0),
-    r = [["Registrasi", "Kapasitas", "Tersisa", "Hadir", "Keluar"], ["Paket", "Harga", "Terjual", "Total"], ["Booth", "Sesi", "Selesai", "Hadiah"], ["Peserta", "Quiz", "Skor"]];
-  return v.jsxs(v.Fragment, {
-    children: [v.jsx(PageHeader, {}), v.jsxs("div", {
-      className: "stack",
-      children: [v.jsx(Oy, {
-        value: t,
-        onChange: (n, i) => o(i),
-        variant: "scrollable",
-        children: ["Peserta", "Pembayaran", "Booth", "Quiz"].map(n => v.jsx(My, {
-          label: n
-        }, n))
-      }), v.jsx(Panel, {
-        flat: true,
-        children: v.jsx(DataTable, {
-          heads: r[t],
-          title: localEO("Laporan"),
-          rows: [[tableCell([e.count, e.capacity, e.capacity - e.count, e.att, e.out])], e.packages.map(n => tableCell([n.name, formatPrice(n.price), n.used, formatPrice(n.price * n.used)])), e.booths.map(n => tableCell([n.name, n.queue.length, n.queue.filter(i => i.status === "Selesai").length, sumBy(n.gifts, "qty")])), e.scores.map(n => tableCell([n.name, e.quiz.name, n.score]))][t]
-        })
-      }), v.jsxs(Panel, {
-        children: [v.jsx(PanelHeader, {
-          n: "Aktivitas event"
-        }), v.jsx("div", {
-          className: "graph",
-          children: renderChart("bar", [{
-            v: [e.capacity, e.count, e.att, e.out],
-            c: primaryColor,
-            n: "Peserta"
-          }], ["Kapasitas", "Registrasi", "Check-in", "Check-out"])
-        })]
-      })]
-    })]
-  });
+export function Reports(){
+  const e=currentEvent(),[tab,change]=De.useState(0);
+  const labels=['Peserta',L('Pembayaran','Payments'),'Booth',L('Kuis','Quiz')].map(x=>localEO(x));
+  const rows=[
+    [[e.count,e.capacity,e.capacity-e.count,e.att,e.out]],
+    e.packages.map(p=>[p.name,localEO(formatPrice(p.price)),p.used,localEO(formatPrice(p.price*p.used))]),
+    e.booths.map(b=>[b.name,b.queue.length,b.queue.filter(p=>p.status==='Selesai').length,sumBy(b.gifts.filter(g=>!g.state||g.state==='delivered'),'qty')]),
+    e.scores.map(p=>[p.name,e.quiz?.name,p.score+' / '+p.total,vxPct(p.score,p.total)+'%'])
+  ];
+  const heads=[['Registrasi','Kapasitas','Tersisa','Hadir','Keluar'],['Paket','Harga','Terjual','Total'],['Booth','Sesi','Selesai','Hadiah'],['Peserta','Quiz','Skor',L('Akurasi','Accuracy')]];
+  const series=[
+    [[L('Terdaftar','Registered'),e.count,e.capacity],['Check-in',e.att,e.count],['Check-out',e.out,e.att]],
+    e.packages.map(x=>[x.name,x.used,x.quota]),
+    rows[2].map(([name,total,done])=>[name,done,total]),
+    e.scores.map(p=>[p.name,p.score,p.total])
+  ][tab];
+  const title=[L('Pengisian kuota','Quota filled'),L('Penjualan per paket','Package sales'),L('Penyelesaian sesi','Session completion'),L('Akurasi kuis','Quiz accuracy')][tab];
+  const avg=tab?vxPct(series.reduce((s,x)=>s+x[1],0),series.reduce((s,x)=>s+x[2],0)):vxPct(e.count,e.capacity);
+  const paid=e.packages.reduce((total,p)=>total+(p.price?p.used:0),0);
+  return h('div',{className:'directory'},h(PageHeader),h(Summary,{rows:[
+    [L('Pendaftar','Registrations'),e.count,e.capacity,L('dari kuota','of capacity'),'ticket'],
+    [L('Kehadiran','Attendance'),e.att,e.count,L('dari pendaftar','of registrations'),'user-check'],
+    [L('Tiket berbayar','Paid tickets'),paid,e.count,localEO(formatPrice(e.packages.reduce((total,p)=>total+p.price*p.used,0))),'receipt'],
+    [L('Sisa kuota','Remaining'),e.capacity-e.count,e.capacity,L('dari kuota','of capacity'),'armchair']]}),
+    h(AccountTabs,{items:labels.map((label,i)=>[i,['users','credit-card','building-store','trophy'][i],label]),current:tab,select:change}),
+    h(Panel,null,h('div',{className:'report-comparison'},
+      h('div',null,h('h2',null,title),h(Gauge,{key:tab,compact:true,percent:avg})),
+      h('div',{className:'report-bars'},!series.length?h('p',null,L('Belum ada data.','No data yet.')):
+        series.map(([name,count,total],i)=>h('div',{key:i},h('div',{className:'row'},h('span',null,localEO(name)),
+          h('strong',null,formatNumber(count),' / ',formatNumber(total),' (',vxPct(count,total),'%)')),
+          vxProgress(vxPct(count,total),['#7367f0','#28c76f','#00bad1','#ff9f43'][i%4])))))),
+    h(Panel,{flat:true},h(DataTable,{key:tab,heads:heads[tab],title:labels[tab],rows:rows[tab].map(row=>tableCell(row))})));
 }
-
-export { Reports };

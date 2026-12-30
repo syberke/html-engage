@@ -22,14 +22,15 @@ function EventModules() {
         children: localEO("Konfigurasi")
       })
     }), v.jsx("div", {
-      className: "gallery",
-      children: [...ES, ...e.cfg.customModules].filter(t => e.cfg.enabledModules.includes(t.key) || t.key.startsWith("custom-")).filter(t=>can(modulePage(t.key))).map(t => v.jsxs("div", {
+      className: "gallery module-gallery",
+      children: [...ES, ...e.cfg.customModules].filter(t => e.cfg.enabledModules.includes(t.key) || t.key.startsWith("custom-")).filter(t=>can(modulePage(t.key))).map((t,index) => v.jsxs("button", {
+        type:"button",
         className: "preview flex pointer",
         onClick: () => {
           state.moduleKey = t.key, navigate(modulePage(t.key));
         },
         children: [v.jsx(IconTile, {
-          i: t.icon.replace("tabler-", "")
+          i: (t.icon||"apps").replace("tabler-", ""),c:["primary","success","info","warning"][index%4]
         }), v.jsxs("div", {
           className: "grow",
           children: [v.jsx("h3", {

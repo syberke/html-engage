@@ -23,7 +23,19 @@ const sections = {
   'race-categories':'ranking', 'race-pack':'box'
 };
 
+// Vuexy uses Tabler outlines for navigation. Preserve the requested home glyph.
+const outline={
+  profile:'user-circle',Event:'calendar-event',users:'user',roles:'lock',Settings:'settings',
+  'Management Stock':'package','Management Booth':'building-store',mybooth:'building-store',
+  booths:'building-store',check:'qrcode',attendance:'clipboard-check',reports:'chart-pie',
+  archive:'archive',logs:'history',portal:'world',queue:'list-numbers',games:'device-gamepad-2',
+  Quiz:'message-question',security:'shield-lock',smtp:'mail',preferences:'bell',
+  events:'calendar',staff:'users-group',eventaccess:'user-shield',boothaccess:'building-store',
+  participants:'users',micro:'browser',customroles:'shield-plus',stock:'box',session:'presentation'
+};
+
 export function menuIcon(page, section) {
+  if(!section&&Object.hasOwn(outline,page))return "tabler:"+outline[page];
   const name = (Object.hasOwn(sections, section) && sections[section]) || pages[page] || 'widget';
   return 'reicon:' + name;
 }
