@@ -52,9 +52,9 @@ function App() {
         })
       })]
     }), v.jsxs(mc, {
-      className: "engage-dialog",
+      className: r?.size === "drawer" ? "engage-dialog person-drawer" : "engage-dialog",
       fullWidth: true,
-      maxWidth: r?.size || "sm",
+      maxWidth: r?.size === "drawer" ? false : r?.size || "sm",
       open: !!r,
       onClose: state.closeDialog,
       children: [v.jsx(hc, {

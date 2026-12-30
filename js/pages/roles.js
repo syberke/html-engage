@@ -1,6 +1,7 @@
+import { AddRole,RoleDirectory,RoleStats } from '../components/custom-roles.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
-import { Panel,ActionButton,IconButton,icon } from '../components/ui.js';
+import { Panel,ActionButton,IconButton } from '../components/ui.js';
 import { Check,DataTable } from '../components/table.js';
 import { Portrait } from '../components/team.js';
 import { PageHeader } from '../components/page-header.js';
@@ -100,6 +101,7 @@ export function Roles(){
   const local=state.page==='customroles';
   const source=local?currentEvent():state.data;
   const [page,setPage]=De.useState(0);
+  const [overview,setOverview]=De.useState('list');
   const [focus,setFocus]=De.useState('');
   const [tab,change]=De.useState('roles');
   const roster=local?source.staff:people();
@@ -112,7 +114,7 @@ export function Roles(){
   }
   function remove(role){
     confirmAction(L('Hapus peran?','Delete role?'),role.name,()=>{
-      if(!allowed('delete')||roster.some(p=>p.role===role.name))return;
+      if(builtins.includes(role.name)||!allowed('delete')||roster.some(p=>p.role===role.name))return;
       roles.splice(roles.indexOf(role),1);
       logAction(L('Peran dihapus','Role deleted'),{detail:role.name});
     });
@@ -128,15 +130,18 @@ export function Roles(){
         !local && members.length>0 && h(IconButton,{n:'users',t:L('Lihat pengguna','View users'),on:()=>{setFocus(role.name);change('users')}}),
         !builtins.includes(role.name) && !members.length && allowed('delete') && h(IconButton,{n:'trash',t:L('Hapus','Delete'),on:()=>remove(role)})));
   });
-  return h('div',{className:'directory'},
+  return h('div',{className:'directory role-directory'},
     local?h(PageHeader,{}):h('div',{className:'permission-tabs'},
       [['roles',L('Peran & izin','Roles & permissions')],['users',L('Pengguna per peran','Users by role')]].map(([id,label])=>
         h('button',{type:'button',key:id,'aria-pressed':tab===id,onClick:()=>{setFocus('');change(id)}},label))),
     tab==='users'?h(Users,{embedded:true,initialRole:focus}):h(De.Fragment,null,
-      h('div',{className:'role-cards'},cards,allowed('create')&&h('button',{className:'add-role',onClick:()=>open()},icon('shield-check'),L('Tambah peran','Add role'))),
+      local&&h(RoleStats),
+      h('div',{className:'role-cards'},cards,allowed('create')&&h(AddRole,{on:()=>open()})),
       roles.length>limit && h('div',{className:'actions'},h(IconButton,{n:'arrow-left',disabled:!index,on:()=>setPage(index-1)}),
         index+1,' / ',Math.ceil(roles.length/limit),h(IconButton,{n:'arrow-right',disabled:(index+1)*limit>=roles.length,on:()=>setPage(index+1)})),
-      h(Panel,{flat:true},h(DataTable,{title:L('Izin','Permissions'),heads:['Menu',L('Peran dengan akses','Roles with access'),L('Aksi tersedia','Available actions')],
+      local&&h('div',{className:'permission-tabs'},[['list',L('Daftar peran','Role list')],['matrix',L('Izin per menu','Menu permissions')]].map(([id,title])=>
+        h('button',{key:id,'aria-pressed':id===overview,onClick:()=>setOverview(id)},title))),
+      local&&overview==='list'?h(RoleDirectory,{open,remove}):h(Panel,{flat:true},h(DataTable,{title:L('Izin','Permissions'),heads:['Menu',L('Peran dengan akses','Roles with access'),L('Aksi tersedia','Available actions')],
         rows:Object.keys(actionsByPage).filter(k=>!local||rolePages({name:''}).includes(k)).map(k=>{
           const list=roles.filter(r=>grants(r,k).includes('view'));
           const actions=['view',...actionsByPage[k]].map(a=>labels()[a]).join(', ');

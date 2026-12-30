@@ -1,3 +1,4 @@
+import { InputField } from '../components/input.js';
 import { navigate } from "../router.js";
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
@@ -54,6 +55,13 @@ function UserForm({person}){
     state.closeDialog();
     logAction(person?L('Pengguna diperbarui','User updated'):L('Pengguna ditambahkan','User added'),{profile:values,detail:detail || values.name});
   }
+  if(!person)return h('form',{className:'account-form new-user',onSubmit:save},
+    fields.map(([key,label,items])=>h(InputField,{key,l:label,n:key,v:draft[key],items,
+      type:key==='email'?'email':key==='phone'?'tel':'text',required:!['phone','organization'].includes(key),
+      inputProps:{maxLength:150},on:value=>set({...draft,[key]:value})})),
+    error&&h('p',{role:'alert'},error),
+    h('div',{className:'actions'},h(ActionButton,{type:'submit'},L('Tambah pengguna','Add user')),
+      h(ActionButton,{type:'button',c:'secondary',v:'tonal',on:state.closeDialog},L('Batal','Cancel'))));
   return h('form',{className:'account-form',onSubmit:save},
     h('div',{className:'account-fields'},fields.map(([k,label,opts])=>{
       const props={name:k,value:draft[k]??'',required:!(k==='scope' && person && !person.scope) && !['phone','organization'].includes(k),maxLength:150,
@@ -67,7 +75,7 @@ function UserForm({person}){
 }
 
 function edit(person){
-  state.openDialog(person?L('Ubah pengguna','Edit user'):L('Tambah pengguna','Add user'),h(UserForm,{person}),'sm');
+  state.openDialog(person?L('Ubah pengguna','Edit user'):L('Tambah pengguna','Add user'),h(UserForm,{person}),person?'sm':'drawer');
 }
 
 function UserDetail({person}){

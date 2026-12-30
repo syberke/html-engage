@@ -1,3 +1,4 @@
+import { Assignments } from './pages/assignments.js';
 import { Packages } from './pages/packages.js';
 import { Users } from './pages/users.js';
 import { Roles } from './pages/roles.js';
@@ -83,10 +84,10 @@ function AdminPage() {
     evaluation: Stock,
     history: Stock,
     packages: Packages,
-    staff: Records,
+    staff: Assignments,
     customroles: Roles,
-    eventaccess: Records,
-    boothaccess: Records,
+    eventaccess: Assignments,
+    boothaccess: Assignments,
     users: Users,
     roles: Roles,
     custom: Records

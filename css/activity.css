@@ -23,7 +23,7 @@ body .MuiDialog-paper:has(.metric-detail,.activity-bio) .MuiDialogTitle-root {
 body .MuiDialogContent-root:has(.metric-detail,.activity-bio) {padding:0 18px 18px}
 .metric-detail :is(p,table) {font-size:13px}
 .metric-detail :is(th,td) {padding:8px}
-.metric-detail th {background:var(--bg);font-weight:600}
+.metric-detail th {background:var(--paper);font-weight:600}
 .vx .report-panel h1,.vx .quota-panel h1 {font-size:30px}
 .vx .report-panel .vx-foot strong {font-size:19px}
 @media(min-width:1341px){

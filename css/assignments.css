@@ -1,0 +1,53 @@
+/* Match sticky and ordinary table headings to their card, including dark mode. */
+body table thead :is(th,td),body .MuiTableCell-head {background:var(--paper)}
+.assignments .vx-table .user-cell strong,.assignments .vx-table .user-cell small {display:block}
+.assignments .vx-table .dt-primary {min-width:200px}
+.assignments .vx-table .row-tools .tabler-trash,.role-directory .row-tools button:not(:disabled) .tabler-trash {color:#e75563}
+.assignment-permissions h2 {margin-bottom:15px}
+.assignment-editor,.role-detail {display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.assignment-editor .actions,.role-detail>.MuiButton-root {justify-self:start}
+.assignment-editor .smtp-note {overflow-wrap:anywhere}
+.role-detail>.MuiButton-root {justify-self:center}
+.role-detail .roster-ident {flex-wrap:nowrap}
+.role-directory>.head {margin:0}
+.role-directory .role-cards>* {min-width:0;overflow-wrap:anywhere}
+.role-directory .add-role {
+  display:flex;align-items:center;justify-content:space-evenly;gap:8px;border:0;
+  border-radius:8px;background:var(--paper);box-shadow:0 3px 12px color-mix(in srgb,var(--ink) 8%,transparent);
+  padding:0 18px;min-height:143px;overflow:hidden
+}
+.role-directory .add-role img {align-self:flex-end;height:136px;max-width:40%;object-fit:contain;object-position:bottom;transition:transform .2s}
+.role-directory .add-role:hover img {transform:translateY(3px) scale(1.05)}
+.role-directory .add-role>span {text-align:right;min-width:0}
+.role-directory .add-role strong {display:inline-block;background:var(--p);color:white;padding:10px 15px;font-size:14px;font-weight:500;line-height:1.25;border-radius:6px;box-shadow:0 2px 6px #7367f04d}
+.role-directory .add-role:hover strong {background:color-mix(in srgb,var(--p) 90%,#29255a)}
+.role-directory .add-role small {display:block;margin-top:10px;font-size:14px;font-weight:400}
+body .person-drawer .MuiDialog-container {padding:0;justify-content:flex-end;align-items:stretch}
+body .person-drawer .MuiDialog-container .MuiDialog-paper {
+  width:min(420px,100%);max-width:none;height:100%;border-radius:0!important;
+  animation:open-person .22s ease-out;box-shadow:-5px 0 24px #29253d24
+}
+@keyframes open-person {from {transform:translateX(100%)} to {transform:translateX(0)}}
+body .person-drawer .MuiDialog-paper .MuiDialogTitle-root {border-bottom:1px solid var(--line);padding:20px 24px;font-size:18px}
+body .person-drawer .MuiDialog-container .MuiDialog-paper .MuiDialogContent-root {padding:24px!important}
+.person-drawer .account-fields {grid-template-columns:minmax(0,1fr);gap:19px}
+.person-drawer .actions {justify-content:flex-start;flex-wrap:wrap;gap:12px}
+.person-drawer .account-fields select {cursor:pointer}
+.person-drawer .assignment-editor form.stack {display:grid;grid-template-columns:minmax(0,1fr);gap:19px}
+@container(max-width:780px){
+ .assignments .vx-table.collapsible .dt-primary {min-width:0}
+ .assignments .vx-table .dt-primary .team-face {display:none}
+}
+@media(max-width:680px){
+ .role-directory .add-role {min-height:120px}
+ .role-directory .add-role img {height:115px}
+ .role-directory .add-role strong {font-size:13px;padding:9px 12px}
+ .role-directory .add-role small {font-size:13px}
+ .role-directory .vx-table .dt-primary .roster-avatar {display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ body .person-drawer .MuiDialog-container .MuiDialog-paper {animation:none}
+ .role-directory .add-role img {transition:none}
+}
+body .person-drawer .new-user {gap:20px}
+body .person-drawer .new-user [role=alert] {color:var(--mui-palette-error-main)}

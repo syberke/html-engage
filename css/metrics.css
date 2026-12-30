@@ -1,6 +1,6 @@
 html:not([data-dark]) body {
-  --ink:#161620;
-  --mute:#696978;
+  --ink:#49475e;
+  --mute:#6d6b7b;
   --mui-palette-text-primary:var(--ink);
   --mui-palette-text-secondary:var(--mute);
   color:var(--ink);

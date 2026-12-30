@@ -11,7 +11,7 @@ body header+.engage-page>.stack {padding-top:0}
 }
 [data-dark] .engage-page .MuiCard-root {box-shadow:0 3px 14px #0e102447}
 .engage-page .MuiCardContent-root:not(.vx *) {padding:24px}
-.engage-page .MuiTableCell-head {background:color-mix(in srgb,var(--bg) 72%,var(--paper));font-weight:550;font-size:12px;letter-spacing:.5px;text-transform:uppercase;padding-block:13px}
+.engage-page .MuiTableCell-head {background:var(--paper);font-weight:550;font-size:12px;letter-spacing:.5px;text-transform:uppercase;padding-block:13px}
 .engage-page .MuiTableCell-body {font-size:14px;padding-block:13px}
 .engage-page .MuiTableRow-root:has(td):hover {background:color-mix(in srgb,var(--p) 4%,transparent)}
 .engage-page .MuiChip-root {font-weight:500;font-size:13px}

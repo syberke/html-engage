@@ -41,7 +41,7 @@ body .directory .stat-box .MuiCardContent-root {padding:20px}
 .vx-data {min-width:0;container-type:inline-size;color:var(--ink)}
 .vx-table,.permission-grid {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
 .vx-table :is(td,th),.permission-grid :is(td,th) {border-top:1px solid var(--line);vertical-align:middle;padding:13px 11px;line-height:1.45}
-.vx-table th,.permission-grid th {background:color-mix(in srgb,var(--bg) 75%,var(--paper));font-size:12px;letter-spacing:.55px;text-transform:uppercase;font-weight:550}
+.vx-table th,.permission-grid th {background:var(--paper);font-size:12px;letter-spacing:.55px;text-transform:uppercase;font-weight:550}
 .vx-table th button {border:0;padding:0;display:flex;align-items:center;gap:4px;color:inherit;letter-spacing:inherit;background:none;text-transform:inherit;font:inherit;text-align:left}
 .vx-table th button i.iconify {width:13px;height:13px;opacity:.55}
 .vx-table tr:is(.picked,:hover) td {background:color-mix(in srgb,var(--p) 5%,transparent)}
