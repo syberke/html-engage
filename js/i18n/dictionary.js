@@ -1,4 +1,7 @@
-const phrasesEO = `Akses Admin Booth|Admin Booth Access
+const phrasesEO = `Pengaturan notifikasi|Notification Settings
+Daftar notifikasi|Notification List
+Keamanan|Security
+Akses Admin Booth|Admin Booth Access
 Konfigurasi pendaftaran|Registration Configuration
 Identitas dan visual|Branding & Visual
 Konten publik dan peserta|Public / Participant Content

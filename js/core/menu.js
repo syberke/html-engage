@@ -33,7 +33,7 @@ const attendance = [
 const reports = ['reports', menuIcon('reports'), null, 'Reports'];
 const logs = ['logs', menuIcon('logs'), null, 'Activity Logs'];
 const settings = ['Settings', menuIcon('Settings'), [
-  ['settings', 'Account Settings'], ['inbox', 'Notifications'],
+  ['settings','Account Settings'], ['security','Security'], ['preferences','Notification Settings'], ['inbox','Notification List'],
   ['legal', 'Legal & Privacy'], ['smtp', 'SMTP Email']
 ]];
 const portal = ['portal', menuIcon('portal'), null, 'Portal Peserta'];
@@ -46,7 +46,7 @@ const adminMenu = [
   ['ADMINISTRATION'],
   ['users', menuIcon('users'), null, 'Users'], ['roles', menuIcon('roles'), null, 'Roles & Permissions'],
   ['archive', menuIcon('archive'), null, 'Event Archive'], logs, reports,
-  ['about', menuIcon('about'), null, 'About'], settings, portal
+  settings, portal
 ];
 const boothMenu = [
   home, profile, ['mybooth', menuIcon('mybooth'), null, 'Participant Data'],
@@ -86,6 +86,7 @@ export function sidebarItems() {
     const links = flattenMenu(boothMenu.slice(2)).filter(([id]) => can(id));
     if (links.length) rows.splice(5, 0, ['Booth', 'building-store', links]);
   }
+  if (!isSuper()) rows = [...rows,settings];
   const result = [];
   for (const row of rows) {
     const [key, glyph, children] = row;

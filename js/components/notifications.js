@@ -1,3 +1,5 @@
+import { localAccount } from '../core/local-account.js';
+import { isSuper, operator } from '../core/access.js';
 import { De } from '../../vendor/runtime.js';
 import { Ke, Card, Icon, Badge, Menu } from './controls.js';
 import { icon } from './ui.js';
@@ -12,6 +14,9 @@ function NoticeEO({
 }) {
   const [anchor, set] = De.useState(null);
   const demos = [["Publikasi event Mandalika", "Mandalika event published", "Event sudah tampil di portal peserta", "The event is live on the participant portal", "1 jam lalu", "1h ago", "photo"], ["Alokasi stok Tumbler", "Tumbler stock allocated", "Alokasi merchandise telah diperbarui", "Merchandise allocation was updated", "12 jam lalu", "12h ago", "ST"], ["Konfigurasi antrean Experience Zone", "Experience Zone queue", "Pengaturan antrean telah disimpan", "Queue settings were saved", "28 Des, 08.26", "Dec 28, 8:26 AM", "users"], ["Laporan bulanan", "Monthly report", "Laporan kehadiran tersedia", "Attendance report is available", "27 Des, 10.30", "Dec 27, 10:30 AM", "chart-bar"], ["Registrasi berhasil", "Registration approved", "Peserta baru telah terdaftar", "A new participant has registered", "26 Des, 12.17", "Dec 26, 12:17 PM", "MG"], ["Jadwal diperbarui", "Schedule updated", "Agenda event berhasil disimpan", "Event agenda saved", "25 Des, 10.00", "Dec 25, 10:00 AM", "calendar-event"]];
+  const prefs=isSuper()?state.data:localAccount();
+  const own=new Set(prefs.notes);
+  const settings=operator();
   let notes = state.data.logs.map((name, i) => ({
     name,
     id: state.data.logs.length - i,
@@ -19,9 +24,16 @@ function NoticeEO({
   })).concat(demos.slice(3).map((d, i) => ({
     d,
     id: -i - 1
-  }))).filter(x => !state.data.hiddenNotes?.includes(x.id));
+  }))).filter(({id,d})=>{
+    if(!isSuper() && !own.has(id))return false;
+    if(prefs.hiddenNotes?.includes(id) || (d && settings.hideDemo))return false;
+    const meta=state.data.activityMeta?.[id];
+    if(meta?.invoice && settings.hideInvoices)return false;
+    if(meta?.eventId!=null && !meta.invoice && settings.hideEvents)return false;
+    return true;
+  });
   const [showUnread,filterUnread]=De.useState(false);
-  const unread = id => id > (state.data.seenNotes ?? 1) && !state.data.readNotes?.includes(id),
+  const unread = id => id > (prefs.seenNotes ?? (isSuper()?1:0)) && !prefs.readNotes?.includes(id),
     count = notes.filter(x => unread(x.id)).length;
   if (full && showUnread) notes=notes.filter(x=>unread(x.id));
   function save() {
@@ -39,7 +51,7 @@ function NoticeEO({
   },showUnread?langEO("Semua","All"):langEO("Belum dibaca","Unread")), De.default.createElement("button", {
     title: langEO("Tandai semua dibaca", "Mark all as read"),
     onClick: () => {
-      state.data.seenNotes = state.data.logs.length;
+      prefs.seenNotes = state.data.logs.length;
       save();
     }
   }, icon("reicon:envelope-open"))), De.default.createElement("div", {
@@ -58,7 +70,7 @@ function NoticeEO({
   }, De.default.createElement("button", {
     onClick: () => {
       if (unread(id)) {
-        (state.data.readNotes ??= []).push(id);
+        (prefs.readNotes ??= []).push(id);
         save();
       }
     }
@@ -74,7 +86,7 @@ function NoticeEO({
   }), De.default.createElement("button", {
     "aria-label": langEO("Hapus notifikasi", "Dismiss notification"),
     onClick: () => {
-      (state.data.hiddenNotes ??= []).push(id);
+      (prefs.hiddenNotes ??= []).push(id);
       save();
     }
   }, icon("x")))))), !full && De.default.createElement("div", {
@@ -92,7 +104,7 @@ function NoticeEO({
   }, De.default.createElement(Badge, {
     variant: "dot",
     color: "error",
-    invisible: !count || !!state.data.mute
+    invisible: !count || !!prefs.mute
   }, icon("reicon:bell"))), De.default.createElement(Menu, {
     anchorEl: anchor,
     open: !!anchor,

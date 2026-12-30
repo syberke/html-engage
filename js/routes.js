@@ -2,7 +2,6 @@ import { BoothDashboard } from './pages/booth-dashboard.js';
 import { isBoothAdmin } from './core/access.js';
 import { StaffDashboard } from './pages/staff-dashboard.js';
 import { isManager, isSuper, assignedEvents, can } from './core/access.js';
-import { About } from './pages/about.js';
 import { Account } from './pages/account.js';
 import { ActivityLog } from './pages/activity-log.js';
 import { Analytics } from './pages/dashboard.js';
@@ -12,7 +11,6 @@ import { EventForm } from './pages/event-form.js';
 import { Events } from './pages/events.js';
 import { Games } from './pages/games.js';
 import { MicrositeEditor } from './pages/microsite-editor.js';
-import { NoticeEO } from './components/notifications.js';
 import { PageHeader } from './components/page-header.js';
 import { Panel, ActionButton } from './components/ui.js';
 import { Participants } from './pages/participants.js';
@@ -49,9 +47,7 @@ function AdminPage() {
   const pages = {
     home: Analytics, smtp: Account,
     settings: Account,
-    inbox: () => (0, v.jsx)(NoticeEO, {
-      full: true
-    }),
+    inbox: Account, security: Account, preferences: Account,
     events: Events,
     archive: Events,
     workspace: EventDashboard,
@@ -73,7 +69,6 @@ function AdminPage() {
     eval: Booths,
     games: Games,
     profile: Account,
-    about: About,
     legal: Account,
     logs: ActivityLog,
     manual: Winners,

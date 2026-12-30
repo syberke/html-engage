@@ -1,0 +1,79 @@
+body .rail .navscroll .navlink.subitem {padding:9px 12px 9px 48px;font-size:13.5px}
+body .rail .navscroll .workspace-links .navlink.subitem {padding-left:42px}
+.rail .workspace-links {margin-left:25px;padding-left:0;border-left:1px dashed var(--line)}
+.rail .subitem[aria-expanded]::after {content:'+';margin-left:auto;font-size:15px}
+.rail .subitem[aria-expanded=true]::after {content:'−'}
+.account-tabs {flex-wrap:wrap}
+.notice-tabs .account-tabs button {font-size:14px;padding:8px 13px}
+.notice-tabs .account-tabs button[aria-pressed=true] {color:var(--p);background:var(--tone);box-shadow:none}
+.password-field {position:relative;display:block}
+.password-field input {padding-right:44px}
+.password-field button,.legal-tools button {border:0;background:none;display:grid;place-items:center;color:var(--mute);border-radius:6px}
+.password-field button {position:absolute;right:3px;top:2px;width:35px;height:35px}
+.password-field button[aria-pressed=true],.legal-tools button:is([aria-pressed=true],:hover) {background:var(--tone);color:var(--p)}
+.current-device,.test-status {color:var(--ink);font-weight:500;background:#28c76f1e;border-radius:6px;padding:6px 10px}
+.account-form [role=alert] {color:#ef5350}
+.delete-account {display:grid;justify-items:start;gap:18px}
+.delete-account label {display:flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+.delete-account input {width:17px;height:17px;accent-color:#ff4c51}
+.danger-note {background:#ff9f431e;padding:15px 17px;border-radius:6px;width:100%;display:flex;gap:12px;align-items:start;font-size:14px}
+.danger-note strong,.danger-note i {color:#ac5b0e}
+[data-dark] .danger-note strong,[data-dark] .danger-note i {color:#ffb060}
+.danger-note p {margin-top:4px;color:var(--ink)}
+.danger-email,.test-send {display:grid;gap:12px;justify-items:start;overflow-wrap:anywhere}
+.danger-email input,.test-send input {border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:15px;padding:9px 12px;width:100%;min-width:0;border-radius:6px}
+.legal-layout,.smtp-layout {display:grid;grid-template-columns:minmax(0,1.33fr) minmax(0,1fr);align-items:start;gap:22px}
+.legal-layout .row,.legal-layout .actions,.account-view>.actions {flex-wrap:wrap}
+.legal-layout .account-form {gap:16px}
+.legal-editor {border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.legal-editor:focus-within {border-color:var(--p)}
+.legal-tools {padding:7px;display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line)}
+.legal-tools button {width:32px;height:32px}
+.legal-tools button i.iconify {width:18px;height:18px}
+.legal-copy {overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink);font-size:15px;line-height:1.6;margin-top:14px}
+.legal-copy.editable {min-height:240px;max-height:460px;overflow:auto;margin:0;outline:0;padding:14px}
+.legal-copy :is(p,div) {font:inherit;color:inherit}
+.legal-copy :is(ul,ol) {padding-left:24px;white-space:normal}
+.legal-copy li {white-space:pre-wrap}
+.legal-copy :is(p,h2,blockquote,ul,ol) {margin:0 0 10px}
+.legal-copy blockquote {border-left:3px solid var(--p);padding-left:14px}
+.legal-copy h2 {font-size:21px}
+.pdf-box,.smtp-layout details {display:grid;gap:12px;margin-top:12px;overflow-wrap:anywhere}
+.pdf-box iframe {border:0}
+.smtp-layout {grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr)}
+.smtp-layout .account-form {gap:18px}
+.smtp-layout .account-form>.MuiButton-root {justify-self:start}
+.provider-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:10px}
+.provider-grid button {padding:12px 10px;border:1px solid var(--line);border-radius:7px;display:flex;gap:9px;align-items:center;text-align:left;font-weight:500;font-size:14px;background:var(--paper);color:var(--ink)}
+.provider-grid button[aria-pressed=true],.provider-grid button:hover {border-color:var(--p);background:var(--tone)}
+.provider-grid b {display:grid;place-items:center;flex:none;height:30px;width:30px;background:var(--tone);color:var(--p);border-radius:7px;font-size:17px}
+.provider-grid button:nth-child(1) b {color:#4285f4;background:#4285f41a}
+.provider-grid button:nth-child(2) b {color:#00aec8;background:#00aec819}
+.provider-grid button:nth-child(3) b {color:#28b875;background:#28b8751a}
+.provider-grid button:nth-child(4) b {color:#ed9420;background:#ff9f431a}
+.smtp-layout summary {color:var(--p);cursor:pointer;font-size:14px;font-weight:500}
+.smtp-layout details p {margin-block:14px}
+.test-status {font-size:14px;padding:12px 14px;background:#ff9f431c}
+.test-status:is(.connected,.accepted) {background:#28c76f20}
+[data-dark] :is(.notice-tabs .account-tabs button[aria-pressed=true],.smtp-layout summary,.legal-tools button[aria-pressed=true]) {color:#b7afff}
+@media(max-width:1200px){
+ .smtp-layout .account-fields {grid-template-columns:1fr}
+ .legal-layout,.smtp-layout {gap:16px}
+}
+@media(max-width:900px){
+ .legal-layout,.smtp-layout {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+ .notice-tabs .account-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .notice-tabs .account-tabs button {white-space:normal;padding:8px 5px;font-size:13px}
+ .account-tabs:has(button:nth-child(5)) button:last-child {grid-column:1/-1}
+ .provider-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .provider-grid button {font-size:13px;padding:9px;overflow-wrap:anywhere}
+ .account-view .account-row {flex-wrap:wrap}
+}
+:is(.legal-layout,.smtp-layout)>.full {grid-column:auto;min-width:0}
+.legal-layout>.account-view {min-width:0}
+@media(min-width:901px){
+ .smtp-layout .provider-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .smtp-layout .provider-grid button {overflow-wrap:anywhere}
+}

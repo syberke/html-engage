@@ -38,6 +38,7 @@ export function setPreview(user, guest = false) {
   state.expandedMenu = '';
   state.boothId = 0;
   try {
+    if(guest)sessionStorage.removeItem('engage-owner-session');
     sessionStorage.setItem('engage-view', JSON.stringify(guest ? 'guest' : user ? [user.email, user.role] : null));
   } catch {}
 }
@@ -45,7 +46,12 @@ export function setPreview(user, guest = false) {
 export function restorePreview() {
   try {
     const saved = JSON.parse(sessionStorage.getItem('engage-view'));
-    if (!saved) return;
+    if (!saved) {
+      const owner=state.data.users[0];
+      const entry=state.data.localAccounts?.[JSON.stringify([owner.email,owner.role])];
+      if (entry?.credential && sessionStorage.getItem('engage-owner-session')!==String(entry.credential.changed))setPreview(null,true);
+      return;
+    }
     const user = previewUsers().find(p => p.email === saved[0] && p.role === saved[1]);
     setPreview(user || null, !user);
   } catch {}
@@ -78,7 +84,7 @@ export function can(page, event = currentEvent()) {
     winners:'merchandise', reports:'reports' }[page];
   if (module && event?.cfg?.enabledModules && !event.cfg.enabledModules.includes(module)) return false;
   if (isSuper()) return true;
-  if (['home','profile','settings'].includes(page)) return true;
+  if (['home','profile','settings','security','preferences','inbox'].includes(page)) return true;
   if (!event || event.status === 'Archived' || !assignment(event)) return false;
   if (isBoothAdmin()) {
     const right = rightsByPage[page];

@@ -1,3 +1,6 @@
+import { previewUsers } from '../core/access.js';
+import { rememberOwner, localAccount, verifyPassword, updatePassword, recordDevice } from '../core/local-account.js';
+import { saveData } from '../data/storage.js';
 import { logAction } from '../core/actions.js';
 import { setPreview } from '../core/access.js';
 import { Brand, ActionButton } from '../components/ui.js';
@@ -26,11 +29,9 @@ function Login() {
     d = e === "reset",
     f = e === "forgot",
     h = e === "verify",
-    g = [{
-      name: state.data.users[0].name,
-      email: state.data.users[0].email,
-      pass: state.data.password || "admin"
-    }, ...state.data.accounts];
+    owner = state.data.users[0],
+    demo = !localAccount(owner).credential,
+    g = [owner,...previewUsers().filter(person=>localAccount(person).credential),...state.data.accounts];
   return v.jsxs("div", {
     className: "auth",
     children: [v.jsx("figure", {
@@ -51,9 +52,9 @@ function Login() {
         }), v.jsx("p", {
           children: h ? o.email : "Akun simulasi PTC Engage \xB7 Gunakan data fiktif."
         })]
-      }), p && v.jsxs("div", {
+      }), p && demo && v.jsxs("div", {
         className: "tip",
-        children: ["Admin demo \xB7 ", g[0].email, " / ", g[0].pass]
+        children: ["Admin demo \xB7 ", g[0].email, " / ", "admin"]
       }), h && v.jsxs("div", {
         className: "tip",
         children: ["Kode kotak masuk demo \xB7 ", v.jsx("b", {
@@ -65,13 +66,14 @@ function Login() {
         })]
       }), v.jsxs("form", {
         className: "stack",
-        onSubmit: T => {
+        onSubmit: async T => {
           T.preventDefault();
           let y = formValues(T.target),
             m = g.find(x => x.email === y.email);
           if (p) {
-            if (!m || m.pass !== y.pass) return i("Email atau kata sandi salah.");
-            m === g[0] ? (setPreview(null), navigate("home")) : (setPreview(null, true), state.account = m, navigate("portal"));
+            const admin = m && !state.data.accounts.includes(m);
+            if (!m || (admin ? !await verifyPassword(m,y.pass) : m.pass !== y.pass)) return i("Email atau kata sandi salah.");
+            admin ? (setPreview(m===owner?null:m), rememberOwner(m),recordDevice(m),saveData(),navigate("home")) : (setPreview(null, true), state.account = m, navigate("portal"));
             return;
           }
           if (h) {
@@ -88,7 +90,13 @@ function Login() {
           if (y.pass !== y.confirm || y.pass.length < 6) return i("Ulangi kata sandi yang sama, minimal 6 karakter.");
           if (d) {
             let x = g.find(C => C.email === o.email);
-            x === g[0] ? state.data.password = y.pass : x.pass = y.pass, l("login");
+            if (state.data.accounts.includes(x)) x.pass=y.pass;
+            else {
+              if (y.pass.length<8) return i("Minimal 8 karakter.");
+              await updatePassword(x,y.pass);
+              saveData();
+            }
+            l("login");
             return;
           }
           if (m) return i("Email telah dipakai.");
@@ -109,7 +117,7 @@ function Login() {
           n: "pass",
           type: "password",
           required: true,
-          v: p ? g[0].pass : ""
+          v: p && demo ? "admin" : ""
         }), (u || d) && v.jsx(InputField, {
           l: "Konfirmasi kata sandi",
           type: "password",

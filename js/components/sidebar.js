@@ -1,4 +1,3 @@
-import { menuIcon } from '../core/menu-icons.js';
 import { RolePicker } from './role-picker.js';
 import { roleName, isSuper } from '../core/access.js';
 import { De, v } from '../../vendor/runtime.js';
@@ -27,6 +26,10 @@ function Sidebar() {
   De.useEffect(() => {
     t(state.expandedMenu);
   }, [state.page]);
+  De.useEffect(()=>{
+    const current=document.querySelector('.navscroll .navlink.active');
+    current?.scrollIntoView?.({block:'nearest'});
+  },[e,state.page]);
   const [workspace, toggleWorkspace] = De.useState(true);
   const active = ([key,,section]) => key === state.page && (!section ||
     (key === 'custom' ? state.moduleKey : state.section || 'event-information') === section);
@@ -37,8 +40,7 @@ function Sidebar() {
       ...links.filter(([id]) => ['events','create'].includes(id)).map(link => o(link)),
       v.jsxs('button', { className: 'navlink subitem' + (workspace ? ' expanded' : ''),
         'aria-expanded': workspace, onClick: () => toggleWorkspace(!workspace),
-        children: [icon('reicon:layers'), langEO('Ruang kerja acara','Event Workspace'),
-          v.jsx(AppIcon, { n: 'chevron-right', c: 'arrow' })] }, 'workspace-toggle'),
+        children: langEO('Ruang kerja acara','Event Workspace') }, 'workspace-toggle'),
       workspace && v.jsx('div', { className: 'workspace-links', children: nested.map(link => o(link)) }, 'subnav'),
       ...links.filter(([id]) => id === 'micro').map(link => o(link))
     ];
@@ -49,7 +51,7 @@ function Sidebar() {
       if (r === 'custom') state.moduleKey = section;
       navigate(r, state.eventId, r === 'edit' ? section : '');
     },
-    children: [icon(i || menuIcon(r, section)), localEO(n)]
+    children: [i && icon(i), localEO(n)]
   }, r + (section || ""));
   return v.jsxs(v.Fragment, {
     children: [v.jsx("div", {

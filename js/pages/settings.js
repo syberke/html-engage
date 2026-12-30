@@ -1,3 +1,6 @@
+import { Security, DeleteAccount } from './security.js';
+import { localAccount, moveLocalAccount } from '../core/local-account.js';
+import { NoticeEO } from '../components/notifications.js';
 import { De } from '../../vendor/runtime.js';
 import { vxH as h } from '../components/dashboard.js';
 import { AccountTabs, FormActions } from '../components/account-tabs.js';
@@ -49,6 +52,7 @@ function AccountDetails() {
       return state.notify(L('Email telah dipakai.','Email is already in use.'),'warning');
     const detail=[changes(user,values,fields.slice(0,3)),...fields.slice(3).filter(([k])=>(user[k] || '')!==values[k]).map(([,label])=>label),
       user.avatarUrl!==draft.avatarUrl && L('Foto profil','Profile photo')].filter(Boolean).join(' · ');
+    moveLocalAccount(user,values.email);
     const people=[...state.data.users,...state.data.events.flatMap(e=>e.staff)]
       .filter(p=>p.email===user.email && p.role===user.role);
     for (const person of new Set([user,...people])) Object.assign(person,values,{avatarUrl:draft.avatarUrl});
@@ -72,25 +76,32 @@ function AccountDetails() {
 function Preferences() {
   const user=operator();
   const options=[['quiet',L('Pesan konfirmasi','Confirmation messages'),L('Tampilkan toast setelah perubahan disimpan.','Show a toast after saving changes.')]];
-  if (isSuper()) options.unshift(['mute',L('Notifikasi baru','New notifications'),L('Tampilkan indikator pada lonceng.','Show the unread badge on the bell.')]);
+  const prefs=isSuper()?state.data:localAccount();
+  options.push(['hideEvents',L('Aktivitas acara','Event activity'),L('Tampilkan pembaruan acara dan peserta.','Show event and participant updates.')],
+    ['hideInvoices',L('Invoice','Invoices'),L('Tampilkan pemberitahuan invoice baru.','Show new invoice notifications.')]);
+  if(isSuper()) options.push(['hideDemo',L('Contoh notifikasi','Sample notifications'),L('Sertakan notifikasi bawaan demo.','Include built-in sample notifications.')]);
+  options.unshift(['mute',L('Notifikasi baru','New notifications'),L('Tampilkan indikator pada lonceng.','Show the unread badge on the bell.')]);
   return h(Panel,null,h('h2',null,L('Preferensi notifikasi','Notification preferences')),
-    options.map(([key,label,description])=>h('label',{key,className:'account-row'},icon(key==='mute'?'bell':'message'),
+    options.map(([key,label,description])=>h('label',{key,className:'account-row'},icon(({mute:'bell',quiet:'message',hideEvents:'calendar-event',hideInvoices:'file-text',hideDemo:'info-circle'})[key]),
       h('span',null,h('strong',null,label),h('small',null,description)),
-      h(Switch,{checked:!(key==='mute'?state.data.mute:user[key]),onChange:(_,on)=>{
+      h(Switch,{checked:!(key==='mute'?prefs.mute:user[key]),onChange:(_,on)=>{
         user[key]=!on;
-        if(key==='mute') state.data.mute=!on;
+        if(key==='mute') prefs.mute=!on;
         logAction(L('Preferensi disimpan','Preferences saved'),{detail:label+' · '+(on?'On':'Off'),eventId:null});
       }}))));
 }
 
 export function Settings() {
-  const [tab,select]=De.useState(state.page);
-  const tabs=[['settings','user',L('Akun','Account')],['preferences','bell',L('Notifikasi','Notifications')]];
+  const tab=state.page;
+  const tabs=[['settings','user',L('Akun','Account')],['security','lock',L('Keamanan','Security')],
+    ['preferences','bell',L('Notifikasi','Notifications')]];
   if (isSuper()) tabs.push(['legal','shield-check',L('Hukum & privasi','Legal & privacy')],['smtp','mail','SMTP']);
+  const notices=['inbox','preferences'].includes(tab);
   return h('div',{className:'account-view'},
-    h(AccountTabs,{items:tabs,current:tab,select:key=>{
-      if (key==='preferences' || key===state.page) select(key);
-      else navigate(key);
-    }}),
-    tab==='settings'?h(AccountDetails):tab==='preferences'?h(Preferences):tab==='smtp'?h(Smtp):h(LegalEO));
+    h(AccountTabs,{items:tabs,current:notices?'preferences':tab,select:key=>navigate(key)}),
+    notices && h('div',{className:'notice-tabs'},h(AccountTabs,{
+      items:[['preferences','settings',L('Pengaturan notifikasi','Notification settings')],['inbox','list',L('Daftar notifikasi','Notification list')]],
+      current:tab,select:key=>navigate(key)})),
+    tab==='settings' ? h(De.Fragment,null,h(AccountDetails),h(DeleteAccount)) :
+    tab==='security'?h(Security):tab==='preferences'?h(Preferences):tab==='inbox'?h(NoticeEO,{full:true}):tab==='smtp'?h(Smtp):h(LegalEO));
 }

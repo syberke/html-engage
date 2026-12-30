@@ -11,7 +11,7 @@ const pages = {
   Quiz:'message-question', quiz:'check-list-square', bquiz:'check-list-square',
   session:'monitor', bsession:'monitor', games:'gamepad', draw:'ticket-star',
   check:'qr', attendance:'clipboard-check', users:'user', roles:'lock',
-  archive:'archive', logs:'history', reports:'chart-bar-trend-up', about:'info-circle',
+  archive:'archive', logs:'history', reports:'chart-bar-trend-up', security:'shield-lock', preferences:'bell',
   Settings:'gear', settings:'user-edit', inbox:'bell', legal:'shield-check',
   smtp:'envelope', portal:'globe', custom:'widget', back:'arrow-left'
 };

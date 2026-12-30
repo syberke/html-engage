@@ -2,7 +2,7 @@
 
 Jalankan `python serve.py` di folder proyek, lalu buka
 [localhost:8000](http://localhost:8000/). ES modules memerlukan server HTTP.
-Tidak ada langkah build atau instalasi npm.
+Halaman statis dapat dijalankan tanpa npm. Endpoint tes SMTP memerlukan Node.js dan Vercel.
 
 ## Panduan edit
 
@@ -42,3 +42,26 @@ Indeks event dan booth dimulai dari nol. Data demo tersimpan di browser
 masing-masing. Tiket dan antrean pribadi memerlukan pilihan aktif dalam sesi.
 URL tidak menyertakan data pribadi. Bila pilihan tidak tersedia, aplikasi
 mengarahkan pengguna ke portal atau detail event.
+
+## Pengaturan
+
+- `/settings` mengelola profil dan penghapusan akun lokal. Menghapus pemilik membuat pemilik demo pengganti agar acara masih bisa dibuka. Log dan data acara tetap tersimpan.
+- `/security` mengubah kata sandi demo dan menampilkan riwayat peramban lokal. Pratinjau role, kode pemulihan demo dan penyimpanan lokal tidak menyediakan autentikasi produksi. Gunakan data fiktif.
+- `/preferences` dan `/inbox` mengelola preferensi dan daftar notifikasi.
+- `/legal` mengelola draf, versi terbit dan lampiran PDF untuk syarat dan privasi.
+- `/smtp` mengelola konfigurasi tampilan di browser. Jalankan `npm ci` dan `vercel dev` untuk menguji fungsi server secara lokal. Tes koneksi memeriksa sambungan TLS tanpa mengirim pesan.
+
+## Pengiriman email uji
+
+Atur variabel lingkungan berikut pada proyek Vercel lalu lakukan deploy ulang. Jangan menyimpan nilai rahasia di repo, JavaScript klien atau data demo.
+
+| Variabel | Fungsi |
+| --- | --- |
+| SMTP_HOST | Nama host penyedia yang sama dengan pilihan di halaman SMTP. Host kustom hanya bisa diuji jika sama dengan nilai ini. |
+| SMTP_USER | Nama pengguna SMTP. Untuk SendGrid gunakan `apikey`. |
+| SMTP_PASS | Kredensial SMTP penyedia. Untuk OAuth2 gunakan SMTP_ACCESS_TOKEN sebagai gantinya. |
+| SMTP_FROM | Alamat pengirim terverifikasi, harus sama dengan formulir. |
+| SMTP_TEST_TO | Satu alamat penerima uji yang ditentukan server. |
+| SMTP_TEST_TOKEN | Token acak khusus akses pengiriman uji. Masukkan pada formulir kirim uji. Jangan gunakan kata sandi SMTP sebagai token. |
+
+Tombol kirim menggunakan subjek dan isi tetap, serta hanya mengirim ke penerima di atas. Status berhasil berarti server SMTP menerima pesan. Periksa kotak masuk untuk memastikan pengantaran.
